@@ -129,9 +129,12 @@
             height: 54dvh;
             min-height: 240px;
             max-height: 460px;
-            background: #0b0d10;
+            background: #07080a;
             overflow: hidden;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         @media (min-width: 640px) {
@@ -154,18 +157,36 @@
             position: relative;
             width: 100%;
             height: 100%;
-            background: #000000;
+            background: #07080a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
         }
 
+        /* Pure video fitted inside frame without zooming or controls */
         .page-media-video {
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            background: #000000;
+            object-fit: contain;
+            object-position: center;
+            background: #07080a;
+            display: block;
             pointer-events: none;
         }
 
+        .page-media-video::-webkit-media-controls,
+        .page-media-video::-webkit-media-controls-enclosure,
+        .page-media-video::-webkit-media-controls-panel,
+        .page-media-video::-webkit-media-controls-overlay-play-button,
+        .page-media-video::-webkit-media-controls-start-playback-button {
+            display: none !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            -webkit-appearance: none !important;
+        }
+
+        /* Swipe layer above video so swiping works cleanly without any buttons or overlays */
         .video-gesture-layer {
             position: absolute;
             inset: 0;
@@ -173,49 +194,6 @@
             background: transparent;
             touch-action: none;
             pointer-events: auto;
-        }
-
-        /* Custom Play / Pause Button (Paused by Default) */
-        .video-toggle-btn {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 8;
-            width: 56px;
-            height: 56px;
-            border-radius: 9999px;
-            background: rgba(18, 20, 23, 0.82);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(96, 165, 250, 0.55);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            pointer-events: auto;
-            transition: opacity 0.16s ease, transform 0.16s ease, background 0.16s ease;
-        }
-
-        .video-toggle-btn:active {
-            transform: translate(-50%, -50%) scale(0.94);
-        }
-
-        .video-toggle-btn.is-playing {
-            top: auto;
-            left: auto;
-            right: 12px;
-            bottom: 12px;
-            transform: none;
-            width: 40px;
-            height: 40px;
-            background: rgba(18, 20, 23, 0.78);
-            border-color: rgba(255, 255, 255, 0.18);
-        }
-
-        .video-toggle-btn.is-playing:active {
-            transform: scale(0.94);
         }
 
         /* Info Panel Below Media Box */
@@ -391,26 +369,11 @@
         let preloadStarted = false;
         const loadedMediaCache = new Map();
 
-        // Videos start paused by default until user taps play/pause
-        const playingVideoIds = new Set();
-
         let isDragging = false;
         let dragStartX = 0;
         let dragStartY = 0;
         let currentDragDeltaX = 0;
         let isHorizontalDrag = false;
-        let pointerMovedSignificantly = false;
-
-        const playIconSvg = `
-            <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4"></polygon>
-            </svg>`;
-
-        const pauseIconSvg = `
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-            </svg>`;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -456,27 +419,19 @@
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
 
-            let parsed = cleaned;
-            if (typeof parseDriveMedia === "function") {
-                const storeResult = parseDriveMedia(cleaned, mediaType);
-                if (storeResult && typeof storeResult === "string") {
-                    parsed = storeResult.trim();
-                }
-            }
-
-            const driveId = extractDriveFileId(cleaned) || extractDriveFileId(parsed);
+            const driveId = extractDriveFileId(cleaned);
 
             if (mediaType === "video") {
                 if (driveId) {
                     return `https://drive.google.com/uc?export=download&id=${driveId}`;
                 }
-                return parsed;
+                return cleaned;
             }
 
             if (driveId) {
                 return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
             }
-            return parsed;
+            return cleaned;
         }
 
         function handleImgFallback(imgEl, originalUrl) {
@@ -501,6 +456,10 @@
             if (driveId) {
                 vidEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
                 vidEl.load();
+                if (Number(vidEl.dataset.slideIndex) === currentIndex) {
+                    const p = vidEl.play();
+                    if (p && typeof p.catch === "function") p.catch(() => {});
+                }
             }
         }
         window.handleVideoFallback = handleVideoFallback;
@@ -666,58 +625,30 @@
             }
         }
 
-        function setVideoPlayingState(slideEl, item, shouldPlay) {
-            if (!slideEl || !item || !item.id) return;
-
-            const toggleBtn = slideEl.querySelector(".video-toggle-btn");
-            const vid = slideEl.querySelector("video.page-media-video");
-            if (!vid) return;
-
-            vid.removeAttribute("controls");
-            vid.controls = false;
-            vid.loop = true;
-            vid.playsInline = true;
-
-            if (shouldPlay) {
-                playingVideoIds.add(item.id);
-                if (toggleBtn) {
-                    toggleBtn.classList.add("is-playing");
-                    toggleBtn.innerHTML = pauseIconSvg;
-                    toggleBtn.setAttribute("aria-label", "Pause video");
-                }
-                const p = vid.play();
-                if (p && typeof p.catch === "function") {
-                    p.catch(() => {
-                        vid.muted = true;
-                        vid.play().catch(() => {});
-                    });
-                }
-            } else {
-                playingVideoIds.delete(item.id);
-                if (toggleBtn) {
-                    toggleBtn.classList.remove("is-playing");
-                    toggleBtn.innerHTML = playIconSvg;
-                    toggleBtn.setAttribute("aria-label", "Play video");
-                }
-                vid.pause();
-            }
-        }
-
-        function toggleSlideVideo(slideEl, item) {
-            if (!slideEl || !item || !item.id) return;
-            const isCurrentlyPlaying = playingVideoIds.has(item.id);
-            setVideoPlayingState(slideEl, item, !isCurrentlyPlaying);
-        }
-
-        function stopAllVideosExceptCurrent() {
+        /**
+         * Plays only the current slide's pure video in a loop without any controls/overlays,
+         * and stops all other videos when swiped away.
+         */
+        function syncPureVideos() {
             const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
             slideEls.forEach((slideEl, idx) => {
-                const item = pagesList[idx];
-                if (!item || item.mediaType !== "video") return;
-                if (idx !== currentIndex) {
-                    setVideoPlayingState(slideEl, item, false);
+                const vid = slideEl.querySelector("video.page-media-video");
+                if (!vid) return;
+
+                vid.removeAttribute("controls");
+                vid.controls = false;
+                vid.muted = true;
+                vid.loop = true;
+                vid.playsInline = true;
+
+                if (idx === currentIndex) {
+                    const p = vid.play();
+                    if (p && typeof p.catch === "function") {
+                        p.catch(() => {});
+                    }
                 } else {
-                    setVideoPlayingState(slideEl, item, playingVideoIds.has(item.id));
+                    vid.pause();
+                    vid.currentTime = 0;
                 }
             });
         }
@@ -735,7 +666,7 @@
                 return;
             }
 
-            slidesTrack.innerHTML = pagesList.map((item) => {
+            slidesTrack.innerHTML = pagesList.map((item, index) => {
                 const rawUrl = item.mediaUrl || "";
                 const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
                 const safeTitle = escapeHtml(item.title || item.folderTitle || "Untitled");
@@ -750,9 +681,11 @@
                         <div class="page-media-video-wrap">
                             <video
                                 class="page-media-video"
+                                data-slide-index="${index}"
                                 src="${escapeHtml(mediaSrc)}"
                                 data-raw-src="${escapeHtml(rawUrl)}"
                                 onerror="handleVideoFallback(this, this.dataset.rawSrc)"
+                                autoplay
                                 muted
                                 loop
                                 playsinline
@@ -760,7 +693,6 @@
                                 disablePictureInPicture
                             ></video>
                             <div class="video-gesture-layer"></div>
-                            <button type="button" aria-label="Play video" class="video-toggle-btn">${playIconSvg}</button>
                         </div>`;
                 } else {
                     mediaBoxInner = `
@@ -797,34 +729,8 @@
                     </article>`;
             }).join("");
 
-            const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
-            slideEls.forEach((slideEl, idx) => {
-                const item = pagesList[idx];
-                if (!item || item.mediaType !== "video") return;
-
-                const toggleBtn = slideEl.querySelector(".video-toggle-btn");
-                const gestureLayer = slideEl.querySelector(".video-gesture-layer");
-
-                if (toggleBtn) {
-                    toggleBtn.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        e.currentTarget.blur();
-                        toggleSlideVideo(slideEl, item);
-                    });
-                }
-
-                if (gestureLayer) {
-                    gestureLayer.addEventListener("click", (e) => {
-                        if (!pointerMovedSignificantly && Math.abs(currentDragDeltaX) < 8) {
-                            e.stopPropagation();
-                            toggleSlideVideo(slideEl, item);
-                        }
-                    });
-                }
-            });
-
             updateChrome();
-            stopAllVideosExceptCurrent();
+            syncPureVideos();
         }
 
         function updateChrome() {
@@ -862,7 +768,7 @@
             }
 
             updateChrome();
-            stopAllVideosExceptCurrent();
+            syncPureVideos();
         }
 
         nextBtn.addEventListener("click", (e) => {
@@ -891,7 +797,6 @@
             if (isGateOpen || pagesList.length <= 1) return;
             isDragging = true;
             isHorizontalDrag = false;
-            pointerMovedSignificantly = false;
             dragStartX = x;
             dragStartY = y;
             currentDragDeltaX = 0;
@@ -902,10 +807,6 @@
             if (!isDragging || isGateOpen) return;
             const dx = x - dragStartX;
             const dy = y - dragStartY;
-
-            if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-                pointerMovedSignificantly = true;
-            }
 
             if (!isHorizontalDrag) {
                 if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
@@ -940,10 +841,7 @@
             }
 
             isHorizontalDrag = false;
-            setTimeout(() => {
-                currentDragDeltaX = 0;
-                pointerMovedSignificantly = false;
-            }, 50);
+            currentDragDeltaX = 0;
         }
 
         viewport.addEventListener("touchstart", (e) => {
