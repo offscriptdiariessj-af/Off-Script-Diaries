@@ -42,7 +42,7 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            transition: opacity 0.22s ease, visibility 0.22s ease;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
         }
 
         #preload-gate.is-done {
@@ -59,7 +59,7 @@
             height: 100dvh;
             overflow: hidden;
             background: #07080a;
-            touch-action: none;
+            touch-action: pan-y;
         }
 
         /* Horizontal Sliding Track */
@@ -68,7 +68,7 @@
             width: 100%;
             height: 100%;
             transform: translate3d(0%, 0, 0);
-            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -128,7 +128,7 @@
             pointer-events: none;
         }
 
-        /* Transparent overlay above video so swipe works smoothly without pause/controls */
+        /* Gesture & Tap-to-Play Layer Over Video (No native controls, no pop-out arrow) */
         .video-gesture-layer {
             position: absolute;
             inset: 0;
@@ -136,6 +136,38 @@
             background: transparent;
             touch-action: none;
             pointer-events: auto;
+        }
+
+        /* Center Play / Pause Button (Paused by Default; Tap to Play/Toggle) */
+        .video-center-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 8;
+            width: 64px;
+            height: 64px;
+            border-radius: 9999px;
+            background: rgba(10, 12, 16, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(96, 165, 250, 0.65);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+            transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease;
+        }
+
+        .video-center-play-btn:active {
+            transform: translate(-50%, -50%) scale(0.94);
+        }
+
+        .video-center-play-btn.is-playing {
+            opacity: 0;
+            pointer-events: none;
         }
 
         /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
@@ -210,7 +242,7 @@
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
-    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Ready to Play -->
+    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Ready -->
     <div id="preload-gate">
         <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
             <img
@@ -233,15 +265,15 @@
     </div>
 
     <main id="slide-viewport">
-        <!-- Normal Horizontal Sliding Track -->
+        <!-- Horizontal Sliding Track -->
         <div id="slides-track"></div>
 
-        <!-- Top Minimal Overlay Bar -->
+        <!-- Top Display-Only Header Bar (No link, no pop-out icon) -->
         <header class="fixed top-0 inset-x-0 z-[110] px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
-            <a href="index.html#home" class="pointer-events-auto flex items-center gap-1.5 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+            <div class="pointer-events-auto flex items-center gap-1.5 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
                 <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" onerror="this.style.display='none'" />
                 <span id="mag-brand" class="text-[11px] sm:text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
-            </a>
+            </div>
 
             <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
                 <span id="page-counter" class="text-[10px] sm:text-[11px] font-mono font-semibold text-blue-300 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/12">
@@ -324,11 +356,15 @@
         let preloadStarted = false;
         const loadedMediaCache = new Map();
 
+        // Track which video slide IDs the user has tapped to play
+        const userStartedVideoIds = new Set();
+
         let isDragging = false;
         let dragStartX = 0;
         let dragStartY = 0;
         let currentDragDeltaX = 0;
         let isHorizontalDrag = false;
+        let pointerMovedSignificantly = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -372,14 +408,14 @@
 
         function buildEmbedVideoSrc(rawUrl, driveId) {
             if (driveId) {
-                return `https://drive.google.com/file/d/${driveId}/preview?autoplay=1&loop=1&mute=1`;
+                return `https://drive.google.com/file/d/${driveId}/preview?autoplay=0&loop=1&mute=1`;
             }
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
             if (cleaned.includes("youtube.com/watch") || cleaned.includes("youtu.be/")) {
                 const ytMatch = cleaned.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
                 if (ytMatch && ytMatch[1]) {
-                    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${ytMatch[1]}&controls=0&modestbranding=1&playsinline=1`;
+                    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&mute=1&loop=1&playlist=${ytMatch[1]}&controls=0&modestbranding=1&playsinline=1`;
                 }
             }
             return cleaned;
@@ -612,24 +648,75 @@
         }
 
         /**
-         * Ensures active slide video loops automatically and never shows pause/play controls
+         * Plays a specific slide's video when tapped by user.
+         * Videos start paused by default until tapped.
          */
-        function forceAutoplayLoopVideos() {
-            const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
-            slideEls.forEach((slideEl, idx) => {
-                const vid = slideEl.querySelector("video.page-media-video");
-                if (!vid) return;
+        function startSlideVideo(slideEl, item) {
+            if (!slideEl || !item || !item.id) return;
+            userStartedVideoIds.add(item.id);
+
+            const playBtn = slideEl.querySelector(".video-center-play-btn");
+            if (playBtn) {
+                playBtn.classList.add("is-playing");
+            }
+
+            const vid = slideEl.querySelector("video.page-media-video");
+            if (vid) {
                 vid.controls = false;
-                vid.muted = true;
                 vid.loop = true;
                 vid.playsInline = true;
-                if (idx === currentIndex) {
-                    const p = vid.play();
-                    if (p && typeof p.catch === "function") {
-                        p.catch(() => {});
+                const p = vid.play();
+                if (p && typeof p.catch === "function") {
+                    p.catch(() => {
+                        vid.muted = true;
+                        vid.play().catch(() => {});
+                    });
+                }
+                return;
+            }
+
+            const iframe = slideEl.querySelector("iframe.page-media-iframe");
+            if (iframe) {
+                const baseSrc = iframe.dataset.baseSrc || iframe.src || "";
+                if (baseSrc && !iframe.src.includes("autoplay=1")) {
+                    iframe.src = baseSrc.includes("?")
+                        ? baseSrc.replace("autoplay=0", "autoplay=1")
+                        : `${baseSrc}?autoplay=1&mute=1&loop=1`;
+                }
+            }
+        }
+
+        /**
+         * Keeps videos paused by default on slide entry unless already started by user tap,
+         * and pauses videos on non-active slides.
+         */
+        function syncVideosState() {
+            const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
+            slideEls.forEach((slideEl, idx) => {
+                const item = pagesList[idx];
+                if (!item || item.mediaType !== "video") return;
+
+                const vid = slideEl.querySelector("video.page-media-video");
+                const playBtn = slideEl.querySelector(".video-center-play-btn");
+                const shouldPlay = idx === currentIndex && userStartedVideoIds.has(item.id);
+
+                if (vid) {
+                    vid.controls = false;
+                    vid.loop = true;
+                    vid.playsInline = true;
+                    if (shouldPlay) {
+                        const p = vid.play();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
+                        if (playBtn) playBtn.classList.add("is-playing");
+                    } else {
+                        vid.pause();
+                        if (playBtn) playBtn.classList.remove("is-playing");
                     }
                 } else {
-                    vid.pause();
+                    if (playBtn) {
+                        if (shouldPlay) playBtn.classList.add("is-playing");
+                        else playBtn.classList.remove("is-playing");
+                    }
                 }
             });
         }
@@ -659,30 +746,37 @@
                 let mediaMarkup = "";
                 if (item.mediaType === "video") {
                     const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(mediaSrc);
+                    const playIconSvg = `
+                        <svg class="w-7 h-7 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>`;
+
                     if (isDirectVideo) {
                         mediaMarkup = `
                             <div class="page-media-video-wrap">
                                 <video
                                     class="page-media-video"
                                     src="${escapeHtml(mediaSrc)}"
-                                    autoplay
                                     muted
                                     loop
                                     playsinline
                                     preload="auto"
                                 ></video>
                                 <div class="video-gesture-layer"></div>
+                                <button type="button" aria-label="Play video" class="video-center-play-btn">${playIconSvg}</button>
                             </div>`;
                     } else {
                         mediaMarkup = `
                             <div class="page-media-video-wrap">
                                 <iframe
                                     class="page-media-iframe"
+                                    data-base-src="${escapeHtml(mediaSrc)}"
                                     src="${escapeHtml(mediaSrc)}"
                                     allow="autoplay; fullscreen"
                                     allowfullscreen
                                 ></iframe>
                                 <div class="video-gesture-layer"></div>
+                                <button type="button" aria-label="Play video" class="video-center-play-btn">${playIconSvg}</button>
                             </div>`;
                     }
                 } else {
@@ -717,18 +811,34 @@
                     </article>`;
             }).join("");
 
-            // Keep direct videos playing continuously in a loop without pausing on tap
-            slidesTrack.querySelectorAll("video.page-media-video").forEach((vid) => {
-                vid.addEventListener("pause", () => {
-                    if (!isGateOpen) {
-                        const p = vid.play();
-                        if (p && typeof p.catch === "function") p.catch(() => {});
-                    }
-                });
+            // Attach tap-to-play handler on video slides & center play buttons
+            const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
+            slideEls.forEach((slideEl, idx) => {
+                const item = pagesList[idx];
+                if (!item || item.mediaType !== "video") return;
+
+                const playBtn = slideEl.querySelector(".video-center-play-btn");
+                const gestureLayer = slideEl.querySelector(".video-gesture-layer");
+
+                if (playBtn) {
+                    playBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        startSlideVideo(slideEl, item);
+                    });
+                }
+
+                if (gestureLayer) {
+                    gestureLayer.addEventListener("click", (e) => {
+                        if (!pointerMovedSignificantly && Math.abs(currentDragDeltaX) < 8) {
+                            e.stopPropagation();
+                            startSlideVideo(slideEl, item);
+                        }
+                    });
+                }
             });
 
             updateChrome();
-            forceAutoplayLoopVideos();
+            syncVideosState();
         }
 
         function updateChrome() {
@@ -766,7 +876,7 @@
             }
 
             updateChrome();
-            forceAutoplayLoopVideos();
+            syncVideosState();
         }
 
         nextBtn.addEventListener("click", (e) => {
@@ -787,13 +897,14 @@
             if (e.key === "ArrowLeft") goToSlide(currentIndex - 1, true);
         });
 
-        // Normal Horizontal Swipe / Drag
+        // Horizontal Swipe / Drag (Works smoothly over photos AND videos)
         const SWIPE_THRESHOLD = 50;
 
         function onDragStart(x, y) {
             if (isGateOpen || pagesList.length <= 1) return;
             isDragging = true;
             isHorizontalDrag = false;
+            pointerMovedSignificantly = false;
             dragStartX = x;
             dragStartY = y;
             currentDragDeltaX = 0;
@@ -804,6 +915,10 @@
             if (!isDragging || isGateOpen) return;
             const dx = x - dragStartX;
             const dy = y - dragStartY;
+
+            if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                pointerMovedSignificantly = true;
+            }
 
             if (!isHorizontalDrag) {
                 if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
@@ -840,7 +955,8 @@
             isHorizontalDrag = false;
             setTimeout(() => {
                 currentDragDeltaX = 0;
-            }, 40);
+                pointerMovedSignificantly = false;
+            }, 50);
         }
 
         viewport.addEventListener("touchstart", (e) => {
@@ -860,7 +976,7 @@
         }, { passive: true });
 
         viewport.addEventListener("mousedown", (e) => {
-            if (e.target.closest("button, a")) return;
+            if (e.target.closest("button")) return;
             onDragStart(e.clientX, e.clientY);
         });
 
