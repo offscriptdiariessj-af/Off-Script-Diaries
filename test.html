@@ -1,822 +1,829 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>E-Magazine — Interactive Edition</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #070709;
-      --gold: #e2c285;
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.78);
-      --glass-bg: rgba(15, 15, 20, 0.42);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --flip-duration: 950ms;
-      --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1.000);
-    }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>E-Magazine — Off Script Diaries</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --flip-duration: 920ms;
+            --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1.000);
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg-dark);
-      color: var(--text-primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #07080a;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
 
-    /* Fullscreen 3D Book Viewport */
-    .magazine-viewport {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      perspective: 2600px;
-      perspective-origin: 50% 50%;
-      overflow: hidden;
-      background: #050507;
-      touch-action: pan-y;
-    }
+        .editorial-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
 
-    /* Subtle Book Spine Binding Crease & Ambient Vignette */
-    .book-spine-shadow {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 48px;
-      background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.85) 0%,
-        rgba(0, 0, 0, 0.35) 35%,
-        rgba(255, 255, 255, 0.04) 55%,
-        transparent 100%
-      );
-      z-index: 40;
-      pointer-events: none;
-    }
+        /* 3D Book Viewport */
+        #book-viewport {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            perspective: 2600px;
+            perspective-origin: 50% 50%;
+            overflow: hidden;
+            background: #07080a;
+            touch-action: pan-y;
+        }
 
-    /* Static Base Layer (Underlying Page Revealed as Top Page Flips) */
-    .page-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-    }
+        /* Left Book Spine Binding Shadow */
+        .book-spine-crease {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 44px;
+            z-index: 45;
+            pointer-events: none;
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.9) 0%,
+                rgba(0, 0, 0, 0.42) 34%,
+                rgba(255, 255, 255, 0.05) 56%,
+                transparent 100%
+            );
+        }
 
-    .magazine-page {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: #0b0b0e;
-      overflow: hidden;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
+        /* Underlying Base Page Stage */
+        #base-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
 
-    /* Fullscreen Media (Image or Video) */
-    .page-media {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      transform: scale(1.01);
-      transition: transform 8s ease-out;
-    }
+        .book-page {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #0b0d10;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
 
-    .magazine-page.is-active .page-media {
-      transform: scale(1.05);
-    }
+        /* Fullscreen Media Layer */
+        .page-media-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
 
-    /* Editorial Gradient Scrim (Preserves Media Clarity While Keeping Text Legible) */
-    .page-scrim {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 24%, transparent 52%, rgba(0, 0, 0, 0.88) 100%),
-        radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.4) 100%);
-      pointer-events: none;
-    }
+        .page-media-video-wrap {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
 
-    /* Top Minimal Header Overlay */
-    .page-header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 28px 44px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-      pointer-events: none;
-    }
+        .page-media-iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #000000;
+            pointer-events: auto;
+        }
 
-    .brand-mark {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--text-primary);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
-    }
+        /* Subtle Scrim Only at Edges So Media Stays Clear */
+        .page-scrim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, transparent 18%, transparent 56%, rgba(0, 0, 0, 0.92) 100%),
+                radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.36) 100%);
+        }
 
-    .page-folio {
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--gold);
-      background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(226, 194, 133, 0.28);
-    }
+        /* 3D Turning Book Leaf */
+        .flip-leaf {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            z-index: 35;
+            pointer-events: none;
+            will-change: transform;
+        }
 
-    /* Full Editorial Info Overlay */
-    .page-info {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 0 44px 44px 44px;
-      max-width: 860px;
-      z-index: 10;
-      pointer-events: none;
-    }
+        .leaf-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+            background: #0b0d10;
+        }
 
-    .info-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 12px;
-    }
+        .leaf-front {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
 
-    .info-kicker::before {
-      content: "";
-      display: inline-block;
-      width: 28px;
-      height: 1px;
-      background: var(--gold);
-    }
+        .leaf-back {
+            transform: rotateY(180deg);
+            z-index: 1;
+            background: linear-gradient(90deg, #0b0c10 0%, #161920 48%, #0a0b0e 100%);
+        }
 
-    .info-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.1rem, 4.4vw, 3.8rem);
-      font-weight: 600;
-      line-height: 1.06;
-      letter-spacing: -0.01em;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
-    }
+        /* Paper Specular Glint & Spine Fold Lighting */
+        .leaf-lighting {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 25;
+            opacity: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.72) 0%,
+                rgba(0, 0, 0, 0.14) 14%,
+                rgba(255, 255, 255, 0.24) 48%,
+                rgba(0, 0, 0, 0.28) 84%,
+                rgba(0, 0, 0, 0.76) 100%
+            );
+        }
 
-    .info-description {
-      font-size: clamp(0.95rem, 1.25vw, 1.1rem);
-      font-weight: 300;
-      line-height: 1.65;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-      max-width: 660px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
-    }
+        /* Cast Shadow on Underlying Page */
+        #underpage-shadow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 25;
+            opacity: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.86) 0%,
+                rgba(0, 0, 0, 0.45) 36%,
+                rgba(0, 0, 0, 0.06) 76%,
+                transparent 100%
+            );
+        }
 
-    .info-meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.65);
-    }
+        @keyframes bookFlipForward {
+            0% {
+                transform: rotateY(0deg) translateZ(0px);
+                box-shadow: -14px 0 36px rgba(0, 0, 0, 0.45);
+            }
+            36% {
+                transform: rotateY(-58deg) translateZ(20px);
+                box-shadow: -38px 0 85px rgba(0, 0, 0, 0.88);
+            }
+            72% {
+                transform: rotateY(-132deg) translateZ(14px);
+                box-shadow: 28px 0 75px rgba(0, 0, 0, 0.84);
+            }
+            100% {
+                transform: rotateY(-180deg) translateZ(0px);
+                box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+            }
+        }
 
-    .info-meta-strip span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+        @keyframes bookFlipBackward {
+            0% {
+                transform: rotateY(-180deg) translateZ(0px);
+                box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+            }
+            30% {
+                transform: rotateY(-128deg) translateZ(14px);
+                box-shadow: 30px 0 78px rgba(0, 0, 0, 0.86);
+            }
+            68% {
+                transform: rotateY(-52deg) translateZ(20px);
+                box-shadow: -38px 0 85px rgba(0, 0, 0, 0.88);
+            }
+            100% {
+                transform: rotateY(0deg) translateZ(0px);
+                box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+            }
+        }
 
-    .meta-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
+        @keyframes glintPulse {
+            0% { opacity: 0; }
+            46% { opacity: 0.96; }
+            100% { opacity: 0; }
+        }
 
-    /* ============================================================
-       REALISTIC 3D BOOK LEAF FLIP ENGINE
-       ============================================================ */
-    .flip-leaf {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transform-origin: left center; /* Bound at left spine like a real book */
-      z-index: 30;
-      pointer-events: none;
-      will-change: transform;
-    }
+        @keyframes underShadowFadeOut {
+            0% { opacity: 0.95; }
+            55% { opacity: 0.58; }
+            100% { opacity: 0; }
+        }
 
-    .leaf-face {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      overflow: hidden;
-      background: #0b0b0e;
-    }
+        @keyframes underShadowFadeIn {
+            0% { opacity: 0; }
+            45% { opacity: 0.65; }
+            100% { opacity: 0.95; }
+        }
 
-    /* Front of the turning paper sheet */
-    .leaf-front {
-      transform: rotateY(0deg);
-      z-index: 2;
-    }
+        .flip-leaf.animating-next {
+            animation: bookFlipForward var(--flip-duration) var(--flip-ease) forwards;
+        }
 
-    /* Backside of the turning paper sheet (mirrors like real paper reverse) */
-    .leaf-back {
-      transform: rotateY(180deg);
-      z-index: 1;
-      background: #111116;
-    }
+        .flip-leaf.animating-prev {
+            animation: bookFlipBackward var(--flip-duration) var(--flip-ease) forwards;
+        }
 
-    /* Realistic Paper Specular Glint & Spine Fold Shadow */
-    .leaf-lighting {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 25;
-      opacity: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.65) 0%,
-        rgba(0, 0, 0, 0.15) 12%,
-        rgba(255, 255, 255, 0.22) 48%,
-        rgba(0, 0, 0, 0.25) 85%,
-        rgba(0, 0, 0, 0.7) 100%
-      );
-      transition: opacity 300ms ease;
-    }
+        .flip-leaf.animating-next .leaf-lighting,
+        .flip-leaf.animating-prev .leaf-lighting {
+            animation: glintPulse var(--flip-duration) var(--flip-ease) forwards;
+        }
 
-    /* Dynamic Cast Shadow onto the Underlying Page */
-    .underpage-shadow {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 20;
-      background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.82) 0%,
-        rgba(0, 0, 0, 0.45) 35%,
-        rgba(0, 0, 0, 0.05) 75%,
-        transparent 100%
-      );
-      opacity: 0;
-    }
+        #underpage-shadow.shadow-next {
+            animation: underShadowFadeOut var(--flip-duration) var(--flip-ease) forwards;
+        }
 
-    /* Forward Flip (Swipe Left / Next Button): Page turns from 0deg to -180deg */
-    @keyframes bookFlipForward {
-      0% {
-        transform: rotateY(0deg) translateZ(0px);
-        box-shadow: -15px 0 40px rgba(0, 0, 0, 0.4);
-      }
-      35% {
-        transform: rotateY(-58deg) translateZ(18px);
-        box-shadow: -35px 0 80px rgba(0, 0, 0, 0.85);
-      }
-      70% {
-        transform: rotateY(-132deg) translateZ(12px);
-        box-shadow: 25px 0 70px rgba(0, 0, 0, 0.8);
-      }
-      100% {
-        transform: rotateY(-180deg) translateZ(0px);
-        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-      }
-    }
+        #underpage-shadow.shadow-prev {
+            animation: underShadowFadeIn var(--flip-duration) var(--flip-ease) forwards;
+        }
 
-    /* Backward Flip (Swipe Right / Prev Button): Previous page sweeps back from -180deg to 0deg */
-    @keyframes bookFlipBackward {
-      0% {
-        transform: rotateY(-180deg) translateZ(0px);
-        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-      }
-      30% {
-        transform: rotateY(-128deg) translateZ(14px);
-        box-shadow: 30px 0 75px rgba(0, 0, 0, 0.85);
-      }
-      68% {
-        transform: rotateY(-52deg) translateZ(18px);
-        box-shadow: -35px 0 80px rgba(0, 0, 0, 0.85);
-      }
-      100% {
-        transform: rotateY(0deg) translateZ(0px);
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
-      }
-    }
+        /* Non-Intrusive Prev / Next Floating Buttons */
+        .nav-edge-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 60;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: rgba(18, 20, 23, 0.42);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.62;
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
 
-    @keyframes glintPulse {
-      0% { opacity: 0; }
-      45% { opacity: 0.95; }
-      100% { opacity: 0; }
-    }
+        .nav-edge-btn:hover {
+            opacity: 1;
+            border-color: rgba(96, 165, 250, 0.7);
+            background: rgba(18, 20, 23, 0.72);
+            transform: translateY(-50%) scale(1.06);
+        }
 
-    @keyframes underShadowFadeOut {
-      0% { opacity: 0.95; }
-      55% { opacity: 0.6; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes underShadowFadeIn {
-      0% { opacity: 0; }
-      45% { opacity: 0.65; }
-      100% { opacity: 0.95; }
-    }
-
-    .flip-leaf.animating-next {
-      animation: bookFlipForward var(--flip-duration) var(--flip-ease) forwards;
-    }
-
-    .flip-leaf.animating-prev {
-      animation: bookFlipBackward var(--flip-duration) var(--flip-ease) forwards;
-    }
-
-    .flip-leaf.animating-next .leaf-lighting,
-    .flip-leaf.animating-prev .leaf-lighting {
-      animation: glintPulse var(--flip-duration) var(--flip-ease) forwards;
-    }
-
-    .underpage-shadow.shadow-next {
-      animation: underShadowFadeOut var(--flip-duration) var(--flip-ease) forwards;
-    }
-
-    .underpage-shadow.shadow-prev {
-      animation: underShadowFadeIn var(--flip-duration) var(--flip-ease) forwards;
-    }
-
-    /* ============================================================
-       NON-INTRUSIVE FLOATING PREV / NEXT CONTROLS
-       ============================================================ */
-    .nav-btn {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 60;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0.62;
-      transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    .nav-btn:hover {
-      opacity: 1;
-      background: rgba(226, 194, 133, 0.2);
-      border-color: var(--gold);
-      transform: translateY(-50%) scale(1.07);
-    }
-
-    .nav-btn:active {
-      transform: translateY(-50%) scale(0.95);
-    }
-
-    .nav-btn.prev-btn {
-      left: 22px;
-    }
-
-    .nav-btn.next-btn {
-      right: 22px;
-    }
-
-    .nav-btn svg {
-      width: 22px;
-      height: 22px;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      fill: none;
-    }
-
-    /* Minimal Page Progress Hairline at Very Bottom Edge */
-    .progress-track {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.12);
-      z-index: 60;
-      pointer-events: none;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #b8924a, var(--gold));
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Responsive Adjustments */
-    @media (max-width: 768px) {
-      .page-header {
-        padding: 20px 22px;
-      }
-
-      .page-info {
-        padding: 0 22px 32px 22px;
-      }
-
-      .nav-btn {
-        width: 42px;
-        height: 42px;
-        opacity: 0.55;
-      }
-
-      .nav-btn.prev-btn {
-        left: 12px;
-      }
-
-      .nav-btn.next-btn {
-        right: 12px;
-      }
-    }
-  </style>
+        .nav-edge-btn:active {
+            transform: translateY(-50%) scale(0.94);
+        }
+    </style>
 </head>
-<body>
+<body class="bg-[#07080a] text-white antialiased">
 
-  <main class="magazine-viewport" id="viewport">
-    <!-- Book Spine Binding Crease -->
-    <div class="book-spine-shadow"></div>
+    <main id="book-viewport">
+        <!-- Left Book Spine Binding Shadow -->
+        <div class="book-spine-crease"></div>
 
-    <!-- Base Underlying Page Stage -->
-    <div class="page-stage" id="baseStage"></div>
+        <!-- Base Underlying Page Stage -->
+        <div id="base-stage"></div>
 
-    <!-- Dynamic Cast Shadow Over Base Page During Turn -->
-    <div class="underpage-shadow" id="underShadow"></div>
+        <!-- Cast Shadow Over Base Page During Flip -->
+        <div id="underpage-shadow"></div>
 
-    <!-- 3D Turning Book Leaf Container -->
-    <div id="flipContainer"></div>
+        <!-- Active 3D Turning Book Leaf -->
+        <div id="flip-container"></div>
 
-    <!-- Non-Intrusive Previous & Next Controls -->
-    <button class="nav-btn prev-btn" id="prevBtn" aria-label="Previous Page" title="Previous Page (Swipe Right)">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
+        <!-- Top Minimal Overlay Bar (Brand, Page Counter, Lock) -->
+        <header class="fixed top-0 inset-x-0 z-50 px-4 pt-3.5 pb-2 flex items-center justify-between pointer-events-none">
+            <a href="index.html#home" class="pointer-events-auto flex items-center gap-2 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                <img id="mag-logo" src="" alt="Brand Logo" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0 hidden" />
+                <span id="mag-brand" class="text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
+            </a>
 
-    <button class="nav-btn next-btn" id="nextBtn" aria-label="Next Page" title="Next Page (Swipe Left)">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"></polyline>
-      </svg>
-    </button>
-
-    <!-- Bottom Hairline Reading Progress -->
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </main>
-
-  <script>
-    /**
-     * E-MAGAZINE EDITORIAL PAGES DATA (Supports both high-res images & fullscreen videos)
-     */
-    const magazinePages = [
-      {
-        type: "image",
-        src: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=90",
-        kicker: "Cover Story • Issue 01",
-        title: "Monoliths of Light & Silence",
-        description: "Inside the new wave of sculptural brutalist residences perched above the coastline, where raw travertine meets unbroken ocean horizons.",
-        author: "Elena Vance",
-        location: "Big Sur, California",
-        readTime: "6 Min Read"
-      },
-      {
-        type: "video",
-        src: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4",
-        poster: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2400&q=85",
-        kicker: "Motion Feature • Cinematography",
-        title: "Tides of the Southern Atoll",
-        description: "Captured in 8K slow motion across remote coral sanctuaries, exploring the hypnotic rhythm of deep pelagic currents at dawn.",
-        author: "Marcus Sterling",
-        location: "Baa Atoll, Maldives",
-        readTime: "Visual Essay"
-      },
-      {
-        type: "image",
-        src: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2400&q=90",
-        kicker: "Architecture & Hospitality",
-        title: "Nocturne in Kyoto",
-        description: "A lantern-lit sanctuary reimagining centuries-old cedar joinery with acoustic minimalism and private moss gardens.",
-        author: "Kenji Takahashi",
-        location: "Higashiyama, Kyoto",
-        readTime: "5 Min Read"
-      },
-      {
-        type: "video",
-        src: "https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4",
-        poster: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2400&q=85",
-        kicker: "Horology & Cosmos",
-        title: "Beyond the Sidereal Horizon",
-        description: "How master watchmakers translate celestial mechanics and meteorite dials into wearable astronomical instruments.",
-        author: "Julian Mercer",
-        location: "Geneva, Switzerland",
-        readTime: "7 Min Read"
-      },
-      {
-        type: "image",
-        src: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=2400&q=90",
-        kicker: "Collectible Design",
-        title: "The Tactile Renaissance",
-        description: "Hand-cast bronze, raw linen, and patinated limestone return to the center of contemporary European ateliers.",
-        author: "Clara Lindqvist",
-        location: "Milan, Italy",
-        readTime: "4 Min Read"
-      }
-    ];
-
-    const viewport = document.getElementById("viewport");
-    const baseStage = document.getElementById("baseStage");
-    const flipContainer = document.getElementById("flipContainer");
-    const underShadow = document.getElementById("underShadow");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const progressFill = document.getElementById("progressFill");
-
-    let currentIndex = 0;
-    let isFlipping = false;
-    const FLIP_DURATION = 950;
-
-    /**
-     * Generates the full-screen HTML markup for a given page index
-     */
-    function buildPageMarkup(index, isActive = true) {
-      const page = magazinePages[index];
-      const pageNumber = String(index + 1).padStart(2, "0");
-      const totalPages = String(magazinePages.length).padStart(2, "0");
-
-      const mediaTag = page.type === "video"
-        ? `<video class="page-media" src="${page.src}" poster="${page.poster || ""}" autoplay muted loop playsinline preload="auto"></video>`
-        : `<img class="page-media" src="${page.src}" alt="${page.title}" draggable="false" />`;
-
-      return `
-        <article class="magazine-page ${isActive ? "is-active" : ""}">
-          ${mediaTag}
-          <div class="page-scrim"></div>
-
-          <header class="page-header">
-            <div class="brand-mark">AETHERIA</div>
-            <div class="page-folio">Page ${pageNumber} / ${totalPages}</div>
-          </header>
-
-          <section class="page-info">
-            <div class="info-kicker">${page.kicker}</div>
-            <h1 class="info-title">${page.title}</h1>
-            <p class="info-description">${page.description}</p>
-            <div class="info-meta-strip">
-              <span>Words by ${page.author}</span>
-              <div class="meta-dot"></div>
-              <span>${page.location}</span>
-              <div class="meta-dot"></div>
-              <span>${page.readTime}</span>
+            <div class="pointer-events-auto flex items-center gap-2">
+                <span id="page-counter" class="text-[11px] font-mono font-semibold text-blue-300 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/12">
+                    0 / 0
+                </span>
+                <button type="button" onclick="lockRoleSession('magazine')" class="text-[10px] font-bold uppercase tracking-wider text-blue-400 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-blue-400/30 active:scale-95">
+                    Lock
+                </button>
             </div>
-          </section>
-        </article>
-      `;
-    }
+        </header>
 
-    /**
-     * Updates the reading progress bar
-     */
-    function updateProgress() {
-      const pct = ((currentIndex + 1) / magazinePages.length) * 100;
-      progressFill.style.width = `${pct}%`;
-    }
+        <!-- Non-Intrusive Previous & Next Buttons -->
+        <button id="prev-btn" type="button" aria-label="Previous page" class="nav-edge-btn left-2.5 sm:left-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
 
-    /**
-     * Plays all videos safely inside a container
-     */
-    function ensureVideosPlay(container) {
-      const videos = container.querySelectorAll("video");
-      videos.forEach(v => {
-        v.muted = true;
-        const playPromise = v.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {});
+        <button id="next-btn" type="button" aria-label="Next page" class="nav-edge-btn right-2.5 sm:right-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+
+        <!-- Bottom Hairline Reading Progress -->
+        <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-50 pointer-events-none">
+            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-500"></div>
+        </div>
+    </main>
+
+    <script src="js/store.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
+            authDomain: "offscript-3cf92.firebaseapp.com",
+            databaseURL: "https://offscript-3cf92-default-rtdb.firebaseio.com",
+            projectId: "offscript-3cf92",
+            storageBucket: "offscript-3cf92.firebasestorage.app",
+            messagingSenderId: "887672343934",
+            appId: "1:887672343934:web:c457cea9a21b696b60f72f",
+            measurementId: "G-ZDWB2367X1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const rtdb = getDatabase(app, firebaseConfig.databaseURL);
+
+        const foldersRef = ref(rtdb, "magazineFolders");
+        const itemsRef = ref(rtdb, "magazineItems");
+        const authConfigRef = ref(rtdb, "siteAuthConfig");
+
+        const viewport = document.getElementById("book-viewport");
+        const baseStage = document.getElementById("base-stage");
+        const flipContainer = document.getElementById("flip-container");
+        const underShadow = document.getElementById("underpage-shadow");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const pageCounter = document.getElementById("page-counter");
+        const progressBar = document.getElementById("progress-bar");
+        const logoEl = document.getElementById("mag-logo");
+        const brandEl = document.getElementById("mag-brand");
+
+        let rtdbFolders = {};
+        let rtdbItems = [];
+        let pagesList = [];
+        let currentIndex = 0;
+        let isFlipping = false;
+        const FLIP_DURATION = 920;
+
+        function formatDateDDMMYYYY(rawDate = "") {
+            const clean = String(rawDate || "").trim();
+            if (!clean) return "";
+            const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (isoMatch) {
+                return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+            }
+            const dmyMatch = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dmyMatch) {
+                return `${dmyMatch[1]}/${dmyMatch[2]}/${dmyMatch[3]}`;
+            }
+            return clean;
         }
-      });
-    }
 
-    /**
-     * Initial Render: Immediately display the first image in fullscreen with all info
-     */
-    function initMagazine() {
-      baseStage.innerHTML = buildPageMarkup(currentIndex, true);
-      ensureVideosPlay(baseStage);
-      updateProgress();
-    }
+        function escapeHtml(str = "") {
+            return String(str).replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
 
-    /**
-     * Core 3D Book Page Flip Engine
-     * @param {string} direction - "next" (flip forward / swipe left) or "prev" (flip backward / swipe right)
-     */
-    function flipPage(direction) {
-      if (isFlipping) return;
+        function extractDriveFileId(rawUrl = "") {
+            const url = String(rawUrl || "").trim();
+            if (!url) return "";
+            const patterns = [
+                /\/file\/d\/([a-zA-Z0-9_-]+)/,
+                /\/d\/([a-zA-Z0-9_-]+)/,
+                /[?&]id=([a-zA-Z0-9_-]+)/,
+                /\/thumbnail\?id=([a-zA-Z0-9_-]+)/
+            ];
+            for (const re of patterns) {
+                const match = url.match(re);
+                if (match && match[1]) return match[1];
+            }
+            return "";
+        }
 
-      const total = magazinePages.length;
-      const targetIndex = direction === "next"
-        ? (currentIndex + 1) % total
-        : (currentIndex - 1 + total) % total;
+        function resolveMediaSrc(rawUrl, mediaType = "image") {
+            const cleaned = String(rawUrl || "").trim();
+            if (!cleaned) return "";
 
-      isFlipping = true;
+            let parsed = cleaned;
+            if (typeof parseDriveMedia === "function") {
+                const storeResult = parseDriveMedia(cleaned, mediaType);
+                if (storeResult && typeof storeResult === "string") {
+                    parsed = storeResult.trim();
+                }
+            }
 
-      // Clear any previous animations
-      flipContainer.innerHTML = "";
-      underShadow.className = "underpage-shadow";
-      void underShadow.offsetWidth; // trigger reflow
+            const driveId = extractDriveFileId(cleaned) || extractDriveFileId(parsed);
 
-      const leaf = document.createElement("div");
-      leaf.className = "flip-leaf";
+            if (mediaType === "video") {
+                if (driveId && !parsed.includes("/preview")) {
+                    return `https://drive.google.com/file/d/${driveId}/preview`;
+                }
+                return parsed;
+            }
 
-      if (direction === "next") {
-        // 1. Underlying base stage immediately reveals the NEXT page underneath
-        baseStage.innerHTML = buildPageMarkup(targetIndex, true);
-        ensureVideosPlay(baseStage);
+            if (driveId) {
+                return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+            }
+            return parsed;
+        }
 
-        // 2. The turning leaf has the CURRENT page on its front, and subtle paper backing on its reverse
-        leaf.innerHTML = `
-          <div class="leaf-face leaf-front">
-            ${buildPageMarkup(currentIndex, false)}
-            <div class="leaf-lighting"></div>
-          </div>
-          <div class="leaf-face leaf-back">
-            <div style="width:100%;height:100%;background:linear-gradient(90deg, #0b0b0f 0%, #16161d 50%, #09090c 100%);opacity:0.96;"></div>
-            <div class="leaf-lighting"></div>
-          </div>
-        `;
+        function handleImgFallback(imgEl, originalUrl) {
+            if (!imgEl || imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = "1";
+            const driveId = extractDriveFileId(originalUrl || imgEl.dataset.rawSrc || imgEl.src);
+            if (driveId) {
+                imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                imgEl.onerror = () => {
+                    imgEl.style.display = "none";
+                };
+                return;
+            }
+            imgEl.style.display = "none";
+        }
+        window.handleImgFallback = handleImgFallback;
 
-        flipContainer.appendChild(leaf);
-        ensureVideosPlay(leaf);
+        function syncBrandHeader() {
+            const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
+            const logoSrc = resolveMediaSrc(brandFallback?.logoUrl || "", "image");
+            if (logoSrc) {
+                logoEl.src = logoSrc;
+                logoEl.classList.remove("hidden");
+            }
+            brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
+        }
 
-        // Trigger forward book page flip (0deg -> -180deg around left spine)
-        requestAnimationFrame(() => {
-          leaf.classList.add("animating-next");
-          underShadow.classList.add("shadow-next");
+        function rebuildPagesList() {
+            const prevCurrentId = pagesList[currentIndex]?.id || null;
+
+            const enriched = rtdbItems.map((item, idx) => {
+                const rawDate = (item.date || "").trim();
+                const folderMeta = rtdbFolders[rawDate] || {};
+                const dateDisplay = rawDate ? formatDateDDMMYYYY(rawDate) : "";
+                const folderTitle = (folderMeta.title || "").trim();
+                const folderDesc = (folderMeta.description || "").trim();
+
+                return {
+                    ...item,
+                    _sortOrder: item.createdAtMs || (rtdbItems.length - idx),
+                    dateDisplay,
+                    folderTitle,
+                    folderDesc
+                };
+            });
+
+            pagesList = enriched;
+
+            if (!pagesList.length) {
+                currentIndex = 0;
+            } else if (prevCurrentId) {
+                const foundIdx = pagesList.findIndex(p => p.id === prevCurrentId);
+                currentIndex = foundIdx >= 0 ? foundIdx : Math.min(currentIndex, pagesList.length - 1);
+            } else {
+                currentIndex = 0;
+            }
+        }
+
+        function buildPageHtml(index, isStaticLeaf = false) {
+            if (!pagesList.length) {
+                return `
+                    <article class="book-page flex items-center justify-center p-6 text-center">
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
+                            <p class="text-sm text-white/60">Loading magazine pages...</p>
+                        </div>
+                    </article>`;
+            }
+
+            const item = pagesList[index];
+            const rawUrl = item.mediaUrl || "";
+            const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
+            const safeTitle = escapeHtml(item.title || item.folderTitle || "Untitled");
+            const safeCategory = escapeHtml(item.category || "JOURNAL");
+            const safeDate = escapeHtml(item.dateDisplay || "");
+            const safeFolderTitle = escapeHtml(item.folderTitle || "");
+            const safeDesc = escapeHtml(item.description || item.folderDesc || "");
+
+            let mediaMarkup = "";
+            if (item.mediaType === "video") {
+                if (isStaticLeaf) {
+                    const thumbId = extractDriveFileId(rawUrl);
+                    const posterSrc = thumbId ? `https://drive.google.com/thumbnail?id=${thumbId}&sz=w1600` : "";
+                    mediaMarkup = posterSrc
+                        ? `<img class="page-media-img" src="${escapeHtml(posterSrc)}" alt="${safeTitle}" />`
+                        : `<div class="page-media-video-wrap text-xs font-bold uppercase tracking-widest text-blue-400">▶ Video</div>`;
+                } else {
+                    mediaMarkup = `
+                        <div class="page-media-video-wrap">
+                            <iframe
+                                class="page-media-iframe"
+                                src="${escapeHtml(mediaSrc)}"
+                                allow="autoplay; fullscreen"
+                                allowfullscreen
+                            ></iframe>
+                        </div>`;
+                }
+            } else {
+                mediaMarkup = `
+                    <img
+                        class="page-media-img"
+                        src="${escapeHtml(mediaSrc)}"
+                        data-raw-src="${escapeHtml(rawUrl)}"
+                        onerror="handleImgFallback(this, this.dataset.rawSrc)"
+                        alt="${safeTitle}"
+                        draggable="false"
+                    />`;
+            }
+
+            return `
+                <article class="book-page">
+                    ${mediaMarkup}
+                    <div class="page-scrim"></div>
+
+                    <section class="fixed bottom-0 inset-x-0 z-10 px-5 sm:px-10 pb-7 pt-14 pointer-events-none">
+                        <div class="max-w-2xl">
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-400 mb-1.5">
+                                <span>${safeCategory}</span>
+                                ${safeDate ? `<span class="text-white/40">•</span><span class="text-white/80 font-mono font-medium">${safeDate}</span>` : ""}
+                                ${safeFolderTitle && safeFolderTitle !== safeDate ? `<span class="text-white/40">•</span><span class="text-white/75 font-semibold">${safeFolderTitle}</span>` : ""}
+                            </div>
+                            <h1 class="editorial-title text-3xl sm:text-5xl font-bold text-white leading-tight drop-shadow-lg">
+                                ${safeTitle}
+                            </h1>
+                            ${safeDesc ? `<p class="text-xs sm:text-sm text-white/85 mt-2 leading-relaxed whitespace-pre-line max-w-xl drop-shadow">${safeDesc}</p>` : ""}
+                        </div>
+                    </section>
+                </article>`;
+        }
+
+        function updateChrome() {
+            const total = pagesList.length;
+            if (!total) {
+                pageCounter.textContent = "0 / 0";
+                progressBar.style.width = "0%";
+                prevBtn.style.display = "none";
+                nextBtn.style.display = "none";
+                return;
+            }
+
+            pageCounter.textContent = `${currentIndex + 1} / ${total}`;
+            progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+            const showNav = total > 1 ? "flex" : "none";
+            prevBtn.style.display = showNav;
+            nextBtn.style.display = showNav;
+        }
+
+        function renderCurrentPage() {
+            baseStage.innerHTML = buildPageHtml(currentIndex, false);
+            updateChrome();
+        }
+
+        function flipBookPage(direction) {
+            if (isFlipping || pagesList.length <= 1) return;
+
+            const total = pagesList.length;
+            const targetIndex = direction === "next"
+                ? (currentIndex + 1) % total
+                : (currentIndex - 1 + total) % total;
+
+            isFlipping = true;
+            flipContainer.innerHTML = "";
+            underShadow.className = "";
+            void underShadow.offsetWidth;
+
+            const leaf = document.createElement("div");
+            leaf.className = "flip-leaf";
+
+            if (direction === "next") {
+                // Underlying stage immediately reveals the NEXT page underneath as the current page turns over
+                baseStage.innerHTML = buildPageHtml(targetIndex, false);
+
+                // Turning leaf carries the CURRENT page on its front side
+                leaf.innerHTML = `
+                    <div class="leaf-face leaf-front">
+                        ${buildPageHtml(currentIndex, true)}
+                        <div class="leaf-lighting"></div>
+                    </div>
+                    <div class="leaf-face leaf-back">
+                        <div class="leaf-lighting"></div>
+                    </div>
+                `;
+                flipContainer.appendChild(leaf);
+
+                requestAnimationFrame(() => {
+                    leaf.classList.add("animating-next");
+                    underShadow.classList.add("shadow-next");
+                });
+            } else {
+                // Underlying stage keeps CURRENT page while the PREVIOUS page sweeps back from the left
+                baseStage.innerHTML = buildPageHtml(currentIndex, true);
+
+                leaf.style.transform = "rotateY(-180deg)";
+                leaf.innerHTML = `
+                    <div class="leaf-face leaf-front">
+                        ${buildPageHtml(targetIndex, true)}
+                        <div class="leaf-lighting"></div>
+                    </div>
+                    <div class="leaf-face leaf-back">
+                        <div class="leaf-lighting"></div>
+                    </div>
+                `;
+                flipContainer.appendChild(leaf);
+
+                requestAnimationFrame(() => {
+                    leaf.classList.add("animating-prev");
+                    underShadow.classList.add("shadow-prev");
+                });
+            }
+
+            currentIndex = targetIndex;
+            updateChrome();
+
+            setTimeout(() => {
+                if (direction === "prev") {
+                    baseStage.innerHTML = buildPageHtml(currentIndex, false);
+                }
+                flipContainer.innerHTML = "";
+                underShadow.className = "";
+                isFlipping = false;
+            }, FLIP_DURATION + 30);
+        }
+
+        // Next & Previous Button Clicks
+        nextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            flipBookPage("next");
         });
-      } else {
-        // 1. Underlying base stage keeps the CURRENT page visible until the previous page lands over it
-        baseStage.innerHTML = buildPageMarkup(currentIndex, false);
-        ensureVideosPlay(baseStage);
 
-        // 2. The turning leaf sweeps back from the left (-180deg -> 0deg) carrying the TARGET (previous) page
-        leaf.style.transform = "rotateY(-180deg)";
-        leaf.innerHTML = `
-          <div class="leaf-face leaf-front">
-            ${buildPageMarkup(targetIndex, true)}
-            <div class="leaf-lighting"></div>
-          </div>
-          <div class="leaf-face leaf-back">
-            <div style="width:100%;height:100%;background:linear-gradient(90deg, #0b0b0f 0%, #16161d 50%, #09090c 100%);opacity:0.96;"></div>
-            <div class="leaf-lighting"></div>
-          </div>
-        `;
-
-        flipContainer.appendChild(leaf);
-        ensureVideosPlay(leaf);
-
-        // Trigger backward book page flip (-180deg -> 0deg)
-        requestAnimationFrame(() => {
-          leaf.classList.add("animating-prev");
-          underShadow.classList.add("shadow-prev");
+        prevBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            flipBookPage("prev");
         });
-      }
 
-      currentIndex = targetIndex;
-      updateProgress();
+        // Keyboard Arrow Navigation
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") flipBookPage("next");
+            if (e.key === "ArrowLeft") flipBookPage("prev");
+        });
 
-      // Clean up leaf after exact book flip completion
-      setTimeout(() => {
-        if (direction === "prev") {
-          baseStage.innerHTML = buildPageMarkup(currentIndex, true);
-          ensureVideosPlay(baseStage);
+        // Swipe Left / Right Gesture Support (Touch & Mouse Drag)
+        let startX = 0;
+        let startY = 0;
+        let isDragging = false;
+        const SWIPE_THRESHOLD = 45;
+
+        function onGestureStart(x, y) {
+            if (isFlipping) return;
+            startX = x;
+            startY = y;
+            isDragging = true;
         }
-        flipContainer.innerHTML = "";
-        underShadow.className = "underpage-shadow";
-        isFlipping = false;
-      }, FLIP_DURATION + 30);
-    }
 
-    // Button Controls
-    nextBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      flipPage("next");
-    });
+        function onGestureEnd(x, y) {
+            if (!isDragging || isFlipping) return;
+            isDragging = false;
 
-    prevBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      flipPage("prev");
-    });
+            const dx = x - startX;
+            const dy = y - startY;
 
-    // Keyboard Arrow Support
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") flipPage("next");
-      if (e.key === "ArrowLeft") flipPage("prev");
-    });
-
-    // Touch & Mouse Drag Swipe Gesture Support (Left / Right)
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-    let isPointerDown = false;
-    const SWIPE_THRESHOLD = 45;
-
-    function handleGestureStart(x, y) {
-      if (isFlipping) return;
-      pointerStartX = x;
-      pointerStartY = y;
-      isPointerDown = true;
-    }
-
-    function handleGestureEnd(x, y) {
-      if (!isPointerDown || isFlipping) return;
-      isPointerDown = false;
-
-      const deltaX = x - pointerStartX;
-      const deltaY = y - pointerStartY;
-
-      // Ensure horizontal swipe dominates vertical movement
-      if (Math.abs(deltaX) > SWIPE_THRESHOLD && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX < 0) {
-          // Swiped Left -> Flip to Next Page like a book
-          flipPage("next");
-        } else {
-          // Swiped Right -> Flip to Previous Page like a book
-          flipPage("prev");
+            if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) {
+                    // Swiped Left -> Flip forward to next page like a book
+                    flipBookPage("next");
+                } else {
+                    // Swiped Right -> Flip backward to previous page like a book
+                    flipBookPage("prev");
+                }
+            }
         }
-      }
-    }
 
-    // Touch Events
-    viewport.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1) {
-        handleGestureStart(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
+        viewport.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches.length === 1) {
+                onGestureStart(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
 
-    viewport.addEventListener("touchend", (e) => {
-      if (e.changedTouches.length === 1) {
-        handleGestureEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }
-    }, { passive: true });
+        viewport.addEventListener("touchend", (e) => {
+            if (e.changedTouches && e.changedTouches.length === 1) {
+                onGestureEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }
+        }, { passive: true });
 
-    // Mouse Drag Swipe Events (Desktop)
-    viewport.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".nav-btn")) return;
-      handleGestureStart(e.clientX, e.clientY);
-    });
+        viewport.addEventListener("mousedown", (e) => {
+            if (e.target.closest("button, a, iframe")) return;
+            onGestureStart(e.clientX, e.clientY);
+        });
 
-    window.addEventListener("mouseup", (e) => {
-      handleGestureEnd(e.clientX, e.clientY);
-    });
+        window.addEventListener("mouseup", (e) => {
+            onGestureEnd(e.clientX, e.clientY);
+        });
 
-    // Start immediately on load
-    initMagazine();
-  </script>
+        // Firebase Realtime Database Listeners (Same RTDB paths, Drive resolver & Auth lock as original)
+        onValue(foldersRef, (snap) => {
+            const raw = snap.val() || {};
+            const nextFolders = {};
+            Object.entries(raw).forEach(([key, data]) => {
+                const cleanKey = ((data && data.date) || key || "").trim();
+                if (cleanKey) {
+                    nextFolders[cleanKey] = {
+                        date: cleanKey,
+                        title: (data && data.title) || "",
+                        coverUrl: (data && data.coverUrl) || "",
+                        description: (data && data.description) || ""
+                    };
+                }
+            });
+            rtdbFolders = nextFolders;
+            rebuildPagesList();
+            if (!isFlipping) renderCurrentPage();
+        });
+
+        onValue(itemsRef, (snap) => {
+            const raw = snap.val() || {};
+            const list = Object.entries(raw).map(([key, data]) => ({
+                id: (data && data.id) || key,
+                date: (data && data.date) || "",
+                mediaType: data && data.mediaType === "video" ? "video" : "image",
+                title: (data && data.title) || "",
+                category: (data && data.category) || "Memory",
+                mediaUrl: (data && data.mediaUrl) || "",
+                description: (data && data.description) || "",
+                createdAtMs: Number((data && data.createdAtMs) || 0)
+            }));
+            list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+            rtdbItems = list;
+            rebuildPagesList();
+            if (!isFlipping) renderCurrentPage();
+        });
+
+        onValue(authConfigRef, (snap) => {
+            const val = snap.val();
+            if (val && typeof val === "object" && typeof OSD_AUTH_KEY !== "undefined" && typeof getAuthConfig === "function") {
+                const current = getAuthConfig();
+                const merged = {
+                    ...current,
+                    indexPassword: val.indexPassword || current.indexPassword,
+                    magazinePassword: val.magazinePassword || current.magazinePassword,
+                    adminPassword: val.adminPassword || current.adminPassword,
+                    indexLockEnabled: typeof val.indexLockEnabled === "boolean" ? val.indexLockEnabled : current.indexLockEnabled,
+                    magazineLockEnabled: typeof val.magazineLockEnabled === "boolean" ? val.magazineLockEnabled : current.magazineLockEnabled
+                };
+                localStorage.setItem(OSD_AUTH_KEY, JSON.stringify(merged));
+                if (typeof enforceRoleLock === "function") {
+                    enforceRoleLock("magazine", "Magazine");
+                }
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            syncBrandHeader();
+            renderCurrentPage();
+            if (typeof enforceRoleLock === "function") {
+                enforceRoleLock("magazine", "Magazine");
+            }
+        });
+    </script>
 </body>
 </html>
