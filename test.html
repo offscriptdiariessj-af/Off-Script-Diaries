@@ -44,7 +44,7 @@
             height: 100%;
             width: 100%;
             will-change: transform;
-            transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .editorial-track.dragging {
@@ -55,8 +55,8 @@
             flex: 0 0 100%;
             width: 100%;
             height: 100%;
-            position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
@@ -64,16 +64,16 @@
             -webkit-user-select: none;
         }
 
-        /* Strict 9:16 vertical stage fitting cleanly inside the viewport */
+        /* 9:16 vertical stage sized so frame + below-frame info fit together cleanly on mobile */
         .frame-9-16 {
             aspect-ratio: 9 / 16;
             height: 100%;
             max-height: 100%;
             width: auto;
             max-width: 100%;
+            margin: 0 auto;
         }
 
-        /* Custom clean player bar positioned strictly below video */
         .video-control-deck {
             background: #121417;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -110,35 +110,29 @@
         }
 
         .glass-pill {
-            background: rgba(18, 20, 23, 0.78);
-            backdrop-filter: blur(16px) saturate(150%);
-            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            background: rgba(18, 20, 23, 0.82);
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .glass-dock {
-            background: rgba(18, 20, 23, 0.88);
-            backdrop-filter: blur(20px) saturate(160%);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            background: rgba(18, 20, 23, 0.92);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .nav-ctrl-btn {
-            background: rgba(18, 20, 23, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(18, 20, 23, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
-        }
-
-        .nav-ctrl-btn:hover:not(:disabled) {
-            background: rgba(30, 33, 38, 0.94);
-            border-color: rgba(96, 165, 250, 0.55);
-            transform: translateY(-50%) scale(1.05);
+            transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
         }
 
         .nav-ctrl-btn:active:not(:disabled) {
-            transform: translateY(-50%) scale(0.95);
+            transform: translateY(-50%) scale(0.94);
         }
 
         .nav-ctrl-btn:disabled {
@@ -166,74 +160,65 @@
 </head>
 <body class="bg-[#0B0D10] text-white font-sans antialiased">
 
-    <div id="app-shell" class="relative w-full h-dvh flex flex-col bg-[#0B0D10] overflow-hidden">
+    <div id="app-shell" style="padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);" class="relative w-full h-dvh flex flex-col bg-[#0B0D10] overflow-hidden">
 
-        <!-- TOP FLOATING HEADER -->
-        <header style="padding-top: var(--safe-top);" class="fixed top-0 inset-x-0 z-30 pointer-events-none">
-            <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-2.5 flex items-center justify-between gap-2">
-                <a href="index.html#home" class="pointer-events-auto glass-pill rounded-full pl-1.5 pr-3 h-9 flex items-center gap-2 min-w-0 shadow-lg shadow-black/40">
-                    <img id="mag-logo" src="" alt="Off Script Diaries" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 bg-elevated shrink-0" />
-                    <span id="mag-brand" class="text-xs font-semibold tracking-tight text-white truncate">Off Script Diaries</span>
-                </a>
+        <!-- COMPACT MOBILE HEADER -->
+        <header class="shrink-0 z-30 px-3 pt-2 pb-1.5 flex items-center justify-between gap-2 max-w-2xl w-full mx-auto">
+            <a href="index.html#home" class="glass-pill rounded-full pl-1.5 pr-3 h-9 flex items-center gap-2 min-w-0">
+                <img id="mag-logo" src="" alt="Off Script Diaries" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 bg-elevated shrink-0" />
+                <span id="mag-brand" class="text-xs font-semibold tracking-tight text-white truncate">Off Script Diaries</span>
+            </a>
 
-                <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                    <button id="toggle-filter-btn" type="button" aria-label="Filter magazine entries" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                        </svg>
-                    </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="toggle-filter-btn" type="button" aria-label="Filter entries" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                    </svg>
+                </button>
 
-                    <button id="toggle-caption-btn" type="button" aria-label="Toggle editorial caption" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7" />
-                        </svg>
-                    </button>
-
-                    <button type="button" onclick="lockRoleSession('magazine')" class="glass-pill h-9 px-3 rounded-full text-[10px] font-semibold uppercase tracking-wider text-blue-400 hover:text-blue-300 hover:border-blue-400/50 transition shadow-lg shadow-black/40">
-                        Lock
-                    </button>
-                </div>
-            </div>
-
-            <!-- COLLAPSIBLE SEARCH / FILTER BAR -->
-            <div id="filter-drawer" class="hidden pointer-events-auto max-w-xl mx-auto px-3 sm:px-6 mt-2">
-                <div class="glass-pill rounded-2xl p-2 shadow-2xl shadow-black/60 flex items-center gap-2">
-                    <input
-                        id="search-posts"
-                        type="search"
-                        autocomplete="off"
-                        placeholder="Filter by date (dd/mm/yyyy), title, category, or story..."
-                        class="flex-1 h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-500"
-                    />
-                    <button id="clear-filter-btn" type="button" class="px-2.5 h-9 rounded-xl text-[11px] font-medium text-white/65 hover:text-white hover:bg-white/10 transition">
-                        Reset
-                    </button>
-                </div>
+                <button type="button" onclick="lockRoleSession('magazine')" class="glass-pill h-9 px-3 rounded-full text-[10px] font-semibold uppercase tracking-wider text-blue-400 active:scale-95 transition">
+                    Lock
+                </button>
             </div>
         </header>
 
-        <!-- MAIN SWIPEABLE 9:16 CAROUSEL STAGE -->
-        <main id="swipe-viewport" class="relative flex-1 w-full h-full overflow-hidden">
+        <!-- COLLAPSIBLE FILTER BAR -->
+        <div id="filter-drawer" class="hidden shrink-0 z-30 px-3 pb-1.5 max-w-2xl w-full mx-auto">
+            <div class="glass-pill rounded-2xl p-1.5 flex items-center gap-1.5">
+                <input
+                    id="search-posts"
+                    type="search"
+                    autocomplete="off"
+                    placeholder="Search date (dd/mm/yyyy), title, category..."
+                    class="flex-1 h-8 px-3 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-500"
+                />
+                <button id="clear-filter-btn" type="button" class="px-2.5 h-8 rounded-xl text-[11px] font-medium text-white/65 hover:text-white transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN 9:16 MEDIA CAROUSEL (NO OVERLAY ON IMAGE OR VIDEO) -->
+        <main id="swipe-viewport" class="relative flex-1 min-h-0 w-full overflow-hidden">
             <div id="editorial-track" class="editorial-track">
-                <!-- Immediate first-frame 9:16 loading container -->
                 <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                    <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
-                        <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 skeleton-shimmer flex flex-col items-center justify-center gap-3">
-                            <div class="w-9 h-9 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin"></div>
-                            <p class="text-[11px] tracking-widest uppercase text-white/45 font-medium">Loading</p>
+                    <div class="w-full h-full py-1 px-3 flex items-center justify-center">
+                        <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 skeleton-shimmer flex flex-col items-center justify-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin"></div>
+                            <p class="text-[10px] tracking-widest uppercase text-white/45 font-medium">Loading</p>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <!-- PREVIOUS / NEXT BUTTONS -->
+            <!-- PREV / NEXT SLIDE BUTTONS -->
             <button
                 id="prev-slide-btn"
                 type="button"
                 aria-label="Previous slide"
-                class="nav-ctrl-btn fixed left-2.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
+                class="nav-ctrl-btn fixed left-2 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white shadow-lg shadow-black/50"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
@@ -242,54 +227,53 @@
                 id="next-slide-btn"
                 type="button"
                 aria-label="Next slide"
-                class="nav-ctrl-btn fixed right-2.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
+                class="nav-ctrl-btn fixed right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white shadow-lg shadow-black/50"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
         </main>
 
-        <!-- BOTTOM EDITORIAL CAPTION & NAVIGATION DOCK -->
-        <div style="padding-bottom: var(--safe-bottom);" class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
-            <div id="editorial-caption-panel" class="max-w-md mx-auto px-3.5 pb-1.5 transition-all duration-300">
-                <div class="rounded-2xl bg-[#121417]/92 backdrop-blur-md border border-white/10 px-3.5 py-2 shadow-2xl">
-                    <div class="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider uppercase">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span id="slide-category" class="text-blue-400 truncate">FEATURE</span>
-                            <span id="slide-media-badge" class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] text-white/75 font-mono">PHOTO</span>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span id="slide-date" class="text-white/55 font-mono text-[10px]"></span>
-                            <span id="slide-counter" class="text-blue-300 font-mono font-bold">1 / 1</span>
-                        </div>
+        <!-- BELOW-FRAME INFO PANEL (COMPLETELY OUTSIDE & BELOW THE 9:16 MEDIA FRAME) -->
+        <section id="below-frame-info" class="shrink-0 w-full max-w-md mx-auto px-3 pt-1.5 pb-1.5">
+            <div class="rounded-2xl bg-[#121417] border border-white/10 px-3.5 py-2">
+                <div class="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider uppercase">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span id="slide-category" class="text-blue-400 truncate">JOURNAL</span>
+                        <span id="slide-media-badge" class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] text-white/75 font-mono">PHOTO</span>
                     </div>
-                    <h2 id="slide-title" class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5 line-clamp-1">Off Script Diaries</h2>
-                    <p id="slide-description" class="text-[11px] text-white/75 leading-snug mt-0.5 line-clamp-1"></p>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="slide-date" class="text-white/55 font-mono text-[10px]"></span>
+                        <span id="slide-counter" class="text-blue-300 font-mono font-bold">1 / 1</span>
+                    </div>
                 </div>
+                <h2 id="slide-title" class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5 truncate">Off Script Diaries</h2>
+                <p id="slide-description" class="text-[11px] text-white/70 leading-snug mt-0.5 line-clamp-2"></p>
             </div>
+        </section>
 
-            <div class="pointer-events-auto glass-dock">
-                <div id="slide-dots" class="max-w-md mx-auto px-4 pt-1.5 pb-0.5 flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-                <nav class="max-w-md mx-auto h-11 grid grid-cols-4 items-center text-center text-[10px] font-medium">
-                    <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                        <span class="text-xs">⌂</span>
-                        <span>Home</span>
-                    </a>
-                    <button id="nav-mag-first" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold transition">
-                        <span class="text-xs">◫</span>
-                        <span>Magazine</span>
-                    </button>
-                    <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                        <span class="text-xs">◈</span>
-                        <span>Stats</span>
-                    </a>
-                    <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                        <span class="text-xs">✦</span>
-                        <span>Vault</span>
-                    </a>
-                </nav>
-            </div>
+        <!-- COMPACT MOBILE BOTTOM DOCK -->
+        <div class="shrink-0 glass-dock">
+            <div id="slide-dots" class="max-w-md mx-auto px-4 pt-1.5 pb-0.5 flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            <nav class="max-w-md mx-auto h-11 grid grid-cols-4 items-center text-center text-[10px] font-medium">
+                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                    <span class="text-xs">⌂</span>
+                    <span>Home</span>
+                </a>
+                <button id="nav-mag-first" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold transition">
+                    <span class="text-xs">◫</span>
+                    <span>Magazine</span>
+                </button>
+                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                    <span class="text-xs">◈</span>
+                    <span>Stats</span>
+                </a>
+                <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                    <span class="text-xs">✦</span>
+                    <span>Vault</span>
+                </a>
+            </nav>
         </div>
     </div>
 
@@ -336,11 +320,9 @@
         const counterEl = document.getElementById("slide-counter");
         const titleEl = document.getElementById("slide-title");
         const descEl = document.getElementById("slide-description");
-        const captionPanelEl = document.getElementById("editorial-caption-panel");
 
         const filterDrawerEl = document.getElementById("filter-drawer");
         const toggleFilterBtn = document.getElementById("toggle-filter-btn");
-        const toggleCaptionBtn = document.getElementById("toggle-caption-btn");
         const searchInput = document.getElementById("search-posts");
         const clearFilterBtn = document.getElementById("clear-filter-btn");
         const navMagFirstBtn = document.getElementById("nav-mag-first");
@@ -349,7 +331,6 @@
         let rtdbItems = [];
         let slides = [];
         let activeIndex = 0;
-        let captionVisible = true;
 
         let isDragging = false;
         let dragStartX = 0;
@@ -556,8 +537,6 @@
             );
         }
 
-        // Renders strictly inside a 9:16 vertical container with zero zoom/crop,
-        // and places video controls strictly below the video with no overlay/darkening.
         function renderSlideFrameHtml(slide, isFirstFrame = false) {
             const media = resolveMedia(slide.mediaUrl, slide.mediaType);
             const safeTitle = escapeHtml(slide.title);
@@ -565,8 +544,8 @@
 
             if (media.kind === "embed") {
                 return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-2xl shadow-black/80 flex flex-col">
-                        <div class="flex-1 w-full bg-black flex items-center justify-center overflow-hidden">
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-xl shadow-black/70 flex flex-col">
+                        <div class="flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden">
                             <iframe
                                 src="${escapeHtml(media.src)}"
                                 title="${safeTitle}"
@@ -575,9 +554,9 @@
                                 allowfullscreen
                             ></iframe>
                         </div>
-                        <div class="video-control-deck px-3 py-2 flex items-center justify-between text-[11px] text-white/70">
-                            <span class="font-mono text-[10px] uppercase tracking-wider text-blue-400">External Player</span>
-                            <span class="text-[10px] text-white/50 truncate">${safeTitle}</span>
+                        <div class="video-control-deck px-3 py-2 flex items-center justify-between text-[10px] text-white/70 shrink-0">
+                            <span class="font-mono uppercase tracking-wider text-blue-400">External Player</span>
+                            <span class="text-white/50 truncate max-w-[60%]">${safeTitle}</span>
                         </div>
                     </div>
                 `;
@@ -585,8 +564,8 @@
 
             if (media.kind === "video") {
                 return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-2xl shadow-black/80 flex flex-col">
-                        <div class="flex-1 w-full bg-black flex items-center justify-center overflow-hidden">
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-xl shadow-black/70 flex flex-col">
+                        <div class="flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden">
                             <video
                                 src="${escapeHtml(media.src)}"
                                 ${media.poster ? `poster="${escapeHtml(media.poster)}"` : ""}
@@ -595,31 +574,28 @@
                                 class="magazine-video-el max-w-full max-h-full w-auto h-auto object-contain"
                             ></video>
                         </div>
-                        <!-- PLAYER BAR STRICTLY BELOW THE VIDEO (NO OVERLAY, NO DARKENING ON VIDEO) -->
-                        <div class="video-control-deck px-3 py-2.5 flex flex-col gap-1.5 shrink-0">
-                            <div class="flex items-center gap-2.5">
-                                <button type="button" data-action="play-toggle" aria-label="Play or pause video" class="w-8 h-8 rounded-full bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center shrink-0 transition">
-                                    <svg data-icon="play" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z" />
-                                    </svg>
-                                    <svg data-icon="pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                                    </svg>
-                                </button>
+                        <div class="video-control-deck px-2.5 py-2 flex items-center gap-2 shrink-0">
+                            <button type="button" data-action="play-toggle" aria-label="Play or pause video" class="w-7 h-7 rounded-full bg-blue-500 active:bg-blue-400 text-white flex items-center justify-center shrink-0 transition">
+                                <svg data-icon="play" class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                                <svg data-icon="pause" class="w-3 h-3 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                                </svg>
+                            </button>
 
-                                <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek video" class="scrubber-bar flex-1" />
+                            <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek video" class="scrubber-bar flex-1 min-w-0" />
 
-                                <span data-role="time" class="text-[10px] font-mono text-white/75 shrink-0">0:00 / 0:00</span>
+                            <span data-role="time" class="text-[9px] font-mono text-white/75 shrink-0">0:00 / 0:00</span>
 
-                                <button type="button" data-action="mute-toggle" aria-label="Mute or unmute video" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-white/85 flex items-center justify-center shrink-0 transition">
-                                    <svg data-icon="unmuted" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
-                                    </svg>
-                                    <svg data-icon="muted" class="w-3.5 h-3.5 hidden text-white/50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-                                    </svg>
-                                </button>
-                            </div>
+                            <button type="button" data-action="mute-toggle" aria-label="Mute or unmute video" class="w-7 h-7 rounded-full bg-white/10 active:bg-white/15 text-white/85 flex items-center justify-center shrink-0 transition">
+                                <svg data-icon="unmuted" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+                                </svg>
+                                <svg data-icon="muted" class="w-3.5 h-3.5 hidden text-white/50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 `;
@@ -627,7 +603,7 @@
 
             if (media.kind === "image") {
                 return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/80 flex items-center justify-center">
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-black border border-white/10 shadow-xl shadow-black/70 flex items-center justify-center">
                         <img
                             src="${escapeHtml(media.src)}"
                             data-fallback-src="${escapeHtml(media.fallbackSrc)}"
@@ -646,7 +622,7 @@
             }
 
             return `
-                <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2 shadow-2xl">
+                <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2">
                     <span class="text-[11px] uppercase tracking-widest text-blue-400 font-bold">${escapeHtml(slide.category)}</span>
                     <h3 class="text-base font-bold text-white">${safeTitle}</h3>
                     ${slide.description ? `<p class="text-xs text-white/70 leading-relaxed">${escapeHtml(slide.description)}</p>` : ""}
@@ -779,7 +755,7 @@
             prevBtn.disabled = slides.length <= 1;
             nextBtn.disabled = slides.length <= 1;
 
-            const maxDots = 18;
+            const maxDots = 16;
             if (slides.length <= maxDots) {
                 dotsEl.innerHTML = slides.map((_, idx) => {
                     const active = idx === activeIndex;
@@ -837,7 +813,7 @@
             if (!slides.length) {
                 trackEl.innerHTML = `
                     <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                        <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
+                        <div class="w-full h-full py-1 px-3 flex items-center justify-center">
                             <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2">
                                 <p class="text-sm font-semibold text-white">No Magazine Entries Found</p>
                                 <p class="text-xs text-white/55">No photos or videos match your current filter.</p>
@@ -852,7 +828,7 @@
 
             trackEl.innerHTML = slides.map((slide, idx) => `
                 <section class="editorial-slide bg-[#0B0D10]" data-index="${idx}">
-                    <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
+                    <div class="w-full h-full py-1 px-3 flex items-center justify-center">
                         ${renderSlideFrameHtml(slide, idx === 0)}
                     </div>
                 </section>
@@ -898,7 +874,7 @@
                 viewportEl.releasePointerCapture(e.pointerId);
             }
 
-            const threshold = Math.min(72, viewportEl.clientWidth * 0.16);
+            const threshold = Math.min(64, viewportEl.clientWidth * 0.15);
             if (dragLockedAxis === "x" && Math.abs(dragDeltaX) > threshold) {
                 if (dragDeltaX < 0) {
                     goToSlide(activeIndex + 1);
@@ -963,13 +939,6 @@
             if (willOpen) {
                 setTimeout(() => searchInput.focus(), 40);
             }
-        });
-
-        toggleCaptionBtn.addEventListener("click", () => {
-            captionVisible = !captionVisible;
-            captionPanelEl.classList.toggle("opacity-0", !captionVisible);
-            captionPanelEl.classList.toggle("pointer-events-none", !captionVisible);
-            captionPanelEl.classList.toggle("translate-y-3", !captionVisible);
         });
 
         searchInput.addEventListener("input", () => {
