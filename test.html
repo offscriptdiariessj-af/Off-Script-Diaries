@@ -10,8 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --roll-duration: 900ms;
-            --roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --roll-duration: 420ms;
+            --roll-ease: cubic-bezier(0.2, 0.9, 0.25, 1.0);
         }
 
         * {
@@ -36,27 +36,7 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
 
-        /* Preload Loading Overlay */
-        #preloader-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: #07080a;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-
-        #preloader-overlay.is-hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        /* 3D Book Roll Viewport */
+        /* Fullscreen Book Viewport */
         #book-viewport {
             position: fixed;
             inset: 0;
@@ -75,14 +55,14 @@
             top: 0;
             bottom: 0;
             left: 0;
-            width: 28px;
+            width: 26px;
             z-index: 45;
             pointer-events: none;
             background: linear-gradient(
                 90deg,
                 rgba(0, 0, 0, 0.88) 0%,
-                rgba(0, 0, 0, 0.36) 40%,
-                rgba(255, 255, 255, 0.05) 62%,
+                rgba(0, 0, 0, 0.35) 42%,
+                rgba(255, 255, 255, 0.05) 64%,
                 transparent 100%
             );
         }
@@ -138,7 +118,7 @@
             pointer-events: none;
         }
 
-        /* Transparent swipe capture layer over videos so swiping works seamlessly */
+        /* Swipe Capture Shield Over Videos */
         .video-swipe-shield {
             position: absolute;
             inset: 0;
@@ -180,7 +160,7 @@
             word-break: break-word;
         }
 
-        /* Smooth Continuous Rolling Book Leaf */
+        /* Fast Continuous Rolling Book Leaf */
         .roll-leaf {
             position: absolute;
             top: 0;
@@ -235,22 +215,22 @@
             0% {
                 transform: translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg);
                 clip-path: inset(0 0 0 0);
-                box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+                box-shadow: -8px 0 22px rgba(0, 0, 0, 0.35);
             }
-            35% {
-                transform: translate3d(-22%, 0, 0) skewY(-1.8deg) rotateY(-22deg);
-                clip-path: inset(0 20% 0 0 round 0 22px 22px 0);
-                box-shadow: -26px 0 60px rgba(0, 0, 0, 0.75);
+            40% {
+                transform: translate3d(-28%, 0, 0) skewY(-1.8deg) rotateY(-24deg);
+                clip-path: inset(0 26% 0 0 round 0 22px 22px 0);
+                box-shadow: -26px 0 56px rgba(0, 0, 0, 0.75);
             }
-            72% {
-                transform: translate3d(-66%, 0, 0) skewY(-2.2deg) rotateY(-46deg);
-                clip-path: inset(0 62% 0 0 round 0 34px 34px 0);
-                box-shadow: -34px 0 70px rgba(0, 0, 0, 0.82);
+            78% {
+                transform: translate3d(-74%, 0, 0) skewY(-2.0deg) rotateY(-48deg);
+                clip-path: inset(0 70% 0 0 round 0 34px 34px 0);
+                box-shadow: -32px 0 65px rgba(0, 0, 0, 0.8);
             }
             100% {
-                transform: translate3d(-101%, 0, 0) skewY(-0.5deg) rotateY(-58deg);
+                transform: translate3d(-101%, 0, 0) skewY(-0.4deg) rotateY(-58deg);
                 clip-path: inset(0 99% 0 0 round 0 40px 40px 0);
-                box-shadow: -8px 0 24px rgba(0, 0, 0, 0.2);
+                box-shadow: -6px 0 18px rgba(0, 0, 0, 0.2);
             }
         }
 
@@ -258,17 +238,17 @@
             0% {
                 transform: translate3d(-100%, 0, 0) skewY(-1.2deg) rotateY(-48deg);
                 clip-path: inset(0 97% 0 0 round 0 36px 36px 0);
-                box-shadow: -12px 0 35px rgba(0, 0, 0, 0.35);
+                box-shadow: -10px 0 28px rgba(0, 0, 0, 0.35);
             }
-            38% {
-                transform: translate3d(-48%, 0, 0) skewY(-2.2deg) rotateY(-34deg);
-                clip-path: inset(0 44% 0 0 round 0 28px 28px 0);
-                box-shadow: -32px 0 68px rgba(0, 0, 0, 0.8);
+            42% {
+                transform: translate3d(-52%, 0, 0) skewY(-2.1deg) rotateY(-34deg);
+                clip-path: inset(0 48% 0 0 round 0 28px 28px 0);
+                box-shadow: -30px 0 62px rgba(0, 0, 0, 0.78);
             }
-            76% {
-                transform: translate3d(-10%, 0, 0) skewY(-0.9deg) rotateY(-11deg);
-                clip-path: inset(0 8% 0 0 round 0 12px 12px 0);
-                box-shadow: -18px 0 42px rgba(0, 0, 0, 0.55);
+            80% {
+                transform: translate3d(-12%, 0, 0) skewY(-0.8deg) rotateY(-10deg);
+                clip-path: inset(0 10% 0 0 round 0 12px 12px 0);
+                box-shadow: -16px 0 38px rgba(0, 0, 0, 0.5);
             }
             100% {
                 transform: translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg);
@@ -323,7 +303,7 @@
             justify-content: center;
             cursor: pointer;
             opacity: 0.55;
-            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+            transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
         }
 
         @media (min-width: 640px) {
@@ -343,27 +323,6 @@
     </style>
 </head>
 <body class="bg-[#07080a] text-white antialiased">
-
-    <!-- Initial Preload Overlay (Preloads first 20 items before entering magazine) -->
-    <div id="preloader-overlay">
-        <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
-            <img
-                id="preloader-logo"
-                src="OSD.jpg"
-                alt="Off Script Diaries"
-                class="w-16 h-16 rounded-full object-cover aspect-square border border-blue-400/50 shadow-lg"
-                onerror="this.style.display='none'"
-            />
-            <div class="space-y-1">
-                <div class="text-xs font-extrabold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
-                <p id="preloader-status" class="text-xs text-white/75 font-medium">Preparing magazine pages...</p>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="preloader-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-200"></div>
-            </div>
-            <div id="preloader-count" class="text-[11px] font-mono text-white/50">0 / 20</div>
-        </div>
-    </div>
 
     <main id="book-viewport">
         <!-- Left Book Spine Binding Crease -->
@@ -410,7 +369,7 @@
 
         <!-- Bottom Hairline Reading Progress -->
         <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-50 pointer-events-none">
-            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-300"></div>
+            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-200"></div>
         </div>
     </main>
 
@@ -450,27 +409,17 @@
         const pageCounter = document.getElementById("page-counter");
         const progressBar = document.getElementById("progress-bar");
         const logoEl = document.getElementById("mag-logo");
-        const preloaderLogoEl = document.getElementById("preloader-logo");
         const brandEl = document.getElementById("mag-brand");
-        const preloaderOverlay = document.getElementById("preloader-overlay");
-        const preloaderStatus = document.getElementById("preloader-status");
-        const preloaderBar = document.getElementById("preloader-bar");
-        const preloaderCount = document.getElementById("preloader-count");
 
         let rtdbFolders = {};
         let rtdbItems = [];
         let pagesList = [];
         let currentIndex = 0;
 
-        // Continuous non-blocking flip queue so rapid swipes/clicks flow seamlessly without sticking
-        const flipQueue = [];
         let isRolling = false;
         let rollCleanupTimer = null;
-        const ROLL_DURATION = 900;
+        const ROLL_DURATION = 420;
 
-        const INITIAL_PRELOAD_LIMIT = 20;
-        let hasUnlockedMagazine = false;
-        let itemsLoadedFromRtdb = false;
         const preloadedIds = new Set();
         const pageDomCache = new Map();
 
@@ -558,131 +507,48 @@
 
         function syncBrandHeader() {
             const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
-            const logoSrc = "OSD.jpg";
-            logoEl.src = logoSrc;
+            logoEl.src = "OSD.jpg";
             logoEl.classList.remove("hidden");
-            if (preloaderLogoEl) {
-                preloaderLogoEl.src = logoSrc;
-                preloaderLogoEl.style.display = "";
-            }
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
-        function preloadSinglePageAsset(item, timeoutMs = 4500) {
-            if (!item || !item.id || preloadedIds.has(item.id)) {
-                return Promise.resolve();
-            }
+        function warmUpMediaAsset(item) {
+            if (!item || !item.id || preloadedIds.has(item.id)) return;
             preloadedIds.add(item.id);
 
             const rawUrl = (item.mediaUrl || "").trim();
-            if (!rawUrl) return Promise.resolve();
+            if (!rawUrl) return;
 
             const driveId = extractDriveFileId(rawUrl);
             const resolved = resolveMediaSrc(rawUrl, item.mediaType);
 
-            return new Promise((resolve) => {
-                let settled = false;
-                const done = () => {
-                    if (settled) return;
-                    settled = true;
-                    resolve();
-                };
-
-                const timer = setTimeout(done, timeoutMs);
-
-                if (item.mediaType === "video") {
-                    // Warm up video poster & iframe/media connection immediately
-                    if (driveId) {
-                        const posterImg = new Image();
-                        posterImg.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
-                    }
-                    const warmFrame = document.createElement("link");
-                    warmFrame.rel = "prefetch";
-                    warmFrame.as = "document";
-                    warmFrame.href = resolved;
-                    document.head.appendChild(warmFrame);
-                    clearTimeout(timer);
-                    done();
-                } else {
-                    const img = new Image();
-                    img.decoding = "async";
-                    img.onload = () => {
-                        clearTimeout(timer);
-                        done();
-                    };
-                    img.onerror = () => {
-                        if (driveId) {
-                            const fallbackImg = new Image();
-                            fallbackImg.decoding = "async";
-                            fallbackImg.onload = () => {
-                                clearTimeout(timer);
-                                done();
-                            };
-                            fallbackImg.onerror = () => {
-                                clearTimeout(timer);
-                                done();
-                            };
-                            fallbackImg.src = `https://lh3.googleusercontent.com/d/${driveId}`;
-                        } else {
-                            clearTimeout(timer);
-                            done();
-                        }
-                    };
-                    img.src = resolved;
+            if (item.mediaType === "video") {
+                if (driveId) {
+                    const posterImg = new Image();
+                    posterImg.decoding = "async";
+                    posterImg.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
                 }
-            });
+                const link = document.createElement("link");
+                link.rel = "prefetch";
+                link.as = "document";
+                link.href = resolved;
+                document.head.appendChild(link);
+            } else {
+                const img = new Image();
+                img.decoding = "async";
+                img.src = resolved;
+                if (driveId) {
+                    img.onerror = () => {
+                        const altImg = new Image();
+                        altImg.decoding = "async";
+                        altImg.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                    };
+                }
+            }
         }
 
-        async function runPreloadPipeline() {
-            if (!itemsLoadedFromRtdb) return;
-
-            const batch = pagesList.slice(0, INITIAL_PRELOAD_LIMIT);
-            const targetTotal = batch.length;
-
-            if (targetTotal === 0) {
-                preloaderBar.style.width = "100%";
-                preloaderCount.textContent = "0 / 0";
-                unlockMagazineView();
-                return;
-            }
-
-            let completed = 0;
-            const updateProgressUI = () => {
-                completed += 1;
-                const pct = Math.min(100, Math.round((completed / targetTotal) * 100));
-                preloaderBar.style.width = `${pct}%`;
-                preloaderCount.textContent = `${completed} / ${targetTotal}`;
-                preloaderStatus.textContent = `Preloading photos & videos...`;
-            };
-
-            // Load first page immediately at highest priority, then load the rest of the first 20 rapidly
-            await preloadSinglePageAsset(batch[0], 5000);
-            updateProgressUI();
-
-            if (batch.length > 1) {
-                const rest = batch.slice(1);
-                await Promise.all(
-                    rest.map(async (item) => {
-                        await preloadSinglePageAsset(item, 4500);
-                        updateProgressUI();
-                    })
-                );
-            }
-
-            unlockMagazineView();
-
-            // Immediately continue preloading all remaining items (21+) in background quickly
-            const remaining = pagesList.slice(INITIAL_PRELOAD_LIMIT);
-            remaining.forEach((item) => {
-                preloadSinglePageAsset(item, 4000);
-            });
-        }
-
-        function unlockMagazineView() {
-            if (hasUnlockedMagazine) return;
-            hasUnlockedMagazine = true;
-            renderCurrentPage();
-            preloaderOverlay.classList.add("is-hidden");
+        function warmUpAllPages() {
+            pagesList.forEach((item) => warmUpMediaAsset(item));
         }
 
         function rebuildPagesList() {
@@ -844,10 +710,13 @@
             isRolling = false;
         }
 
-        function drainFlipQueue() {
-            if (isRolling || !flipQueue.length || pagesList.length <= 1) return;
+        function rollBookPage(direction) {
+            if (pagesList.length <= 1) return;
 
-            const direction = flipQueue.shift();
+            if (isRolling) {
+                finishRollImmediately();
+            }
+
             const total = pagesList.length;
             const targetIndex = direction === "next"
                 ? (currentIndex + 1) % total
@@ -892,55 +761,34 @@
             currentIndex = targetIndex;
             updateChrome();
 
-            // Preload adjacent upcoming pages quickly in background
-            const nextAhead = (currentIndex + 1) % total;
-            const prevBehind = (currentIndex - 1 + total) % total;
-            preloadSinglePageAsset(pagesList[nextAhead], 3000);
-            preloadSinglePageAsset(pagesList[prevBehind], 3000);
-
             rollCleanupTimer = setTimeout(() => {
                 finishRollImmediately();
-                if (flipQueue.length > 0) {
-                    drainFlipQueue();
-                }
             }, ROLL_DURATION);
-        }
-
-        function queueBookRoll(direction) {
-            if (pagesList.length <= 1) return;
-            // If user is rolling rapidly, snap current animation cleanly and start next roll without sticking
-            if (isRolling) {
-                finishRollImmediately();
-            }
-            flipQueue.length = 0;
-            flipQueue.push(direction);
-            drainFlipQueue();
         }
 
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            queueBookRoll("next");
+            rollBookPage("next");
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            queueBookRoll("prev");
+            rollBookPage("prev");
         });
 
         window.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowRight") queueBookRoll("next");
-            if (e.key === "ArrowLeft") queueBookRoll("prev");
+            if (e.key === "ArrowRight") rollBookPage("next");
+            if (e.key === "ArrowLeft") rollBookPage("prev");
         });
 
-        // Continuous Swipe Left / Right Gesture Support (Works over images AND videos)
+        // Fast Continuous Swipe Left / Right Gesture Support (Works over images AND videos)
         let startX = 0;
         let startY = 0;
         let isDragging = false;
         let swipeTriggered = false;
-        const SWIPE_THRESHOLD = 32;
+        const SWIPE_THRESHOLD = 28;
 
         function onGestureStart(x, y) {
-            if (!hasUnlockedMagazine) return;
             startX = x;
             startY = y;
             isDragging = true;
@@ -948,27 +796,23 @@
         }
 
         function onGestureMove(x, y) {
-            if (!isDragging || swipeTriggered || !hasUnlockedMagazine) return;
+            if (!isDragging || swipeTriggered) return;
             const dx = x - startX;
             const dy = y - startY;
 
-            if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.85) {
+            if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.8) {
                 swipeTriggered = true;
-                if (dx < 0) {
-                    queueBookRoll("next");
-                } else {
-                    queueBookRoll("prev");
-                }
+                rollBookPage(dx < 0 ? "next" : "prev");
             }
         }
 
         function onGestureEnd(x, y) {
             if (!isDragging) return;
-            if (!swipeTriggered && hasUnlockedMagazine) {
+            if (!swipeTriggered) {
                 const dx = x - startX;
                 const dy = y - startY;
-                if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.85) {
-                    queueBookRoll(dx < 0 ? "next" : "prev");
+                if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.8) {
+                    rollBookPage(dx < 0 ? "next" : "prev");
                 }
             }
             isDragging = false;
@@ -1023,9 +867,10 @@
             });
             rtdbFolders = nextFolders;
             rebuildPagesList();
-            if (hasUnlockedMagazine && !isRolling) {
+            if (!isRolling) {
                 renderCurrentPage();
             }
+            warmUpAllPages();
         });
 
         onValue(itemsRef, (snap) => {
@@ -1042,17 +887,11 @@
             }));
             list.sort((a, b) => b.createdAtMs - a.createdAtMs);
             rtdbItems = list;
-            itemsLoadedFromRtdb = true;
             rebuildPagesList();
-
-            if (!hasUnlockedMagazine) {
-                runPreloadPipeline();
-            } else {
-                if (!isRolling) {
-                    renderCurrentPage();
-                }
-                pagesList.forEach((item) => preloadSinglePageAsset(item, 4000));
+            if (!isRolling) {
+                renderCurrentPage();
             }
+            warmUpAllPages();
         });
 
         onValue(authConfigRef, (snap) => {
@@ -1076,7 +915,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             syncBrandHeader();
-            updateChrome();
+            renderCurrentPage();
             if (typeof enforceRoleLock === "function") {
                 enforceRoleLock("magazine", "Magazine");
             }
