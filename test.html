@@ -415,6 +415,9 @@
             return "";
         }
 
+        /**
+         * Resolves media URLs for inline rendering without triggering download endpoints.
+         */
         function resolveMediaSrc(rawUrl, mediaType = "image") {
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
@@ -423,7 +426,7 @@
 
             if (mediaType === "video") {
                 if (driveId) {
-                    return `https://drive.google.com/uc?export=download&id=${driveId}`;
+                    return `https://lh3.googleusercontent.com/d/${driveId}`;
                 }
                 return cleaned;
             }
@@ -452,9 +455,9 @@
         function handleVideoFallback(vidEl, originalUrl) {
             if (!vidEl || vidEl.dataset.fallbackApplied) return;
             vidEl.dataset.fallbackApplied = "1";
-            const driveId = extractDriveFileId(originalUrl || vidEl.dataset.rawSrc || vidEl.src);
-            if (driveId) {
-                vidEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+            const cleanOriginal = String(originalUrl || vidEl.dataset.rawSrc || "").trim();
+            if (cleanOriginal && vidEl.src !== cleanOriginal) {
+                vidEl.src = cleanOriginal;
                 vidEl.load();
                 if (Number(vidEl.dataset.slideIndex) === currentIndex) {
                     const p = vidEl.play();
@@ -475,6 +478,10 @@
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
+        /**
+         * Loads a single item in the preload gate and resolves on ready/timeout
+         * so videos stream/render without forcing a file download.
+         */
         function loadItemReady(item) {
             if (!item || !item.id) return Promise.resolve();
             if (loadedMediaCache.has(item.id)) return loadedMediaCache.get(item.id);
@@ -497,11 +504,11 @@
                     resolve();
                 };
 
-                const safetyTimer = setTimeout(done, 10000);
+                const safetyTimer = setTimeout(done, 8000);
 
                 if (item.mediaType === "video") {
                     const vid = document.createElement("video");
-                    vid.preload = "auto";
+                    vid.preload = "metadata";
                     vid.muted = true;
                     vid.loop = true;
                     vid.playsInline = true;
@@ -512,8 +519,8 @@
                     vid.addEventListener("loadedmetadata", onReady, { once: true });
                     vid.addEventListener("canplay", onReady, { once: true });
                     vid.addEventListener("error", () => {
-                        if (driveId && vid.src !== `https://lh3.googleusercontent.com/d/${driveId}`) {
-                            vid.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                        if (rawUrl && vid.src !== rawUrl) {
+                            vid.src = rawUrl;
                             vid.load();
                         } else {
                             onReady();
