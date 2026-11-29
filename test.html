@@ -42,7 +42,7 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            transition: opacity 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
         }
 
         #preload-gate.is-done {
@@ -51,63 +51,41 @@
             pointer-events: none;
         }
 
-        /* Fullscreen Book Viewport */
-        #book-viewport {
+        /* Fullscreen Slide Viewport */
+        #slide-viewport {
             position: fixed;
             inset: 0;
             width: 100vw;
             height: 100dvh;
-            perspective: 2200px;
-            perspective-origin: 50% 50%;
             overflow: hidden;
             background: #07080a;
-            touch-action: none;
+            touch-action: pan-y;
         }
 
-        /* Left Book Spine Binding Crease */
-        .book-spine-crease {
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 24px;
-            z-index: 90;
-            pointer-events: none;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.88) 0%,
-                rgba(0, 0, 0, 0.34) 42%,
-                rgba(255, 255, 255, 0.05) 64%,
-                transparent 100%
-            );
-        }
-
-        /* Layered Stack of Pages (Always Displayed One Layered Above Another) */
-        #pages-stack {
-            position: absolute;
-            inset: 0;
+        /* Horizontal Sliding Track */
+        #slides-track {
+            display: flex;
             width: 100%;
             height: 100%;
-            transform-style: preserve-3d;
+            transform: translate3d(0%, 0, 0);
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
 
-        .layered-page {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+        #slides-track.no-transition {
+            transition: none;
+        }
+
+        .magazine-slide {
+            position: relative;
+            flex: 0 0 100vw;
+            width: 100vw;
+            height: 100dvh;
             background: #0b0d10;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            transform-origin: left center;
-            will-change: transform;
-            box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
-        }
-
-        .layered-page.is-animating {
-            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* Fullscreen Media Layer */
@@ -135,13 +113,11 @@
         }
 
         .page-media-video {
-            position: absolute;
-            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
             background: #000000;
-            pointer-events: none;
+            cursor: pointer;
         }
 
         .page-media-iframe {
@@ -149,32 +125,6 @@
             height: 100%;
             border: 0;
             background: #000000;
-            pointer-events: none;
-        }
-
-        /* Swipe Capture Shield Over Videos */
-        .video-swipe-shield {
-            position: absolute;
-            inset: 0;
-            z-index: 4;
-            background: transparent;
-            touch-action: none;
-        }
-
-        /* Fold & Roll Edge Shade Overlay Inside Page */
-        .page-fold-shade {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 6;
-            opacity: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.05) 0%,
-                rgba(0, 0, 0, 0.18) 65%,
-                rgba(255, 255, 255, 0.16) 88%,
-                rgba(0, 0, 0, 0.68) 100%
-            );
         }
 
         /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
@@ -218,17 +168,17 @@
             width: 38px;
             height: 38px;
             border-radius: 9999px;
-            background: rgba(18, 20, 23, 0.36);
+            background: rgba(18, 20, 23, 0.38);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            color: rgba(255, 255, 255, 0.82);
+            color: rgba(255, 255, 255, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            opacity: 0.55;
-            transition: opacity 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+            opacity: 0.6;
+            transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
         }
 
         @media (min-width: 640px) {
@@ -249,7 +199,7 @@
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
-    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Loaded -->
+    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Ready to Play -->
     <div id="preload-gate">
         <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
             <img
@@ -271,12 +221,9 @@
         </div>
     </div>
 
-    <main id="book-viewport">
-        <!-- Left Book Spine Binding Crease -->
-        <div class="book-spine-crease"></div>
-
-        <!-- Always-Displayed Layered Pages Stack -->
-        <div id="pages-stack"></div>
+    <main id="slide-viewport">
+        <!-- Normal Horizontal Sliding Track -->
+        <div id="slides-track"></div>
 
         <!-- Top Minimal Overlay Bar -->
         <header class="fixed top-0 inset-x-0 z-[110] px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
@@ -341,8 +288,8 @@
         const itemsRef = ref(rtdb, "magazineItems");
         const authConfigRef = ref(rtdb, "siteAuthConfig");
 
-        const viewport = document.getElementById("book-viewport");
-        const pagesStack = document.getElementById("pages-stack");
+        const viewport = document.getElementById("slide-viewport");
+        const slidesTrack = document.getElementById("slides-track");
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
         const pageCounter = document.getElementById("page-counter");
@@ -359,7 +306,6 @@
         let rtdbFolders = {};
         let rtdbItems = [];
         let pagesList = [];
-        let pageElements = [];
         let currentIndex = 0;
 
         let isGateOpen = true;
@@ -367,10 +313,11 @@
         let preloadStarted = false;
         const loadedMediaCache = new Map();
 
-        let isPointerDown = false;
+        let isDragging = false;
         let dragStartX = 0;
         let dragStartY = 0;
-        let swipeDispatched = false;
+        let currentDragDeltaX = 0;
+        let isHorizontalDrag = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -465,7 +412,10 @@
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
-        function loadItemCompletely(item) {
+        /**
+         * Preloads each photo or video so it is ready to play immediately when opened
+         */
+        function loadItemReady(item) {
             if (!item || !item.id) return Promise.resolve();
             if (loadedMediaCache.has(item.id)) return loadedMediaCache.get(item.id);
 
@@ -487,7 +437,7 @@
                     resolve();
                 };
 
-                const safetyTimer = setTimeout(done, 12000);
+                const safetyTimer = setTimeout(done, 10000);
 
                 if (item.mediaType === "video") {
                     const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(resolved);
@@ -496,20 +446,13 @@
                         vid.preload = "auto";
                         vid.muted = true;
                         vid.playsInline = true;
-                        vid.addEventListener("canplaythrough", () => {
+                        const onReady = () => {
                             clearTimeout(safetyTimer);
                             done();
-                        }, { once: true });
-                        vid.addEventListener("loadeddata", () => {
-                            if (vid.readyState >= 3) {
-                                clearTimeout(safetyTimer);
-                                done();
-                            }
-                        }, { once: true });
-                        vid.addEventListener("error", () => {
-                            clearTimeout(safetyTimer);
-                            done();
-                        }, { once: true });
+                        };
+                        vid.addEventListener("canplay", onReady, { once: true });
+                        vid.addEventListener("canplaythrough", onReady, { once: true });
+                        vid.addEventListener("error", onReady, { once: true });
                         vid.src = resolved;
                         vid.load();
                     } else {
@@ -529,7 +472,7 @@
                             setTimeout(() => {
                                 iframe.remove();
                                 done();
-                            }, 350);
+                            }, 200);
                         };
                         iframe.onerror = () => {
                             clearTimeout(safetyTimer);
@@ -543,18 +486,8 @@
                     const img = new Image();
                     img.decoding = "sync";
                     img.onload = () => {
-                        if (typeof img.decode === "function") {
-                            img.decode().then(() => {
-                                clearTimeout(safetyTimer);
-                                done();
-                            }).catch(() => {
-                                clearTimeout(safetyTimer);
-                                done();
-                            });
-                        } else {
-                            clearTimeout(safetyTimer);
-                            done();
-                        }
+                        clearTimeout(safetyTimer);
+                        done();
                     };
                     img.onerror = () => {
                         if (driveId) {
@@ -581,7 +514,7 @@
             return promise;
         }
 
-        async function loadAllMediaOneByOne() {
+        async function preloadAllItemsOneByOne() {
             if (!itemsSnapshotReceived || preloadStarted) return;
             preloadStarted = true;
 
@@ -593,7 +526,7 @@
                 return;
             }
 
-            let loadedCount = 0;
+            let count = 0;
             preloadCounter.textContent = `0 / ${total}`;
 
             for (let i = 0; i < total; i++) {
@@ -603,12 +536,11 @@
                     : "Loading photo...";
                 preloadItemName.textContent = item.title || item.dateDisplay || `Item ${i + 1}`;
 
-                await loadItemCompletely(item);
+                await loadItemReady(item);
 
-                loadedCount += 1;
-                const pct = Math.round((loadedCount / total) * 100);
-                preloadBar.style.width = `${pct}%`;
-                preloadCounter.textContent = `${loadedCount} / ${total}`;
+                count += 1;
+                preloadBar.style.width = `${Math.round((count / total) * 100)}%`;
+                preloadCounter.textContent = `${count} / ${total}`;
             }
 
             preloadLabel.textContent = "Ready";
@@ -618,9 +550,8 @@
         function enterMagazine() {
             if (!isGateOpen) return;
             isGateOpen = false;
-            buildLayeredStack();
-            applyLayerPositions(false);
-            updateChrome();
+            renderSlides();
+            goToSlide(0, false);
             preloadGate.classList.add("is-done");
         }
 
@@ -655,27 +586,50 @@
             }
         }
 
-        /**
-         * Builds all pages as persistent layers in the stack so images stay rendered
-         * and layered one above another without ever turning black.
-         */
-        function buildLayeredStack() {
-            pagesStack.replaceChildren();
-            pageElements = [];
+        function toggleVideoPlayback(videoEl) {
+            if (!videoEl) return;
+            if (videoEl.paused) {
+                videoEl.muted = false;
+                const playPromise = videoEl.play();
+                if (playPromise && typeof playPromise.catch === "function") {
+                    playPromise.catch(() => {
+                        videoEl.muted = true;
+                        videoEl.play().catch(() => {});
+                    });
+                }
+            } else {
+                videoEl.pause();
+            }
+        }
 
+        function syncSlideVideos() {
+            const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
+            slideEls.forEach((slideEl, idx) => {
+                const vid = slideEl.querySelector("video.page-media-video");
+                if (!vid) return;
+                if (idx === currentIndex) {
+                    const p = vid.play();
+                    if (p && typeof p.catch === "function") p.catch(() => {});
+                } else {
+                    vid.pause();
+                }
+            });
+        }
+
+        function renderSlides() {
             if (!pagesList.length) {
-                const emptyArticle = document.createElement("article");
-                emptyArticle.className = "layered-page items-center justify-center p-6 text-center";
-                emptyArticle.innerHTML = `
-                    <div class="space-y-2">
-                        <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
-                        <p class="text-sm text-white/60">No magazine pages available.</p>
-                    </div>`;
-                pagesStack.appendChild(emptyArticle);
+                slidesTrack.innerHTML = `
+                    <article class="magazine-slide items-center justify-center p-6 text-center">
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
+                            <p class="text-sm text-white/60">No magazine pages available.</p>
+                        </div>
+                    </article>`;
+                updateChrome();
                 return;
             }
 
-            pagesList.forEach((item, index) => {
+            slidesTrack.innerHTML = pagesList.map((item) => {
                 const rawUrl = item.mediaUrl || "";
                 const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
                 const safeTitle = escapeHtml(item.title || item.folderTitle || "Untitled");
@@ -699,7 +653,6 @@
                                     playsinline
                                     preload="auto"
                                 ></video>
-                                <div class="video-swipe-shield"></div>
                             </div>`;
                     } else {
                         mediaMarkup = `
@@ -710,7 +663,6 @@
                                     allow="autoplay; fullscreen"
                                     allowfullscreen
                                 ></iframe>
-                                <div class="video-swipe-shield"></div>
                             </div>`;
                     }
                 } else {
@@ -725,73 +677,38 @@
                         />`;
                 }
 
-                const article = document.createElement("article");
-                article.className = "layered-page";
-                article.dataset.pageIndex = String(index);
-                article.innerHTML = `
-                    ${mediaMarkup}
-                    <div class="page-fold-shade"></div>
-                    <div class="page-scrim"></div>
-                    <section class="page-info-panel">
-                        <div class="max-w-2xl space-y-1">
-                            <div class="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-400">
-                                <span>${safeCategory}</span>
-                                ${safeDate ? `<span class="text-white/40">•</span><span class="text-white/85 font-mono font-medium">${safeDate}</span>` : ""}
-                                ${safeFolderTitle && safeFolderTitle !== safeDate ? `<span class="text-white/40">•</span><span class="text-white/80 font-semibold">${safeFolderTitle}</span>` : ""}
+                return `
+                    <article class="magazine-slide">
+                        ${mediaMarkup}
+                        <div class="page-scrim"></div>
+                        <section class="page-info-panel">
+                            <div class="max-w-2xl space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-400">
+                                    <span>${safeCategory}</span>
+                                    ${safeDate ? `<span class="text-white/40">•</span><span class="text-white/85 font-mono font-medium">${safeDate}</span>` : ""}
+                                    ${safeFolderTitle && safeFolderTitle !== safeDate ? `<span class="text-white/40">•</span><span class="text-white/80 font-semibold">${safeFolderTitle}</span>` : ""}
+                                </div>
+                                <h1 class="editorial-title text-2xl sm:text-5xl font-bold text-white leading-[1.08] drop-shadow-lg">
+                                    ${safeTitle}
+                                </h1>
+                                ${safeDesc ? `<p class="page-info-desc text-xs sm:text-sm text-white/90 leading-snug sm:leading-relaxed whitespace-pre-line drop-shadow">${safeDesc}</p>` : ""}
                             </div>
-                            <h1 class="editorial-title text-2xl sm:text-5xl font-bold text-white leading-[1.08] drop-shadow-lg">
-                                ${safeTitle}
-                            </h1>
-                            ${safeDesc ? `<p class="page-info-desc text-xs sm:text-sm text-white/90 leading-snug sm:leading-relaxed whitespace-pre-line drop-shadow">${safeDesc}</p>` : ""}
-                        </div>
-                    </section>
-                `;
+                        </section>
+                    </article>`;
+            }).join("");
 
-                pagesStack.appendChild(article);
-                pageElements.push(article);
+            // Attach tap-to-play/toggle handler on direct videos
+            slidesTrack.querySelectorAll("video.page-media-video").forEach((vid) => {
+                vid.addEventListener("click", (e) => {
+                    if (Math.abs(currentDragDeltaX) < 8) {
+                        e.stopPropagation();
+                        toggleVideoPlayback(vid);
+                    }
+                });
             });
-        }
 
-        /**
-         * Positions pages in a layered stack:
-         * - Pages before `currentIndex` are rolled open to the left (layered underneath or folded back).
-         * - `currentIndex` sits cleanly at `translate3d(0,0,0)`.
-         * - Pages after `currentIndex` are stacked in order underneath (`z-index` descending) so they are
-         *   always rendered and never go black when revealed.
-         */
-        function applyLayerPositions(animate = true) {
-            const total = pageElements.length;
-            if (!total) return;
-
-            for (let i = 0; i < total; i++) {
-                const el = pageElements[i];
-                const shade = el.querySelector(".page-fold-shade");
-
-                if (animate) {
-                    el.classList.add("is-animating");
-                } else {
-                    el.classList.remove("is-animating");
-                }
-
-                if (i < currentIndex) {
-                    // Turned/rolled pages stacked on the left
-                    const offsetStep = Math.min(currentIndex - i, 4);
-                    el.style.zIndex = String(10 + i);
-                    el.style.transform = `translate3d(${-100 + offsetStep * 1.5}%, 0, 0) skewY(-1.2deg) rotateY(-38deg)`;
-                    if (shade) shade.style.opacity = "0.55";
-                } else if (i === currentIndex) {
-                    // Active current page on top of upcoming pages
-                    el.style.zIndex = String(50);
-                    el.style.transform = "translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg)";
-                    if (shade) shade.style.opacity = "0";
-                } else {
-                    // Upcoming pages stacked one layered below another, already visible & painted
-                    const depth = i - currentIndex;
-                    el.style.zIndex = String(50 - depth);
-                    el.style.transform = "translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg)";
-                    if (shade) shade.style.opacity = depth === 1 ? "0.18" : "0.35";
-                }
-            }
+            updateChrome();
+            syncSlideVideos();
         }
 
         function updateChrome() {
@@ -811,103 +728,129 @@
             nextBtn.style.display = showNav;
         }
 
-        /**
-         * Immediately switches to next or previous page and rolls the current layer cleanly
-         * without getting stuck mid-way until another tap.
-         */
-        function turnPageImmediately(direction) {
-            if (isGateOpen || pagesList.length <= 1) return;
-
+        function goToSlide(targetIndex, animate = true) {
             const total = pagesList.length;
-            if (direction === "next") {
-                currentIndex = (currentIndex + 1) % total;
+            if (!total) return;
+
+            currentIndex = ((targetIndex % total) + total) % total;
+            const offsetPercent = -(currentIndex * 100);
+
+            if (!animate) {
+                slidesTrack.classList.add("no-transition");
+                slidesTrack.style.transform = `translate3d(${offsetPercent}%, 0, 0)`;
+                void slidesTrack.offsetWidth;
+                slidesTrack.classList.remove("no-transition");
             } else {
-                currentIndex = (currentIndex - 1 + total) % total;
+                slidesTrack.classList.remove("no-transition");
+                slidesTrack.style.transform = `translate3d(${offsetPercent}%, 0, 0)`;
             }
 
-            applyLayerPositions(true);
             updateChrome();
+            syncSlideVideos();
         }
 
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            turnPageImmediately("next");
+            if (isGateOpen || pagesList.length <= 1) return;
+            goToSlide(currentIndex + 1, true);
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            turnPageImmediately("prev");
+            if (isGateOpen || pagesList.length <= 1) return;
+            goToSlide(currentIndex - 1, true);
         });
 
         window.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowRight") turnPageImmediately("next");
-            if (e.key === "ArrowLeft") turnPageImmediately("prev");
+            if (isGateOpen || pagesList.length <= 1) return;
+            if (e.key === "ArrowRight") goToSlide(currentIndex + 1, true);
+            if (e.key === "ArrowLeft") goToSlide(currentIndex - 1, true);
         });
 
-        const SWIPE_TRIGGER_PX = 28;
+        // Normal Horizontal Swipe / Drag
+        const SWIPE_THRESHOLD = 50;
 
-        function onSwipeStart(x, y) {
+        function onDragStart(x, y) {
             if (isGateOpen || pagesList.length <= 1) return;
-            isPointerDown = true;
+            isDragging = true;
+            isHorizontalDrag = false;
             dragStartX = x;
             dragStartY = y;
-            swipeDispatched = false;
+            currentDragDeltaX = 0;
+            slidesTrack.classList.add("no-transition");
         }
 
-        function onSwipeMove(x, y) {
-            if (!isPointerDown || swipeDispatched || isGateOpen) return;
+        function onDragMove(x, y) {
+            if (!isDragging || isGateOpen) return;
             const dx = x - dragStartX;
             const dy = y - dragStartY;
 
-            if (Math.abs(dx) >= SWIPE_TRIGGER_PX && Math.abs(dx) > Math.abs(dy) * 0.75) {
-                swipeDispatched = true;
-                turnPageImmediately(dx < 0 ? "next" : "prev");
-            }
-        }
-
-        function onSwipeEnd(x, y) {
-            if (!isPointerDown) return;
-            if (!swipeDispatched && !isGateOpen) {
-                const dx = x - dragStartX;
-                const dy = y - dragStartY;
-                if (Math.abs(dx) >= SWIPE_TRIGGER_PX && Math.abs(dx) > Math.abs(dy) * 0.75) {
-                    turnPageImmediately(dx < 0 ? "next" : "prev");
+            if (!isHorizontalDrag) {
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+                    isHorizontalDrag = true;
+                } else {
+                    return;
                 }
             }
-            isPointerDown = false;
-            swipeDispatched = false;
+
+            currentDragDeltaX = dx;
+            const width = viewport.clientWidth || window.innerWidth || 1;
+            const basePercent = -(currentIndex * 100);
+            const dragPercent = (dx / width) * 100;
+            slidesTrack.style.transform = `translate3d(${basePercent + dragPercent}%, 0, 0)`;
+        }
+
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            slidesTrack.classList.remove("no-transition");
+
+            if (isHorizontalDrag) {
+                if (currentDragDeltaX <= -SWIPE_THRESHOLD) {
+                    goToSlide(currentIndex + 1, true);
+                } else if (currentDragDeltaX >= SWIPE_THRESHOLD) {
+                    goToSlide(currentIndex - 1, true);
+                } else {
+                    goToSlide(currentIndex, true);
+                }
+            } else {
+                goToSlide(currentIndex, true);
+            }
+
+            isHorizontalDrag = false;
+            setTimeout(() => {
+                currentDragDeltaX = 0;
+            }, 40);
         }
 
         viewport.addEventListener("touchstart", (e) => {
             if (e.touches && e.touches.length === 1) {
-                onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+                onDragStart(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
 
         viewport.addEventListener("touchmove", (e) => {
             if (e.touches && e.touches.length === 1) {
-                onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+                onDragMove(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
 
-        viewport.addEventListener("touchend", (e) => {
-            if (e.changedTouches && e.changedTouches.length === 1) {
-                onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-            }
+        viewport.addEventListener("touchend", () => {
+            onDragEnd();
         }, { passive: true });
 
         viewport.addEventListener("mousedown", (e) => {
-            if (e.target.closest("button, a")) return;
-            onSwipeStart(e.clientX, e.clientY);
+            if (e.target.closest("button, a, iframe")) return;
+            onDragStart(e.clientX, e.clientY);
         });
 
         window.addEventListener("mousemove", (e) => {
-            if (!isPointerDown) return;
-            onSwipeMove(e.clientX, e.clientY);
+            if (!isDragging) return;
+            onDragMove(e.clientX, e.clientY);
         });
 
-        window.addEventListener("mouseup", (e) => {
-            onSwipeEnd(e.clientX, e.clientY);
+        window.addEventListener("mouseup", () => {
+            onDragEnd();
         });
 
         onValue(foldersRef, (snap) => {
@@ -927,9 +870,8 @@
             rtdbFolders = nextFolders;
             rebuildPagesList();
             if (!isGateOpen) {
-                buildLayeredStack();
-                applyLayerPositions(false);
-                updateChrome();
+                renderSlides();
+                goToSlide(currentIndex, false);
             }
         });
 
@@ -951,11 +893,10 @@
             rebuildPagesList();
 
             if (isGateOpen) {
-                loadAllMediaOneByOne();
+                preloadAllItemsOneByOne();
             } else {
-                buildLayeredStack();
-                applyLayerPositions(false);
-                updateChrome();
+                renderSlides();
+                goToSlide(currentIndex, false);
             }
         });
 
