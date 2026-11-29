@@ -10,8 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --roll-duration: 1150ms;
-            --roll-ease: cubic-bezier(0.28, 0.84, 0.22, 1.00);
+            --roll-duration: 900ms;
+            --roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         * {
@@ -36,6 +36,26 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
 
+        /* Preload Loading Overlay */
+        #preloader-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #07080a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #preloader-overlay.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
         /* 3D Book Roll Viewport */
         #book-viewport {
             position: fixed;
@@ -46,7 +66,7 @@
             perspective-origin: 50% 50%;
             overflow: hidden;
             background: #07080a;
-            touch-action: pan-y;
+            touch-action: none;
         }
 
         /* Left Book Spine Binding Crease */
@@ -95,6 +115,7 @@
             object-fit: cover;
             object-position: center;
             display: block;
+            pointer-events: none;
         }
 
         .page-media-video-wrap {
@@ -114,7 +135,16 @@
             height: 100%;
             border: 0;
             background: #000000;
-            pointer-events: auto;
+            pointer-events: none;
+        }
+
+        /* Transparent swipe capture layer over videos so swiping works seamlessly */
+        .video-swipe-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: transparent;
+            touch-action: none;
         }
 
         /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
@@ -122,7 +152,7 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 2;
+            z-index: 5;
             background:
                 linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, transparent 18%, transparent 44%, rgba(0, 0, 0, 0.92) 78%, rgba(0, 0, 0, 0.97) 100%);
         }
@@ -150,7 +180,7 @@
             word-break: break-word;
         }
 
-        /* Smooth Rolling Book Leaf */
+        /* Smooth Continuous Rolling Book Leaf */
         .roll-leaf {
             position: absolute;
             top: 0;
@@ -167,7 +197,6 @@
             background: #0b0d10;
         }
 
-        /* Curved Paper Roll Shade & Curl Highlight Moving Across the Sheet */
         .roll-curl-shade {
             position: absolute;
             inset: 0;
@@ -183,7 +212,6 @@
             );
         }
 
-        /* Cast Shadow Rolling Across the Underlying Page */
         #underpage-roll-shadow {
             position: absolute;
             top: 0;
@@ -203,64 +231,62 @@
             );
         }
 
-        /* Organic Book Page Roll Forward (Swipe Left / Next) */
         @keyframes bookRollForward {
             0% {
-                transform: translateX(0%) skewY(0deg) rotateY(0deg);
+                transform: translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg);
                 clip-path: inset(0 0 0 0);
                 box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
             }
-            28% {
-                transform: translateX(-14%) skewY(-1.6deg) rotateY(-18deg);
-                clip-path: inset(0 12% 0 0 round 0 18px 18px 0);
-                box-shadow: -24px 0 55px rgba(0, 0, 0, 0.72);
+            35% {
+                transform: translate3d(-22%, 0, 0) skewY(-1.8deg) rotateY(-22deg);
+                clip-path: inset(0 20% 0 0 round 0 22px 22px 0);
+                box-shadow: -26px 0 60px rgba(0, 0, 0, 0.75);
             }
-            65% {
-                transform: translateX(-54%) skewY(-2.4deg) rotateY(-42deg);
-                clip-path: inset(0 48% 0 0 round 0 32px 32px 0);
+            72% {
+                transform: translate3d(-66%, 0, 0) skewY(-2.2deg) rotateY(-46deg);
+                clip-path: inset(0 62% 0 0 round 0 34px 34px 0);
                 box-shadow: -34px 0 70px rgba(0, 0, 0, 0.82);
             }
             100% {
-                transform: translateX(-102%) skewY(-0.6deg) rotateY(-58deg);
-                clip-path: inset(0 98% 0 0 round 0 40px 40px 0);
-                box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+                transform: translate3d(-101%, 0, 0) skewY(-0.5deg) rotateY(-58deg);
+                clip-path: inset(0 99% 0 0 round 0 40px 40px 0);
+                box-shadow: -8px 0 24px rgba(0, 0, 0, 0.2);
             }
         }
 
-        /* Organic Book Page Unroll Backward (Swipe Right / Prev) */
         @keyframes bookRollBackward {
             0% {
-                transform: translateX(-100%) skewY(-1.2deg) rotateY(-48deg);
-                clip-path: inset(0 96% 0 0 round 0 36px 36px 0);
+                transform: translate3d(-100%, 0, 0) skewY(-1.2deg) rotateY(-48deg);
+                clip-path: inset(0 97% 0 0 round 0 36px 36px 0);
                 box-shadow: -12px 0 35px rgba(0, 0, 0, 0.35);
             }
             38% {
-                transform: translateX(-48%) skewY(-2.2deg) rotateY(-34deg);
+                transform: translate3d(-48%, 0, 0) skewY(-2.2deg) rotateY(-34deg);
                 clip-path: inset(0 44% 0 0 round 0 28px 28px 0);
                 box-shadow: -32px 0 68px rgba(0, 0, 0, 0.8);
             }
-            75% {
-                transform: translateX(-10%) skewY(-0.9deg) rotateY(-11deg);
+            76% {
+                transform: translate3d(-10%, 0, 0) skewY(-0.9deg) rotateY(-11deg);
                 clip-path: inset(0 8% 0 0 round 0 12px 12px 0);
                 box-shadow: -18px 0 42px rgba(0, 0, 0, 0.55);
             }
             100% {
-                transform: translateX(0%) skewY(0deg) rotateY(0deg);
+                transform: translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg);
                 clip-path: inset(0 0 0 0);
                 box-shadow: -6px 0 18px rgba(0, 0, 0, 0.25);
             }
         }
 
         @keyframes rollShadowSweepOut {
-            0% { opacity: 0.85; transform: translateX(0%); }
-            55% { opacity: 0.65; transform: translateX(-45%); }
-            100% { opacity: 0; transform: translateX(-95%); }
+            0% { opacity: 0.85; transform: translate3d(0%, 0, 0); }
+            55% { opacity: 0.65; transform: translate3d(-45%, 0, 0); }
+            100% { opacity: 0; transform: translate3d(-95%, 0, 0); }
         }
 
         @keyframes rollShadowSweepIn {
-            0% { opacity: 0; transform: translateX(-90%); }
-            50% { opacity: 0.7; transform: translateX(-35%); }
-            100% { opacity: 0.85; transform: translateX(0%); }
+            0% { opacity: 0; transform: translate3d(-90%, 0, 0); }
+            50% { opacity: 0.7; transform: translate3d(-35%, 0, 0); }
+            100% { opacity: 0.85; transform: translate3d(0%, 0, 0); }
         }
 
         .roll-leaf.rolling-next {
@@ -279,7 +305,6 @@
             animation: rollShadowSweepIn var(--roll-duration) var(--roll-ease) forwards;
         }
 
-        /* Non-Intrusive Mobile-Friendly Edge Buttons */
         .nav-edge-btn {
             position: fixed;
             top: 46%;
@@ -319,6 +344,27 @@
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
+    <!-- Initial Preload Overlay (Preloads first 20 items before entering magazine) -->
+    <div id="preloader-overlay">
+        <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
+            <img
+                id="preloader-logo"
+                src="OSD.jpg"
+                alt="Off Script Diaries"
+                class="w-16 h-16 rounded-full object-cover aspect-square border border-blue-400/50 shadow-lg"
+                onerror="this.style.display='none'"
+            />
+            <div class="space-y-1">
+                <div class="text-xs font-extrabold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
+                <p id="preloader-status" class="text-xs text-white/75 font-medium">Preparing magazine pages...</p>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="preloader-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-200"></div>
+            </div>
+            <div id="preloader-count" class="text-[11px] font-mono text-white/50">0 / 20</div>
+        </div>
+    </div>
+
     <main id="book-viewport">
         <!-- Left Book Spine Binding Crease -->
         <div class="book-spine-crease"></div>
@@ -335,7 +381,7 @@
         <!-- Top Minimal Overlay Bar -->
         <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
             <a href="index.html#home" class="pointer-events-auto flex items-center gap-1.5 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
-                <img id="mag-logo" src="" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0 hidden" />
+                <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" onerror="this.style.display='none'" />
                 <span id="mag-brand" class="text-[11px] sm:text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
             </a>
 
@@ -364,7 +410,7 @@
 
         <!-- Bottom Hairline Reading Progress -->
         <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-50 pointer-events-none">
-            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-500"></div>
+            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-300"></div>
         </div>
     </main>
 
@@ -404,14 +450,29 @@
         const pageCounter = document.getElementById("page-counter");
         const progressBar = document.getElementById("progress-bar");
         const logoEl = document.getElementById("mag-logo");
+        const preloaderLogoEl = document.getElementById("preloader-logo");
         const brandEl = document.getElementById("mag-brand");
+        const preloaderOverlay = document.getElementById("preloader-overlay");
+        const preloaderStatus = document.getElementById("preloader-status");
+        const preloaderBar = document.getElementById("preloader-bar");
+        const preloaderCount = document.getElementById("preloader-count");
 
         let rtdbFolders = {};
         let rtdbItems = [];
         let pagesList = [];
         let currentIndex = 0;
+
+        // Continuous non-blocking flip queue so rapid swipes/clicks flow seamlessly without sticking
+        const flipQueue = [];
         let isRolling = false;
-        const ROLL_DURATION = 1150;
+        let rollCleanupTimer = null;
+        const ROLL_DURATION = 900;
+
+        const INITIAL_PRELOAD_LIMIT = 20;
+        let hasUnlockedMagazine = false;
+        let itemsLoadedFromRtdb = false;
+        const preloadedIds = new Set();
+        const pageDomCache = new Map();
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -497,12 +558,131 @@
 
         function syncBrandHeader() {
             const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
-            const logoSrc = resolveMediaSrc(brandFallback?.logoUrl || "", "image");
-            if (logoSrc) {
-                logoEl.src = logoSrc;
-                logoEl.classList.remove("hidden");
+            const logoSrc = "OSD.jpg";
+            logoEl.src = logoSrc;
+            logoEl.classList.remove("hidden");
+            if (preloaderLogoEl) {
+                preloaderLogoEl.src = logoSrc;
+                preloaderLogoEl.style.display = "";
             }
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
+        }
+
+        function preloadSinglePageAsset(item, timeoutMs = 4500) {
+            if (!item || !item.id || preloadedIds.has(item.id)) {
+                return Promise.resolve();
+            }
+            preloadedIds.add(item.id);
+
+            const rawUrl = (item.mediaUrl || "").trim();
+            if (!rawUrl) return Promise.resolve();
+
+            const driveId = extractDriveFileId(rawUrl);
+            const resolved = resolveMediaSrc(rawUrl, item.mediaType);
+
+            return new Promise((resolve) => {
+                let settled = false;
+                const done = () => {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                };
+
+                const timer = setTimeout(done, timeoutMs);
+
+                if (item.mediaType === "video") {
+                    // Warm up video poster & iframe/media connection immediately
+                    if (driveId) {
+                        const posterImg = new Image();
+                        posterImg.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+                    }
+                    const warmFrame = document.createElement("link");
+                    warmFrame.rel = "prefetch";
+                    warmFrame.as = "document";
+                    warmFrame.href = resolved;
+                    document.head.appendChild(warmFrame);
+                    clearTimeout(timer);
+                    done();
+                } else {
+                    const img = new Image();
+                    img.decoding = "async";
+                    img.onload = () => {
+                        clearTimeout(timer);
+                        done();
+                    };
+                    img.onerror = () => {
+                        if (driveId) {
+                            const fallbackImg = new Image();
+                            fallbackImg.decoding = "async";
+                            fallbackImg.onload = () => {
+                                clearTimeout(timer);
+                                done();
+                            };
+                            fallbackImg.onerror = () => {
+                                clearTimeout(timer);
+                                done();
+                            };
+                            fallbackImg.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                        } else {
+                            clearTimeout(timer);
+                            done();
+                        }
+                    };
+                    img.src = resolved;
+                }
+            });
+        }
+
+        async function runPreloadPipeline() {
+            if (!itemsLoadedFromRtdb) return;
+
+            const batch = pagesList.slice(0, INITIAL_PRELOAD_LIMIT);
+            const targetTotal = batch.length;
+
+            if (targetTotal === 0) {
+                preloaderBar.style.width = "100%";
+                preloaderCount.textContent = "0 / 0";
+                unlockMagazineView();
+                return;
+            }
+
+            let completed = 0;
+            const updateProgressUI = () => {
+                completed += 1;
+                const pct = Math.min(100, Math.round((completed / targetTotal) * 100));
+                preloaderBar.style.width = `${pct}%`;
+                preloaderCount.textContent = `${completed} / ${targetTotal}`;
+                preloaderStatus.textContent = `Preloading photos & videos...`;
+            };
+
+            // Load first page immediately at highest priority, then load the rest of the first 20 rapidly
+            await preloadSinglePageAsset(batch[0], 5000);
+            updateProgressUI();
+
+            if (batch.length > 1) {
+                const rest = batch.slice(1);
+                await Promise.all(
+                    rest.map(async (item) => {
+                        await preloadSinglePageAsset(item, 4500);
+                        updateProgressUI();
+                    })
+                );
+            }
+
+            unlockMagazineView();
+
+            // Immediately continue preloading all remaining items (21+) in background quickly
+            const remaining = pagesList.slice(INITIAL_PRELOAD_LIMIT);
+            remaining.forEach((item) => {
+                preloadSinglePageAsset(item, 4000);
+            });
+        }
+
+        function unlockMagazineView() {
+            if (hasUnlockedMagazine) return;
+            hasUnlockedMagazine = true;
+            renderCurrentPage();
+            preloaderOverlay.classList.add("is-hidden");
         }
 
         function rebuildPagesList() {
@@ -525,6 +705,7 @@
             });
 
             pagesList = enriched;
+            pageDomCache.clear();
 
             if (!pagesList.length) {
                 currentIndex = 0;
@@ -536,15 +717,25 @@
             }
         }
 
-        function buildPageHtml(index, isRollingSheet = false) {
+        function createPageElement(index, isRollingSheet = false) {
+            const cacheKey = `${index}:${isRollingSheet ? "roll" : "live"}`;
+            if (!isRollingSheet && pageDomCache.has(cacheKey)) {
+                return pageDomCache.get(cacheKey);
+            }
+
+            const wrapper = document.createElement("div");
+
             if (!pagesList.length) {
-                return `
+                wrapper.innerHTML = `
                     <article class="book-page items-center justify-center p-6 text-center">
                         <div class="space-y-2">
                             <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
-                            <p class="text-sm text-white/60">Loading magazine pages...</p>
+                            <p class="text-sm text-white/60">No magazine pages available.</p>
                         </div>
                     </article>`;
+                const el = wrapper.firstElementChild;
+                if (!isRollingSheet) pageDomCache.set(cacheKey, el);
+                return el;
             }
 
             const item = pagesList[index];
@@ -573,6 +764,7 @@
                                 allow="autoplay; fullscreen"
                                 allowfullscreen
                             ></iframe>
+                            <div class="video-swipe-shield"></div>
                         </div>`;
                 }
             } else {
@@ -587,7 +779,7 @@
                     />`;
             }
 
-            return `
+            wrapper.innerHTML = `
                 <article class="book-page">
                     ${mediaMarkup}
                     <div class="page-scrim"></div>
@@ -606,6 +798,17 @@
                         </div>
                     </section>
                 </article>`;
+
+            const el = wrapper.firstElementChild;
+            if (!isRollingSheet) pageDomCache.set(cacheKey, el);
+            return el;
+        }
+
+        function mountStagePage(index, isRollingSheet = false) {
+            const pageEl = createPageElement(index, isRollingSheet);
+            if (baseStage.firstElementChild !== pageEl) {
+                baseStage.replaceChildren(pageEl);
+            }
         }
 
         function updateChrome() {
@@ -626,33 +829,46 @@
         }
 
         function renderCurrentPage() {
-            baseStage.innerHTML = buildPageHtml(currentIndex, false);
+            mountStagePage(currentIndex, false);
             updateChrome();
         }
 
-        function rollBookPage(direction) {
-            if (isRolling || pagesList.length <= 1) return;
+        function finishRollImmediately() {
+            if (rollCleanupTimer) {
+                clearTimeout(rollCleanupTimer);
+                rollCleanupTimer = null;
+            }
+            mountStagePage(currentIndex, false);
+            rollContainer.replaceChildren();
+            underShadow.className = "";
+            isRolling = false;
+        }
 
+        function drainFlipQueue() {
+            if (isRolling || !flipQueue.length || pagesList.length <= 1) return;
+
+            const direction = flipQueue.shift();
             const total = pagesList.length;
             const targetIndex = direction === "next"
                 ? (currentIndex + 1) % total
                 : (currentIndex - 1 + total) % total;
 
             isRolling = true;
-            rollContainer.innerHTML = "";
+            rollContainer.replaceChildren();
             underShadow.className = "";
             void underShadow.offsetWidth;
 
             const leaf = document.createElement("div");
             leaf.className = "roll-leaf";
 
+            const shade = document.createElement("div");
+            shade.className = "roll-curl-shade";
+
             if (direction === "next") {
-                // Underlying page is immediately ready underneath as the current page rolls away to the left
-                baseStage.innerHTML = buildPageHtml(targetIndex, false);
-                leaf.innerHTML = `
-                    ${buildPageHtml(currentIndex, true)}
-                    <div class="roll-curl-shade"></div>
-                `;
+                mountStagePage(targetIndex, false);
+                const rollingPage = createPageElement(currentIndex, true);
+                leaf.appendChild(rollingPage);
+                leaf.appendChild(shade);
                 rollContainer.appendChild(leaf);
 
                 requestAnimationFrame(() => {
@@ -660,12 +876,11 @@
                     underShadow.classList.add("sweep-next");
                 });
             } else {
-                // Current page stays visible while previous page rolls back in from the left spine
-                baseStage.innerHTML = buildPageHtml(currentIndex, true);
-                leaf.innerHTML = `
-                    ${buildPageHtml(targetIndex, true)}
-                    <div class="roll-curl-shade"></div>
-                `;
+                mountStagePage(currentIndex, true);
+                const rollingPage = createPageElement(targetIndex, true);
+                leaf.style.transform = "translate3d(-100%, 0, 0) skewY(-1.2deg) rotateY(-48deg)";
+                leaf.appendChild(rollingPage);
+                leaf.appendChild(shade);
                 rollContainer.appendChild(leaf);
 
                 requestAnimationFrame(() => {
@@ -677,62 +892,98 @@
             currentIndex = targetIndex;
             updateChrome();
 
-            setTimeout(() => {
-                if (direction === "prev") {
-                    baseStage.innerHTML = buildPageHtml(currentIndex, false);
+            // Preload adjacent upcoming pages quickly in background
+            const nextAhead = (currentIndex + 1) % total;
+            const prevBehind = (currentIndex - 1 + total) % total;
+            preloadSinglePageAsset(pagesList[nextAhead], 3000);
+            preloadSinglePageAsset(pagesList[prevBehind], 3000);
+
+            rollCleanupTimer = setTimeout(() => {
+                finishRollImmediately();
+                if (flipQueue.length > 0) {
+                    drainFlipQueue();
                 }
-                rollContainer.innerHTML = "";
-                underShadow.className = "";
-                isRolling = false;
-            }, ROLL_DURATION + 35);
+            }, ROLL_DURATION);
+        }
+
+        function queueBookRoll(direction) {
+            if (pagesList.length <= 1) return;
+            // If user is rolling rapidly, snap current animation cleanly and start next roll without sticking
+            if (isRolling) {
+                finishRollImmediately();
+            }
+            flipQueue.length = 0;
+            flipQueue.push(direction);
+            drainFlipQueue();
         }
 
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            rollBookPage("next");
+            queueBookRoll("next");
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            rollBookPage("prev");
+            queueBookRoll("prev");
         });
 
         window.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowRight") rollBookPage("next");
-            if (e.key === "ArrowLeft") rollBookPage("prev");
+            if (e.key === "ArrowRight") queueBookRoll("next");
+            if (e.key === "ArrowLeft") queueBookRoll("prev");
         });
 
+        // Continuous Swipe Left / Right Gesture Support (Works over images AND videos)
         let startX = 0;
         let startY = 0;
         let isDragging = false;
-        const SWIPE_THRESHOLD = 42;
+        let swipeTriggered = false;
+        const SWIPE_THRESHOLD = 32;
 
         function onGestureStart(x, y) {
-            if (isRolling) return;
+            if (!hasUnlockedMagazine) return;
             startX = x;
             startY = y;
             isDragging = true;
+            swipeTriggered = false;
         }
 
-        function onGestureEnd(x, y) {
-            if (!isDragging || isRolling) return;
-            isDragging = false;
-
+        function onGestureMove(x, y) {
+            if (!isDragging || swipeTriggered || !hasUnlockedMagazine) return;
             const dx = x - startX;
             const dy = y - startY;
 
-            if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+            if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.85) {
+                swipeTriggered = true;
                 if (dx < 0) {
-                    rollBookPage("next");
+                    queueBookRoll("next");
                 } else {
-                    rollBookPage("prev");
+                    queueBookRoll("prev");
                 }
             }
+        }
+
+        function onGestureEnd(x, y) {
+            if (!isDragging) return;
+            if (!swipeTriggered && hasUnlockedMagazine) {
+                const dx = x - startX;
+                const dy = y - startY;
+                if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 0.85) {
+                    queueBookRoll(dx < 0 ? "next" : "prev");
+                }
+            }
+            isDragging = false;
+            swipeTriggered = false;
         }
 
         viewport.addEventListener("touchstart", (e) => {
             if (e.touches && e.touches.length === 1) {
                 onGestureStart(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        viewport.addEventListener("touchmove", (e) => {
+            if (e.touches && e.touches.length === 1) {
+                onGestureMove(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
 
@@ -743,8 +994,13 @@
         }, { passive: true });
 
         viewport.addEventListener("mousedown", (e) => {
-            if (e.target.closest("button, a, iframe")) return;
+            if (e.target.closest("button, a")) return;
             onGestureStart(e.clientX, e.clientY);
+        });
+
+        window.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            onGestureMove(e.clientX, e.clientY);
         });
 
         window.addEventListener("mouseup", (e) => {
@@ -767,7 +1023,9 @@
             });
             rtdbFolders = nextFolders;
             rebuildPagesList();
-            if (!isRolling) renderCurrentPage();
+            if (hasUnlockedMagazine && !isRolling) {
+                renderCurrentPage();
+            }
         });
 
         onValue(itemsRef, (snap) => {
@@ -784,8 +1042,17 @@
             }));
             list.sort((a, b) => b.createdAtMs - a.createdAtMs);
             rtdbItems = list;
+            itemsLoadedFromRtdb = true;
             rebuildPagesList();
-            if (!isRolling) renderCurrentPage();
+
+            if (!hasUnlockedMagazine) {
+                runPreloadPipeline();
+            } else {
+                if (!isRolling) {
+                    renderCurrentPage();
+                }
+                pagesList.forEach((item) => preloadSinglePageAsset(item, 4000));
+            }
         });
 
         onValue(authConfigRef, (snap) => {
@@ -809,7 +1076,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             syncBrandHeader();
-            renderCurrentPage();
+            updateChrome();
             if (typeof enforceRoleLock === "function") {
                 enforceRoleLock("magazine", "Magazine");
             }
