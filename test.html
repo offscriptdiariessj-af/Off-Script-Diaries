@@ -64,22 +64,67 @@
             -webkit-user-select: none;
         }
 
+        /* Strict 9:16 vertical stage fitting cleanly inside the viewport */
+        .frame-9-16 {
+            aspect-ratio: 9 / 16;
+            height: 100%;
+            max-height: 100%;
+            width: auto;
+            max-width: 100%;
+        }
+
+        /* Custom clean player bar positioned strictly below video */
+        .video-control-deck {
+            background: #121417;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input[type="range"].scrubber-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.16);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"].scrubber-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: #60A5FA;
+            border: 2px solid #0B0D10;
+            cursor: pointer;
+        }
+
+        input[type="range"].scrubber-bar::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: #60A5FA;
+            border: 2px solid #0B0D10;
+            cursor: pointer;
+        }
+
         .glass-pill {
-            background: rgba(18, 20, 23, 0.72);
+            background: rgba(18, 20, 23, 0.78);
             backdrop-filter: blur(16px) saturate(150%);
             -webkit-backdrop-filter: blur(16px) saturate(150%);
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .glass-dock {
-            background: rgba(18, 20, 23, 0.84);
+            background: rgba(18, 20, 23, 0.88);
             backdrop-filter: blur(20px) saturate(160%);
             -webkit-backdrop-filter: blur(20px) saturate(160%);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .nav-ctrl-btn {
-            background: rgba(18, 20, 23, 0.68);
+            background: rgba(18, 20, 23, 0.72);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -87,7 +132,7 @@
         }
 
         .nav-ctrl-btn:hover:not(:disabled) {
-            background: rgba(30, 33, 38, 0.92);
+            background: rgba(30, 33, 38, 0.94);
             border-color: rgba(96, 165, 250, 0.55);
             transform: translateY(-50%) scale(1.05);
         }
@@ -121,38 +166,37 @@
 </head>
 <body class="bg-[#0B0D10] text-white font-sans antialiased">
 
-    <!-- FULL-VIEWPORT EDITORIAL STAGE (STARTS ON FIRST ITEM IMMEDIATELY) -->
     <div id="app-shell" class="relative w-full h-dvh flex flex-col bg-[#0B0D10] overflow-hidden">
 
         <!-- TOP FLOATING HEADER -->
         <header style="padding-top: var(--safe-top);" class="fixed top-0 inset-x-0 z-30 pointer-events-none">
-            <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 flex items-center justify-between gap-2">
-                <a href="index.html#home" class="pointer-events-auto glass-pill rounded-full pl-1.5 pr-3 h-10 flex items-center gap-2 min-w-0 shadow-lg shadow-black/40">
-                    <img id="mag-logo" src="" alt="Off Script Diaries" class="w-7 h-7 rounded-full object-cover aspect-square border border-blue-400/50 bg-elevated shrink-0" />
-                    <span id="mag-brand" class="text-xs sm:text-sm font-semibold tracking-tight text-white truncate">Off Script Diaries</span>
+            <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-2.5 flex items-center justify-between gap-2">
+                <a href="index.html#home" class="pointer-events-auto glass-pill rounded-full pl-1.5 pr-3 h-9 flex items-center gap-2 min-w-0 shadow-lg shadow-black/40">
+                    <img id="mag-logo" src="" alt="Off Script Diaries" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 bg-elevated shrink-0" />
+                    <span id="mag-brand" class="text-xs font-semibold tracking-tight text-white truncate">Off Script Diaries</span>
                 </a>
 
                 <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                    <button id="toggle-filter-btn" type="button" aria-label="Filter magazine entries" class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
+                    <button id="toggle-filter-btn" type="button" aria-label="Filter magazine entries" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
                         </svg>
                     </button>
 
-                    <button id="toggle-caption-btn" type="button" aria-label="Toggle editorial caption" class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
+                    <button id="toggle-caption-btn" type="button" aria-label="Toggle editorial caption" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:border-blue-400/50 transition shadow-lg shadow-black/40">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7" />
                         </svg>
                     </button>
 
-                    <button type="button" onclick="lockRoleSession('magazine')" class="glass-pill h-10 px-3.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-blue-400 hover:text-blue-300 hover:border-blue-400/50 transition shadow-lg shadow-black/40">
+                    <button type="button" onclick="lockRoleSession('magazine')" class="glass-pill h-9 px-3 rounded-full text-[10px] font-semibold uppercase tracking-wider text-blue-400 hover:text-blue-300 hover:border-blue-400/50 transition shadow-lg shadow-black/40">
                         Lock
                     </button>
                 </div>
             </div>
 
             <!-- COLLAPSIBLE SEARCH / FILTER BAR -->
-            <div id="filter-drawer" class="hidden pointer-events-auto max-w-xl mx-auto px-3.5 sm:px-6 mt-2">
+            <div id="filter-drawer" class="hidden pointer-events-auto max-w-xl mx-auto px-3 sm:px-6 mt-2">
                 <div class="glass-pill rounded-2xl p-2 shadow-2xl shadow-black/60 flex items-center gap-2">
                     <input
                         id="search-posts"
@@ -168,26 +212,26 @@
             </div>
         </header>
 
-        <!-- MAIN SWIPEABLE CAROUSEL STAGE -->
+        <!-- MAIN SWIPEABLE 9:16 CAROUSEL STAGE -->
         <main id="swipe-viewport" class="relative flex-1 w-full h-full overflow-hidden">
             <div id="editorial-track" class="editorial-track">
-                <!-- Initial first-frame placeholder so the page opens immediately with an editorial canvas -->
+                <!-- Immediate first-frame 9:16 loading container -->
                 <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                    <div class="w-full h-full max-w-5xl mx-auto px-3 sm:px-8 pt-20 pb-28 flex items-center justify-center">
-                        <div class="w-full h-[72vh] rounded-3xl bg-[#121417] border border-white/10 skeleton-shimmer flex flex-col items-center justify-center gap-3">
-                            <div class="w-10 h-10 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin"></div>
-                            <p class="text-xs tracking-widest uppercase text-white/45 font-medium">Loading Off Script Diaries</p>
+                    <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
+                        <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 skeleton-shimmer flex flex-col items-center justify-center gap-3">
+                            <div class="w-9 h-9 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin"></div>
+                            <p class="text-[11px] tracking-widest uppercase text-white/45 font-medium">Loading</p>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <!-- PREVIOUS / NEXT BUTTONS (ALWAYS ACCESSIBLE ON DESKTOP & MOBILE) -->
+            <!-- PREVIOUS / NEXT BUTTONS -->
             <button
                 id="prev-slide-btn"
                 type="button"
                 aria-label="Previous slide"
-                class="nav-ctrl-btn fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
+                class="nav-ctrl-btn fixed left-2.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -198,7 +242,7 @@
                 id="next-slide-btn"
                 type="button"
                 aria-label="Next slide"
-                class="nav-ctrl-btn fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
+                class="nav-ctrl-btn fixed right-2.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-xl shadow-black/50"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -208,28 +252,26 @@
 
         <!-- BOTTOM EDITORIAL CAPTION & NAVIGATION DOCK -->
         <div style="padding-bottom: var(--safe-bottom);" class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
-            <!-- EDITORIAL METADATA OVERLAY -->
-            <div id="editorial-caption-panel" class="max-w-4xl mx-auto px-4 sm:px-8 pb-2.5 transition-all duration-300">
-                <div class="rounded-2xl bg-gradient-to-t from-black/90 via-black/70 to-black/35 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl">
-                    <div class="flex items-center justify-between gap-2 text-[11px] font-semibold tracking-wider uppercase">
-                        <div class="flex items-center gap-2 min-w-0">
+            <div id="editorial-caption-panel" class="max-w-md mx-auto px-3.5 pb-1.5 transition-all duration-300">
+                <div class="rounded-2xl bg-[#121417]/92 backdrop-blur-md border border-white/10 px-3.5 py-2 shadow-2xl">
+                    <div class="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider uppercase">
+                        <div class="flex items-center gap-1.5 min-w-0">
                             <span id="slide-category" class="text-blue-400 truncate">FEATURE</span>
                             <span id="slide-media-badge" class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] text-white/75 font-mono">PHOTO</span>
                         </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span id="slide-date" class="text-white/55 font-mono text-[10px]"></span>
-                            <span id="slide-counter" class="text-blue-300 font-mono text-[11px] font-bold">1 / 1</span>
+                            <span id="slide-counter" class="text-blue-300 font-mono font-bold">1 / 1</span>
                         </div>
                     </div>
-                    <h2 id="slide-title" class="text-sm sm:text-lg font-bold text-white leading-snug mt-1 line-clamp-1">Off Script Diaries</h2>
-                    <p id="slide-description" class="text-xs sm:text-sm text-white/75 leading-relaxed mt-1 line-clamp-2"></p>
+                    <h2 id="slide-title" class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5 line-clamp-1">Off Script Diaries</h2>
+                    <p id="slide-description" class="text-[11px] text-white/75 leading-snug mt-0.5 line-clamp-1"></p>
                 </div>
             </div>
 
-            <!-- PROGRESS DOTS + APP NAVIGATION BAR -->
             <div class="pointer-events-auto glass-dock">
-                <div id="slide-dots" class="max-w-md mx-auto px-4 pt-2 pb-1 flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-                <nav class="max-w-md mx-auto h-12 grid grid-cols-4 items-center text-center text-[10px] font-medium">
+                <div id="slide-dots" class="max-w-md mx-auto px-4 pt-1.5 pb-0.5 flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                <nav class="max-w-md mx-auto h-11 grid grid-cols-4 items-center text-center text-[10px] font-medium">
                     <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
                         <span class="text-xs">⌂</span>
                         <span>Home</span>
@@ -309,12 +351,11 @@
         let activeIndex = 0;
         let captionVisible = true;
 
-        // Pointer / Swipe state
         let isDragging = false;
         let dragStartX = 0;
         let dragStartY = 0;
         let dragDeltaX = 0;
-        let dragLockedAxis = null; // "x" | "y" | null
+        let dragLockedAxis = null;
         let wheelLockTimer = null;
 
         function formatDateDDMMYYYY(rawDate = "") {
@@ -325,6 +366,14 @@
             const dmy = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
             if (dmy) return `${dmy[1]}/${dmy[2]}/${dmy[3]}`;
             return clean;
+        }
+
+        function formatTime(sec = 0) {
+            if (!Number.isFinite(sec) || sec < 0) return "0:00";
+            const total = Math.floor(sec);
+            const mins = Math.floor(total / 60);
+            const rem = total % 60;
+            return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
         }
 
         function escapeHtml(str = "") {
@@ -429,7 +478,7 @@
             if (driveId) {
                 return {
                     kind: "image",
-                    src: `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000`,
+                    src: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
                     poster: "",
                     fallbackSrc: `https://lh3.googleusercontent.com/d/${driveId}`
                 };
@@ -476,7 +525,6 @@
                     });
                 });
             } else {
-                // Fallback to folder covers if items collection is empty
                 const folderEntries = Object.values(rtdbFolders || {}).sort((a, b) =>
                     String(b.date || "").localeCompare(String(a.date || ""))
                 );
@@ -508,43 +556,78 @@
             );
         }
 
-        function renderSlideMediaHtml(slide, isFirstFrame = false) {
+        // Renders strictly inside a 9:16 vertical container with zero zoom/crop,
+        // and places video controls strictly below the video with no overlay/darkening.
+        function renderSlideFrameHtml(slide, isFirstFrame = false) {
             const media = resolveMedia(slide.mediaUrl, slide.mediaType);
             const safeTitle = escapeHtml(slide.title);
             const loadingAttr = isFirstFrame ? "eager" : "lazy";
 
             if (media.kind === "embed") {
                 return `
-                    <div class="w-full max-w-4xl aspect-video max-h-[72vh] rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/80">
-                        <iframe
-                            src="${escapeHtml(media.src)}"
-                            title="${safeTitle}"
-                            class="w-full h-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                            allowfullscreen
-                        ></iframe>
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-2xl shadow-black/80 flex flex-col">
+                        <div class="flex-1 w-full bg-black flex items-center justify-center overflow-hidden">
+                            <iframe
+                                src="${escapeHtml(media.src)}"
+                                title="${safeTitle}"
+                                class="w-full h-full border-0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+                        <div class="video-control-deck px-3 py-2 flex items-center justify-between text-[11px] text-white/70">
+                            <span class="font-mono text-[10px] uppercase tracking-wider text-blue-400">External Player</span>
+                            <span class="text-[10px] text-white/50 truncate">${safeTitle}</span>
+                        </div>
                     </div>
                 `;
             }
 
             if (media.kind === "video") {
                 return `
-                    <div class="w-full max-w-4xl max-h-[72vh] rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/80 flex items-center justify-center">
-                        <video
-                            src="${escapeHtml(media.src)}"
-                            ${media.poster ? `poster="${escapeHtml(media.poster)}"` : ""}
-                            controls
-                            playsinline
-                            preload="${isFirstFrame ? "metadata" : "none"}"
-                            class="w-full max-h-[72vh] object-contain bg-black"
-                        ></video>
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-2xl shadow-black/80 flex flex-col">
+                        <div class="flex-1 w-full bg-black flex items-center justify-center overflow-hidden">
+                            <video
+                                src="${escapeHtml(media.src)}"
+                                ${media.poster ? `poster="${escapeHtml(media.poster)}"` : ""}
+                                playsinline
+                                preload="${isFirstFrame ? "metadata" : "none"}"
+                                class="magazine-video-el max-w-full max-h-full w-auto h-auto object-contain"
+                            ></video>
+                        </div>
+                        <!-- PLAYER BAR STRICTLY BELOW THE VIDEO (NO OVERLAY, NO DARKENING ON VIDEO) -->
+                        <div class="video-control-deck px-3 py-2.5 flex flex-col gap-1.5 shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" data-action="play-toggle" aria-label="Play or pause video" class="w-8 h-8 rounded-full bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center shrink-0 transition">
+                                    <svg data-icon="play" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                    <svg data-icon="pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                                    </svg>
+                                </button>
+
+                                <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek video" class="scrubber-bar flex-1" />
+
+                                <span data-role="time" class="text-[10px] font-mono text-white/75 shrink-0">0:00 / 0:00</span>
+
+                                <button type="button" data-action="mute-toggle" aria-label="Mute or unmute video" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-white/85 flex items-center justify-center shrink-0 transition">
+                                    <svg data-icon="unmuted" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                                    </svg>
+                                    <svg data-icon="muted" class="w-3.5 h-3.5 hidden text-white/50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 `;
             }
 
             if (media.kind === "image") {
                 return `
-                    <div class="relative w-full h-full flex items-center justify-center">
+                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/80 flex items-center justify-center">
                         <img
                             src="${escapeHtml(media.src)}"
                             data-fallback-src="${escapeHtml(media.fallbackSrc)}"
@@ -552,9 +635,9 @@
                             alt="${safeTitle}"
                             loading="${loadingAttr}"
                             draggable="false"
-                            class="max-w-full max-h-[74vh] sm:max-h-[78vh] w-auto h-auto object-contain rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/80 border border-white/10"
+                            class="max-w-full max-h-full w-auto h-auto object-contain"
                         />
-                        <div class="media-fallback-box hidden flex-col items-center justify-center gap-2 px-6 py-10 rounded-3xl bg-[#121417] border border-white/10 text-center max-w-sm">
+                        <div class="media-fallback-box hidden flex-col items-center justify-center gap-2 px-6 py-10 text-center">
                             <span class="text-xs uppercase tracking-widest text-white/45 font-semibold">Media Unavailable</span>
                             <p class="text-sm font-semibold text-white">${safeTitle}</p>
                         </div>
@@ -563,12 +646,99 @@
             }
 
             return `
-                <div class="w-full max-w-lg mx-auto px-6 py-12 rounded-3xl bg-[#121417] border border-white/10 text-center space-y-2 shadow-2xl">
+                <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2 shadow-2xl">
                     <span class="text-[11px] uppercase tracking-widest text-blue-400 font-bold">${escapeHtml(slide.category)}</span>
-                    <h3 class="text-lg font-bold text-white">${safeTitle}</h3>
+                    <h3 class="text-base font-bold text-white">${safeTitle}</h3>
                     ${slide.description ? `<p class="text-xs text-white/70 leading-relaxed">${escapeHtml(slide.description)}</p>` : ""}
                 </div>
             `;
+        }
+
+        function bindVideoPlayers() {
+            const containers = trackEl.querySelectorAll(".frame-9-16");
+            containers.forEach(container => {
+                const video = container.querySelector("video.magazine-video-el");
+                const deck = container.querySelector(".video-control-deck");
+                if (!video || !deck) return;
+
+                const playBtn = deck.querySelector('[data-action="play-toggle"]');
+                const playIcon = deck.querySelector('[data-icon="play"]');
+                const pauseIcon = deck.querySelector('[data-icon="pause"]');
+                const scrubber = deck.querySelector("input.scrubber-bar");
+                const timeLabel = deck.querySelector('[data-role="time"]');
+                const muteBtn = deck.querySelector('[data-action="mute-toggle"]');
+                const unmutedIcon = deck.querySelector('[data-icon="unmuted"]');
+                const mutedIcon = deck.querySelector('[data-icon="muted"]');
+
+                let isSeeking = false;
+
+                function syncPlayState() {
+                    const paused = video.paused;
+                    playIcon?.classList.toggle("hidden", !paused);
+                    pauseIcon?.classList.toggle("hidden", paused);
+                }
+
+                function syncMuteState() {
+                    const muted = video.muted;
+                    unmutedIcon?.classList.toggle("hidden", muted);
+                    mutedIcon?.classList.toggle("hidden", !muted);
+                }
+
+                function syncProgress() {
+                    if (!isSeeking && Number.isFinite(video.duration) && video.duration > 0) {
+                        scrubber.value = String((video.currentTime / video.duration) * 100);
+                    }
+                    if (timeLabel) {
+                        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+                    }
+                }
+
+                playBtn?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (video.paused) {
+                        video.play().catch(() => {});
+                    } else {
+                        video.pause();
+                    }
+                });
+
+                muteBtn?.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    video.muted = !video.muted;
+                    syncMuteState();
+                });
+
+                scrubber?.addEventListener("pointerdown", (e) => {
+                    e.stopPropagation();
+                    isSeeking = true;
+                });
+
+                scrubber?.addEventListener("input", (e) => {
+                    e.stopPropagation();
+                    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+                    const pct = Number(scrubber.value) / 100;
+                    video.currentTime = pct * video.duration;
+                    if (timeLabel) {
+                        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+                    }
+                });
+
+                scrubber?.addEventListener("pointerup", (e) => {
+                    e.stopPropagation();
+                    isSeeking = false;
+                });
+
+                video.addEventListener("play", syncPlayState);
+                video.addEventListener("pause", syncPlayState);
+                video.addEventListener("ended", syncPlayState);
+                video.addEventListener("loadedmetadata", syncProgress);
+                video.addEventListener("timeupdate", syncProgress);
+                video.addEventListener("volumechange", syncMuteState);
+
+                syncPlayState();
+                syncMuteState();
+                syncProgress();
+            });
         }
 
         function pauseInactiveVideos() {
@@ -589,7 +759,7 @@
                 mediaBadgeEl.textContent = "EMPTY";
                 dateEl.textContent = "";
                 titleEl.textContent = "No matching entries found";
-                descEl.textContent = "Try clearing your search filter or check back when new entries are published.";
+                descEl.textContent = "Try clearing your search filter.";
                 prevBtn.disabled = true;
                 nextBtn.disabled = true;
                 dotsEl.innerHTML = "";
@@ -609,7 +779,6 @@
             prevBtn.disabled = slides.length <= 1;
             nextBtn.disabled = slides.length <= 1;
 
-            // Render compact pagination dots (cap visual clutter if many slides)
             const maxDots = 18;
             if (slides.length <= maxDots) {
                 dotsEl.innerHTML = slides.map((_, idx) => {
@@ -635,7 +804,7 @@
             }
         }
 
-        function goToSlide(targetIndex, { wrap = true } = {}) {
+        function goToSlide(targetIndex) {
             if (!slides.length) {
                 activeIndex = 0;
                 applyTransform(0, true);
@@ -643,12 +812,7 @@
                 return;
             }
 
-            if (wrap) {
-                activeIndex = (targetIndex + slides.length) % slides.length;
-            } else {
-                activeIndex = Math.max(0, Math.min(targetIndex, slides.length - 1));
-            }
-
+            activeIndex = (targetIndex + slides.length) % slides.length;
             pauseInactiveVideos();
             applyTransform(0, false);
             updateHUD();
@@ -673,9 +837,11 @@
             if (!slides.length) {
                 trackEl.innerHTML = `
                     <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                        <div class="max-w-sm mx-auto px-6 py-10 rounded-3xl bg-[#121417] border border-white/10 text-center space-y-2">
-                            <p class="text-sm font-semibold text-white">No Magazine Entries Found</p>
-                            <p class="text-xs text-white/55">No photos or videos match your current filter.</p>
+                        <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
+                            <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2">
+                                <p class="text-sm font-semibold text-white">No Magazine Entries Found</p>
+                                <p class="text-xs text-white/55">No photos or videos match your current filter.</p>
+                            </div>
                         </div>
                     </section>
                 `;
@@ -686,20 +852,20 @@
 
             trackEl.innerHTML = slides.map((slide, idx) => `
                 <section class="editorial-slide bg-[#0B0D10]" data-index="${idx}">
-                    <div class="w-full h-full max-w-6xl mx-auto px-3 sm:px-14 pt-16 pb-28 sm:pb-32 flex items-center justify-center">
-                        ${renderSlideMediaHtml(slide, idx === 0)}
+                    <div class="w-full h-full pt-14 pb-32 sm:pb-36 flex items-center justify-center px-3">
+                        ${renderSlideFrameHtml(slide, idx === 0)}
                     </div>
                 </section>
             `).join("");
 
+            bindVideoPlayers();
             applyTransform(0, true);
             updateHUD();
         }
 
-        // Pointer / Touch Swipe Mechanics (Left = Next, Right = Previous)
         viewportEl.addEventListener("pointerdown", (e) => {
             if (!slides.length || slides.length === 1) return;
-            if (e.target.closest("button, a, input, video, iframe")) return;
+            if (e.target.closest("button, a, input, video, iframe, .video-control-deck")) return;
 
             isDragging = true;
             dragLockedAxis = null;
@@ -750,7 +916,6 @@
         viewportEl.addEventListener("pointerup", finishPointerSwipe);
         viewportEl.addEventListener("pointercancel", finishPointerSwipe);
 
-        // Trackpad / Mouse Wheel Horizontal Swipe Support
         viewportEl.addEventListener("wheel", (e) => {
             if (slides.length <= 1) return;
             const absX = Math.abs(e.deltaX);
@@ -769,9 +934,8 @@
             }
         }, { passive: false });
 
-        // Keyboard Arrow Support
         window.addEventListener("keydown", (e) => {
-            if (document.activeElement === searchInput) return;
+            if (document.activeElement === searchInput || document.activeElement?.tagName === "INPUT") return;
             if (e.key === "ArrowRight") {
                 e.preventDefault();
                 goToSlide(activeIndex + 1);
@@ -781,7 +945,6 @@
             }
         });
 
-        // Button & Dot Controls
         prevBtn.addEventListener("click", () => goToSlide(activeIndex - 1));
         nextBtn.addEventListener("click", () => goToSlide(activeIndex + 1));
 
@@ -824,7 +987,6 @@
 
         window.handleMediaImgError = handleMediaImgError;
 
-        // Firebase Realtime Listeners
         onValue(foldersRef, (snap) => {
             const raw = snap.val() || {};
             const nextFolders = {};
