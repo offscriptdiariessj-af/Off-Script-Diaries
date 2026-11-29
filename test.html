@@ -42,7 +42,7 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            transition: opacity 0.28s ease, visibility 0.28s ease;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
 
         #preload-gate.is-done {
@@ -71,27 +71,29 @@
             bottom: 0;
             left: 0;
             width: 24px;
-            z-index: 45;
+            z-index: 90;
             pointer-events: none;
             background: linear-gradient(
                 90deg,
-                rgba(0, 0, 0, 0.9) 0%,
-                rgba(0, 0, 0, 0.36) 42%,
+                rgba(0, 0, 0, 0.88) 0%,
+                rgba(0, 0, 0, 0.34) 42%,
                 rgba(255, 255, 255, 0.05) 64%,
                 transparent 100%
             );
         }
 
-        /* Underlying Base Page Stage */
-        #base-stage {
+        /* Layered Stack of Pages (Always Displayed One Layered Above Another) */
+        #pages-stack {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
+            transform-style: preserve-3d;
         }
 
-        .book-page {
-            position: relative;
+        .layered-page {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             background: #0b0d10;
@@ -99,6 +101,13 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
+            transform-origin: left center;
+            will-change: transform;
+            box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
+        }
+
+        .layered-page.is-animating {
+            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* Fullscreen Media Layer */
@@ -152,6 +161,22 @@
             touch-action: none;
         }
 
+        /* Fold & Roll Edge Shade Overlay Inside Page */
+        .page-fold-shade {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.05) 0%,
+                rgba(0, 0, 0, 0.18) 65%,
+                rgba(255, 255, 255, 0.16) 88%,
+                rgba(0, 0, 0, 0.68) 100%
+            );
+        }
+
         /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
         .page-scrim {
             position: absolute;
@@ -185,63 +210,11 @@
             word-break: break-word;
         }
 
-        /* Finger-Driven Rolling Fold Leaf (NO CSS keyframe tail; direct 1:1 pointer & instant release) */
-        .fold-leaf {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transform-origin: left center;
-            z-index: 35;
-            pointer-events: none;
-            will-change: transform, clip-path;
-            overflow: hidden;
-            background: #0b0d10;
-        }
-
-        .fold-curl-shade {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 25;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.08) 0%,
-                rgba(0, 0, 0, 0.24) 55%,
-                rgba(255, 255, 255, 0.25) 84%,
-                rgba(0, 0, 0, 0.58) 95%,
-                rgba(0, 0, 0, 0.88) 100%
-            );
-        }
-
-        #underpage-fold-shadow {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 24;
-            opacity: 0;
-            will-change: transform, opacity;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.78) 0%,
-                rgba(0, 0, 0, 0.38) 26%,
-                rgba(0, 0, 0, 0.06) 48%,
-                transparent 65%
-            );
-        }
-
         .nav-edge-btn {
             position: fixed;
             top: 46%;
             transform: translateY(-50%);
-            z-index: 60;
+            z-index: 110;
             width: 38px;
             height: 38px;
             border-radius: 9999px;
@@ -302,17 +275,11 @@
         <!-- Left Book Spine Binding Crease -->
         <div class="book-spine-crease"></div>
 
-        <!-- Base Underlying Page Stage -->
-        <div id="base-stage"></div>
-
-        <!-- Dynamic Shadow Over Underlying Page -->
-        <div id="underpage-fold-shadow"></div>
-
-        <!-- Active Finger-Driven Folding Book Leaf -->
-        <div id="fold-container"></div>
+        <!-- Always-Displayed Layered Pages Stack -->
+        <div id="pages-stack"></div>
 
         <!-- Top Minimal Overlay Bar -->
-        <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
+        <header class="fixed top-0 inset-x-0 z-[110] px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
             <a href="index.html#home" class="pointer-events-auto flex items-center gap-1.5 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
                 <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" onerror="this.style.display='none'" />
                 <span id="mag-brand" class="text-[11px] sm:text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
@@ -342,7 +309,7 @@
         </button>
 
         <!-- Bottom Hairline Reading Progress -->
-        <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-50 pointer-events-none">
+        <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-[110] pointer-events-none">
             <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-150"></div>
         </div>
     </main>
@@ -375,9 +342,7 @@
         const authConfigRef = ref(rtdb, "siteAuthConfig");
 
         const viewport = document.getElementById("book-viewport");
-        const baseStage = document.getElementById("base-stage");
-        const foldContainer = document.getElementById("fold-container");
-        const underShadow = document.getElementById("underpage-fold-shadow");
+        const pagesStack = document.getElementById("pages-stack");
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
         const pageCounter = document.getElementById("page-counter");
@@ -394,20 +359,18 @@
         let rtdbFolders = {};
         let rtdbItems = [];
         let pagesList = [];
+        let pageElements = [];
         let currentIndex = 0;
 
         let isGateOpen = true;
         let itemsSnapshotReceived = false;
         let preloadStarted = false;
         const loadedMediaCache = new Map();
-        const pageDomCache = new Map();
 
-        // Direct Finger-Tracking State (No tail animation on release)
-        let activeDragDirection = null; // "next" | "prev" | null
+        let isPointerDown = false;
         let dragStartX = 0;
         let dragStartY = 0;
-        let isPointerDown = false;
-        let activeLeafEl = null;
+        let swipeDispatched = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -502,9 +465,6 @@
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
-        /**
-         * Preloads a single item (image or video) completely before resolving
-         */
         function loadItemCompletely(item) {
             if (!item || !item.id) return Promise.resolve();
             if (loadedMediaCache.has(item.id)) return loadedMediaCache.get(item.id);
@@ -527,7 +487,6 @@
                     resolve();
                 };
 
-                // Safety cap so a dead/blocked external URL cannot hang forever
                 const safetyTimer = setTimeout(done, 12000);
 
                 if (item.mediaType === "video") {
@@ -542,7 +501,6 @@
                             done();
                         }, { once: true });
                         vid.addEventListener("loadeddata", () => {
-                            // Ensure video data is buffered
                             if (vid.readyState >= 3) {
                                 clearTimeout(safetyTimer);
                                 done();
@@ -555,7 +513,6 @@
                         vid.src = resolved;
                         vid.load();
                     } else {
-                        // Drive preview or embedded video: preload thumbnail + load hidden iframe until load event
                         if (driveId) {
                             const thumb = new Image();
                             thumb.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
@@ -624,9 +581,6 @@
             return promise;
         }
 
-        /**
-         * Loads all photos and videos one by one while keeping the overlay above everything
-         */
         async function loadAllMediaOneByOne() {
             if (!itemsSnapshotReceived || preloadStarted) return;
             preloadStarted = true;
@@ -664,7 +618,9 @@
         function enterMagazine() {
             if (!isGateOpen) return;
             isGateOpen = false;
-            renderCurrentPage();
+            buildLayeredStack();
+            applyLayerPositions(false);
+            updateChrome();
             preloadGate.classList.add("is-done");
         }
 
@@ -688,7 +644,6 @@
             });
 
             pagesList = enriched;
-            pageDomCache.clear();
 
             if (!pagesList.length) {
                 currentIndex = 0;
@@ -700,88 +655,83 @@
             }
         }
 
-        function createPageElement(index, isFoldSheet = false) {
-            const cacheKey = `${index}:${isFoldSheet ? "fold" : "live"}`;
-            if (!isFoldSheet && pageDomCache.has(cacheKey)) {
-                return pageDomCache.get(cacheKey);
-            }
-
-            const wrapper = document.createElement("div");
+        /**
+         * Builds all pages as persistent layers in the stack so images stay rendered
+         * and layered one above another without ever turning black.
+         */
+        function buildLayeredStack() {
+            pagesStack.replaceChildren();
+            pageElements = [];
 
             if (!pagesList.length) {
-                wrapper.innerHTML = `
-                    <article class="book-page items-center justify-center p-6 text-center">
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
-                            <p class="text-sm text-white/60">No magazine pages available.</p>
-                        </div>
-                    </article>`;
-                const el = wrapper.firstElementChild;
-                if (!isFoldSheet) pageDomCache.set(cacheKey, el);
-                return el;
+                const emptyArticle = document.createElement("article");
+                emptyArticle.className = "layered-page items-center justify-center p-6 text-center";
+                emptyArticle.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
+                        <p class="text-sm text-white/60">No magazine pages available.</p>
+                    </div>`;
+                pagesStack.appendChild(emptyArticle);
+                return;
             }
 
-            const item = pagesList[index];
-            const rawUrl = item.mediaUrl || "";
-            const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
-            const safeTitle = escapeHtml(item.title || item.folderTitle || "Untitled");
-            const safeCategory = escapeHtml(item.category || "JOURNAL");
-            const safeDate = escapeHtml(item.dateDisplay || "");
-            const safeFolderTitle = escapeHtml(item.folderTitle || "");
-            const safeDesc = escapeHtml(item.description || item.folderDesc || "");
+            pagesList.forEach((item, index) => {
+                const rawUrl = item.mediaUrl || "";
+                const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
+                const safeTitle = escapeHtml(item.title || item.folderTitle || "Untitled");
+                const safeCategory = escapeHtml(item.category || "JOURNAL");
+                const safeDate = escapeHtml(item.dateDisplay || "");
+                const safeFolderTitle = escapeHtml(item.folderTitle || "");
+                const safeDesc = escapeHtml(item.description || item.folderDesc || "");
 
-            let mediaMarkup = "";
-            if (item.mediaType === "video") {
-                const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(mediaSrc);
-                if (isFoldSheet) {
-                    const thumbId = extractDriveFileId(rawUrl);
-                    const posterSrc = thumbId ? `https://drive.google.com/thumbnail?id=${thumbId}&sz=w1600` : "";
-                    mediaMarkup = posterSrc
-                        ? `<img class="page-media-img" src="${escapeHtml(posterSrc)}" alt="${safeTitle}" />`
-                        : `<div class="page-media-video-wrap text-xs font-bold uppercase tracking-widest text-blue-400">▶ Video</div>`;
-                } else if (isDirectVideo) {
-                    mediaMarkup = `
-                        <div class="page-media-video-wrap">
-                            <video
-                                class="page-media-video"
-                                src="${escapeHtml(mediaSrc)}"
-                                autoplay
-                                muted
-                                loop
-                                playsinline
-                                preload="auto"
-                            ></video>
-                            <div class="video-swipe-shield"></div>
-                        </div>`;
+                let mediaMarkup = "";
+                if (item.mediaType === "video") {
+                    const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(mediaSrc);
+                    if (isDirectVideo) {
+                        mediaMarkup = `
+                            <div class="page-media-video-wrap">
+                                <video
+                                    class="page-media-video"
+                                    src="${escapeHtml(mediaSrc)}"
+                                    autoplay
+                                    muted
+                                    loop
+                                    playsinline
+                                    preload="auto"
+                                ></video>
+                                <div class="video-swipe-shield"></div>
+                            </div>`;
+                    } else {
+                        mediaMarkup = `
+                            <div class="page-media-video-wrap">
+                                <iframe
+                                    class="page-media-iframe"
+                                    src="${escapeHtml(mediaSrc)}"
+                                    allow="autoplay; fullscreen"
+                                    allowfullscreen
+                                ></iframe>
+                                <div class="video-swipe-shield"></div>
+                            </div>`;
+                    }
                 } else {
                     mediaMarkup = `
-                        <div class="page-media-video-wrap">
-                            <iframe
-                                class="page-media-iframe"
-                                src="${escapeHtml(mediaSrc)}"
-                                allow="autoplay; fullscreen"
-                                allowfullscreen
-                            ></iframe>
-                            <div class="video-swipe-shield"></div>
-                        </div>`;
+                        <img
+                            class="page-media-img"
+                            src="${escapeHtml(mediaSrc)}"
+                            data-raw-src="${escapeHtml(rawUrl)}"
+                            onerror="handleImgFallback(this, this.dataset.rawSrc)"
+                            alt="${safeTitle}"
+                            draggable="false"
+                        />`;
                 }
-            } else {
-                mediaMarkup = `
-                    <img
-                        class="page-media-img"
-                        src="${escapeHtml(mediaSrc)}"
-                        data-raw-src="${escapeHtml(rawUrl)}"
-                        onerror="handleImgFallback(this, this.dataset.rawSrc)"
-                        alt="${safeTitle}"
-                        draggable="false"
-                    />`;
-            }
 
-            wrapper.innerHTML = `
-                <article class="book-page">
+                const article = document.createElement("article");
+                article.className = "layered-page";
+                article.dataset.pageIndex = String(index);
+                article.innerHTML = `
                     ${mediaMarkup}
+                    <div class="page-fold-shade"></div>
                     <div class="page-scrim"></div>
-
                     <section class="page-info-panel">
                         <div class="max-w-2xl space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-400">
@@ -795,17 +745,52 @@
                             ${safeDesc ? `<p class="page-info-desc text-xs sm:text-sm text-white/90 leading-snug sm:leading-relaxed whitespace-pre-line drop-shadow">${safeDesc}</p>` : ""}
                         </div>
                     </section>
-                </article>`;
+                `;
 
-            const el = wrapper.firstElementChild;
-            if (!isFoldSheet) pageDomCache.set(cacheKey, el);
-            return el;
+                pagesStack.appendChild(article);
+                pageElements.push(article);
+            });
         }
 
-        function mountStagePage(index, isFoldSheet = false) {
-            const pageEl = createPageElement(index, isFoldSheet);
-            if (baseStage.firstElementChild !== pageEl) {
-                baseStage.replaceChildren(pageEl);
+        /**
+         * Positions pages in a layered stack:
+         * - Pages before `currentIndex` are rolled open to the left (layered underneath or folded back).
+         * - `currentIndex` sits cleanly at `translate3d(0,0,0)`.
+         * - Pages after `currentIndex` are stacked in order underneath (`z-index` descending) so they are
+         *   always rendered and never go black when revealed.
+         */
+        function applyLayerPositions(animate = true) {
+            const total = pageElements.length;
+            if (!total) return;
+
+            for (let i = 0; i < total; i++) {
+                const el = pageElements[i];
+                const shade = el.querySelector(".page-fold-shade");
+
+                if (animate) {
+                    el.classList.add("is-animating");
+                } else {
+                    el.classList.remove("is-animating");
+                }
+
+                if (i < currentIndex) {
+                    // Turned/rolled pages stacked on the left
+                    const offsetStep = Math.min(currentIndex - i, 4);
+                    el.style.zIndex = String(10 + i);
+                    el.style.transform = `translate3d(${-100 + offsetStep * 1.5}%, 0, 0) skewY(-1.2deg) rotateY(-38deg)`;
+                    if (shade) shade.style.opacity = "0.55";
+                } else if (i === currentIndex) {
+                    // Active current page on top of upcoming pages
+                    el.style.zIndex = String(50);
+                    el.style.transform = "translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg)";
+                    if (shade) shade.style.opacity = "0";
+                } else {
+                    // Upcoming pages stacked one layered below another, already visible & painted
+                    const depth = i - currentIndex;
+                    el.style.zIndex = String(50 - depth);
+                    el.style.transform = "translate3d(0%, 0, 0) skewY(0deg) rotateY(0deg)";
+                    if (shade) shade.style.opacity = depth === 1 ? "0.18" : "0.35";
+                }
             }
         }
 
@@ -826,237 +811,103 @@
             nextBtn.style.display = showNav;
         }
 
-        function renderCurrentPage() {
-            mountStagePage(currentIndex, false);
-            updateChrome();
-        }
-
         /**
-         * Applies exact finger-tracked fold & roll geometry from progress `p` in [0 .. 1]
-         * - For direction "next" (swiping left): current page rolls away from 0 -> 1 as next page is underneath.
-         * - For direction "prev" (swiping right): previous page rolls in from left 0 -> 1 over current page.
+         * Immediately switches to next or previous page and rolls the current layer cleanly
+         * without getting stuck mid-way until another tap.
          */
-        function applyFoldProgress(direction, progress) {
-            if (!activeLeafEl) return;
-            const p = Math.max(0, Math.min(1, progress));
-
-            if (direction === "next") {
-                // p = 0: full page visible; p = 1: completely rolled away off left edge
-                const tx = -p * 101;
-                const skew = -Math.sin(p * Math.PI) * 2.2;
-                const rotY = -p * 56;
-                const clipRight = p * 99;
-                const radius = Math.round(Math.sin(p * Math.PI) * 34);
-
-                activeLeafEl.style.transform = `translate3d(${tx}%, 0, 0) skewY(${skew}deg) rotateY(${rotY}deg)`;
-                activeLeafEl.style.clipPath = `inset(0 ${clipRight}% 0 0 round 0 ${radius}px ${radius}px 0)`;
-
-                const shadowOpacity = Math.sin(p * Math.PI) * 0.85;
-                underShadow.style.opacity = String(shadowOpacity);
-                underShadow.style.transform = `translate3d(${-p * 45}%, 0, 0)`;
-            } else {
-                // p = 0: rolled off left (-100%); p = 1: fully unrolled covering screen (0%)
-                const inv = 1 - p;
-                const tx = -inv * 100;
-                const skew = -Math.sin(p * Math.PI) * 2.2;
-                const rotY = -inv * 52;
-                const clipRight = inv * 99;
-                const radius = Math.round(Math.sin(p * Math.PI) * 34);
-
-                activeLeafEl.style.transform = `translate3d(${tx}%, 0, 0) skewY(${skew}deg) rotateY(${rotY}deg)`;
-                activeLeafEl.style.clipPath = `inset(0 ${clipRight}% 0 0 round 0 ${radius}px ${radius}px 0)`;
-
-                const shadowOpacity = Math.sin(p * Math.PI) * 0.85;
-                underShadow.style.opacity = String(shadowOpacity);
-                underShadow.style.transform = `translate3d(${-inv * 45}%, 0, 0)`;
-            }
-        }
-
-        function beginFingerFold(direction) {
-            if (pagesList.length <= 1) return;
-            clearFingerFold();
+        function turnPageImmediately(direction) {
+            if (isGateOpen || pagesList.length <= 1) return;
 
             const total = pagesList.length;
-            const targetIndex = direction === "next"
-                ? (currentIndex + 1) % total
-                : (currentIndex - 1 + total) % total;
-
-            activeDragDirection = direction;
-
-            const leaf = document.createElement("div");
-            leaf.className = "fold-leaf";
-
-            const shade = document.createElement("div");
-            shade.className = "fold-curl-shade";
-
             if (direction === "next") {
-                // Next page sits underneath; current page folds & rolls with finger
-                mountStagePage(targetIndex, false);
-                const rollingPage = createPageElement(currentIndex, true);
-                leaf.appendChild(rollingPage);
-                leaf.appendChild(shade);
-                foldContainer.appendChild(leaf);
-                activeLeafEl = leaf;
-                applyFoldProgress("next", 0);
-            } else {
-                // Current page sits underneath; previous page folds & rolls in with finger from left
-                mountStagePage(currentIndex, true);
-                const rollingPage = createPageElement(targetIndex, true);
-                leaf.appendChild(rollingPage);
-                leaf.appendChild(shade);
-                foldContainer.appendChild(leaf);
-                activeLeafEl = leaf;
-                applyFoldProgress("prev", 0);
-            }
-        }
-
-        /**
-         * Commits page change immediately on release/swipe (no extra tail animation)
-         */
-        function commitFingerFold() {
-            if (!activeDragDirection) return;
-            const total = pagesList.length;
-            if (activeDragDirection === "next") {
                 currentIndex = (currentIndex + 1) % total;
             } else {
                 currentIndex = (currentIndex - 1 + total) % total;
             }
-            clearFingerFold();
-            renderCurrentPage();
+
+            applyLayerPositions(true);
+            updateChrome();
         }
 
-        /**
-         * Cancels fold immediately if finger is released without crossing threshold
-         */
-        function cancelFingerFold() {
-            if (!activeDragDirection) return;
-            clearFingerFold();
-            renderCurrentPage();
-        }
-
-        function clearFingerFold() {
-            activeDragDirection = null;
-            activeLeafEl = null;
-            foldContainer.replaceChildren();
-            underShadow.style.opacity = "0";
-            underShadow.style.transform = "";
-        }
-
-        // Direct button tap switches page immediately without tail animation
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (isGateOpen || pagesList.length <= 1) return;
-            clearFingerFold();
-            currentIndex = (currentIndex + 1) % pagesList.length;
-            renderCurrentPage();
+            turnPageImmediately("next");
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (isGateOpen || pagesList.length <= 1) return;
-            clearFingerFold();
-            currentIndex = (currentIndex - 1 + pagesList.length) % pagesList.length;
-            renderCurrentPage();
+            turnPageImmediately("prev");
         });
 
         window.addEventListener("keydown", (e) => {
-            if (isGateOpen || pagesList.length <= 1) return;
-            if (e.key === "ArrowRight") {
-                clearFingerFold();
-                currentIndex = (currentIndex + 1) % pagesList.length;
-                renderCurrentPage();
-            }
-            if (e.key === "ArrowLeft") {
-                clearFingerFold();
-                currentIndex = (currentIndex - 1 + pagesList.length) % pagesList.length;
-                renderCurrentPage();
-            }
+            if (e.key === "ArrowRight") turnPageImmediately("next");
+            if (e.key === "ArrowLeft") turnPageImmediately("prev");
         });
 
-        // Finger-Locked Fold & Roll Swipe Handler (Works on images AND videos)
-        const COMMIT_THRESHOLD_PX = 55;
-        const FOLD_TRAVEL_PX = Math.max(220, Math.min(window.innerWidth * 0.72, 420));
+        const SWIPE_TRIGGER_PX = 28;
 
-        function handlePointerDown(x, y) {
+        function onSwipeStart(x, y) {
             if (isGateOpen || pagesList.length <= 1) return;
             isPointerDown = true;
             dragStartX = x;
             dragStartY = y;
-            activeDragDirection = null;
+            swipeDispatched = false;
         }
 
-        function handlePointerMove(x, y) {
-            if (!isPointerDown || isGateOpen || pagesList.length <= 1) return;
+        function onSwipeMove(x, y) {
+            if (!isPointerDown || swipeDispatched || isGateOpen) return;
             const dx = x - dragStartX;
             const dy = y - dragStartY;
 
-            if (!activeDragDirection) {
-                if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-                    beginFingerFold(dx < 0 ? "next" : "prev");
-                } else {
-                    return;
-                }
-            }
-
-            if (activeDragDirection === "next") {
-                // Swiping left -> dx negative -> progress increases from 0 to 1
-                const progress = Math.max(0, Math.min(1, (-dx) / FOLD_TRAVEL_PX));
-                applyFoldProgress("next", progress);
-            } else if (activeDragDirection === "prev") {
-                // Swiping right -> dx positive -> progress increases from 0 to 1
-                const progress = Math.max(0, Math.min(1, dx / FOLD_TRAVEL_PX));
-                applyFoldProgress("prev", progress);
+            if (Math.abs(dx) >= SWIPE_TRIGGER_PX && Math.abs(dx) > Math.abs(dy) * 0.75) {
+                swipeDispatched = true;
+                turnPageImmediately(dx < 0 ? "next" : "prev");
             }
         }
 
-        function handlePointerUp(x, y) {
+        function onSwipeEnd(x, y) {
             if (!isPointerDown) return;
-            isPointerDown = false;
-
-            if (!activeDragDirection) return;
-
-            const dx = x - dragStartX;
-            const shouldCommit = activeDragDirection === "next"
-                ? dx <= -COMMIT_THRESHOLD_PX
-                : dx >= COMMIT_THRESHOLD_PX;
-
-            if (shouldCommit) {
-                commitFingerFold();
-            } else {
-                cancelFingerFold();
+            if (!swipeDispatched && !isGateOpen) {
+                const dx = x - dragStartX;
+                const dy = y - dragStartY;
+                if (Math.abs(dx) >= SWIPE_TRIGGER_PX && Math.abs(dx) > Math.abs(dy) * 0.75) {
+                    turnPageImmediately(dx < 0 ? "next" : "prev");
+                }
             }
+            isPointerDown = false;
+            swipeDispatched = false;
         }
 
         viewport.addEventListener("touchstart", (e) => {
             if (e.touches && e.touches.length === 1) {
-                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+                onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
 
         viewport.addEventListener("touchmove", (e) => {
             if (e.touches && e.touches.length === 1) {
-                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
 
         viewport.addEventListener("touchend", (e) => {
             if (e.changedTouches && e.changedTouches.length === 1) {
-                handlePointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
             }
         }, { passive: true });
 
         viewport.addEventListener("mousedown", (e) => {
             if (e.target.closest("button, a")) return;
-            handlePointerDown(e.clientX, e.clientY);
+            onSwipeStart(e.clientX, e.clientY);
         });
 
         window.addEventListener("mousemove", (e) => {
             if (!isPointerDown) return;
-            handlePointerMove(e.clientX, e.clientY);
+            onSwipeMove(e.clientX, e.clientY);
         });
 
         window.addEventListener("mouseup", (e) => {
-            handlePointerUp(e.clientX, e.clientY);
+            onSwipeEnd(e.clientX, e.clientY);
         });
 
         onValue(foldersRef, (snap) => {
@@ -1075,8 +926,10 @@
             });
             rtdbFolders = nextFolders;
             rebuildPagesList();
-            if (!isGateOpen && !activeDragDirection) {
-                renderCurrentPage();
+            if (!isGateOpen) {
+                buildLayeredStack();
+                applyLayerPositions(false);
+                updateChrome();
             }
         });
 
@@ -1099,8 +952,10 @@
 
             if (isGateOpen) {
                 loadAllMediaOneByOne();
-            } else if (!activeDragDirection) {
-                renderCurrentPage();
+            } else {
+                buildLayeredStack();
+                applyLayerPositions(false);
+                updateChrome();
             }
         });
 
