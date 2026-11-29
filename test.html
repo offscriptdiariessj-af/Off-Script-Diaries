@@ -11,7 +11,9 @@
     <style>
         * {
             box-sizing: border-box;
+            outline: none;
             -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -25,6 +27,12 @@
             background: #07080a;
             color: #ffffff;
             font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        button, button:focus, button:active, button:hover {
+            outline: none !important;
+            box-shadow: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .editorial-title {
@@ -59,7 +67,7 @@
             height: 100dvh;
             overflow: hidden;
             background: #07080a;
-            touch-action: pan-y;
+            touch-action: none;
         }
 
         /* Horizontal Sliding Track */
@@ -112,18 +120,7 @@
             overflow: hidden;
         }
 
-        /* Overscan/crop embed iframe slightly so third-party player HUDs (pause/seek/popout/settings) stay outside view */
-        .page-media-iframe {
-            position: absolute;
-            top: -56px;
-            left: -24px;
-            width: calc(100% + 48px);
-            height: calc(100% + 148px);
-            border: 0;
-            background: #000000;
-            pointer-events: none;
-        }
-
+        /* Native <video> with no controls & pointer-events disabled so player HUD never appears */
         .page-media-video {
             width: 100%;
             height: 100%;
@@ -132,7 +129,26 @@
             pointer-events: none;
         }
 
-        /* Gesture & Tap-to-Play Layer Over Video */
+        .page-media-video::-webkit-media-controls,
+        .page-media-video::-webkit-media-controls-enclosure,
+        .page-media-video::-webkit-media-controls-panel {
+            display: none !important;
+            -webkit-appearance: none;
+        }
+
+        /* Overscan embed iframe so third-party player UI stays outside frame */
+        .page-media-iframe {
+            position: absolute;
+            top: -80px;
+            left: -36px;
+            width: calc(100% + 72px);
+            height: calc(100% + 220px);
+            border: 0;
+            background: #000000;
+            pointer-events: none;
+        }
+
+        /* Gesture & Tap Layer Over Video */
         .video-gesture-layer {
             position: absolute;
             inset: 0;
@@ -142,34 +158,28 @@
             pointer-events: auto;
         }
 
-        /* Center Play Button (Paused by Default; Tap to Play) */
-        .video-center-play-btn {
+        /* Single Clean Professional Play Button Centered on Video */
+        .video-play-pill {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 8;
-            width: 64px;
-            height: 64px;
+            width: 56px;
+            height: 56px;
             border-radius: 9999px;
-            background: rgba(10, 12, 16, 0.75);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1.5px solid rgba(96, 165, 250, 0.65);
+            background: rgba(18, 20, 23, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-            transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease;
+            pointer-events: auto;
+            transition: opacity 0.16s ease, transform 0.16s ease;
         }
 
-        .video-center-play-btn:active {
-            transform: translate(-50%, -50%) scale(0.94);
-        }
-
-        .video-center-play-btn.is-playing {
+        .video-play-pill.is-hidden {
             opacity: 0;
             pointer-events: none;
         }
@@ -240,13 +250,12 @@
         .nav-edge-btn:active {
             opacity: 1;
             border-color: rgba(96, 165, 250, 0.65);
-            transform: translateY(-50%) scale(1.05);
         }
     </style>
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
-    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Ready -->
+    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Loaded -->
     <div id="preload-gate">
         <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
             <img
@@ -360,7 +369,7 @@
         let preloadStarted = false;
         const loadedMediaCache = new Map();
 
-        const userStartedVideoIds = new Set();
+        const playingVideoIds = new Set();
 
         let isDragging = false;
         let dragStartX = 0;
@@ -650,68 +659,67 @@
             }
         }
 
-        function startSlideVideo(slideEl, item) {
+        function setVideoPlayingState(slideEl, item, shouldPlay) {
             if (!slideEl || !item || !item.id) return;
-            userStartedVideoIds.add(item.id);
 
-            const playBtn = slideEl.querySelector(".video-center-play-btn");
-            if (playBtn) {
-                playBtn.classList.add("is-playing");
-            }
-
+            const playBtn = slideEl.querySelector(".video-play-pill");
             const vid = slideEl.querySelector("video.page-media-video");
-            if (vid) {
-                vid.controls = false;
-                vid.loop = true;
-                vid.playsInline = true;
-                const p = vid.play();
-                if (p && typeof p.catch === "function") {
-                    p.catch(() => {
-                        vid.muted = true;
-                        vid.play().catch(() => {});
-                    });
-                }
-                return;
-            }
-
             const iframe = slideEl.querySelector("iframe.page-media-iframe");
-            if (iframe) {
-                const baseSrc = iframe.dataset.baseSrc || iframe.src || "";
-                if (baseSrc && !iframe.src.includes("autoplay=1")) {
-                    iframe.src = baseSrc.includes("?")
-                        ? baseSrc.replace("autoplay=0", "autoplay=1")
-                        : `${baseSrc}?autoplay=1&mute=1&loop=1`;
+
+            if (shouldPlay) {
+                playingVideoIds.add(item.id);
+                if (playBtn) playBtn.classList.add("is-hidden");
+
+                if (vid) {
+                    vid.removeAttribute("controls");
+                    vid.controls = false;
+                    vid.loop = true;
+                    vid.playsInline = true;
+                    const p = vid.play();
+                    if (p && typeof p.catch === "function") {
+                        p.catch(() => {
+                            vid.muted = true;
+                            vid.play().catch(() => {});
+                        });
+                    }
+                } else if (iframe) {
+                    const baseSrc = iframe.dataset.baseSrc || "";
+                    if (baseSrc) {
+                        iframe.src = baseSrc.includes("autoplay=0")
+                            ? baseSrc.replace("autoplay=0", "autoplay=1")
+                            : baseSrc;
+                    }
+                }
+            } else {
+                playingVideoIds.delete(item.id);
+                if (playBtn) playBtn.classList.remove("is-hidden");
+
+                if (vid) {
+                    vid.pause();
+                } else if (iframe) {
+                    const baseSrc = iframe.dataset.baseSrc || "";
+                    if (baseSrc) {
+                        iframe.src = baseSrc;
+                    }
                 }
             }
         }
 
-        function syncVideosState() {
+        function toggleSlideVideo(slideEl, item) {
+            if (!slideEl || !item || !item.id) return;
+            const isCurrentlyPlaying = playingVideoIds.has(item.id);
+            setVideoPlayingState(slideEl, item, !isCurrentlyPlaying);
+        }
+
+        function stopAllVideosExceptCurrent() {
             const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
             slideEls.forEach((slideEl, idx) => {
                 const item = pagesList[idx];
                 if (!item || item.mediaType !== "video") return;
-
-                const vid = slideEl.querySelector("video.page-media-video");
-                const playBtn = slideEl.querySelector(".video-center-play-btn");
-                const shouldPlay = idx === currentIndex && userStartedVideoIds.has(item.id);
-
-                if (vid) {
-                    vid.controls = false;
-                    vid.loop = true;
-                    vid.playsInline = true;
-                    if (shouldPlay) {
-                        const p = vid.play();
-                        if (p && typeof p.catch === "function") p.catch(() => {});
-                        if (playBtn) playBtn.classList.add("is-playing");
-                    } else {
-                        vid.pause();
-                        if (playBtn) playBtn.classList.remove("is-playing");
-                    }
+                if (idx !== currentIndex) {
+                    setVideoPlayingState(slideEl, item, false);
                 } else {
-                    if (playBtn) {
-                        if (shouldPlay) playBtn.classList.add("is-playing");
-                        else playBtn.classList.remove("is-playing");
-                    }
+                    setVideoPlayingState(slideEl, item, playingVideoIds.has(item.id));
                 }
             });
         }
@@ -729,6 +737,11 @@
                 return;
             }
 
+            const playIconSvg = `
+                <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>`;
+
             slidesTrack.innerHTML = pagesList.map((item) => {
                 const rawUrl = item.mediaUrl || "";
                 const mediaSrc = resolveMediaSrc(rawUrl, item.mediaType);
@@ -741,11 +754,6 @@
                 let mediaMarkup = "";
                 if (item.mediaType === "video") {
                     const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(mediaSrc);
-                    const playIconSvg = `
-                        <svg class="w-7 h-7 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                        </svg>`;
-
                     if (isDirectVideo) {
                         mediaMarkup = `
                             <div class="page-media-video-wrap">
@@ -756,9 +764,10 @@
                                     loop
                                     playsinline
                                     preload="auto"
+                                    disablePictureInPicture
                                 ></video>
                                 <div class="video-gesture-layer"></div>
-                                <button type="button" aria-label="Play video" class="video-center-play-btn">${playIconSvg}</button>
+                                <button type="button" aria-label="Play video" class="video-play-pill">${playIconSvg}</button>
                             </div>`;
                     } else {
                         mediaMarkup = `
@@ -771,7 +780,7 @@
                                     allowfullscreen
                                 ></iframe>
                                 <div class="video-gesture-layer"></div>
-                                <button type="button" aria-label="Play video" class="video-center-play-btn">${playIconSvg}</button>
+                                <button type="button" aria-label="Play video" class="video-play-pill">${playIconSvg}</button>
                             </div>`;
                     }
                 } else {
@@ -811,13 +820,14 @@
                 const item = pagesList[idx];
                 if (!item || item.mediaType !== "video") return;
 
-                const playBtn = slideEl.querySelector(".video-center-play-btn");
+                const playBtn = slideEl.querySelector(".video-play-pill");
                 const gestureLayer = slideEl.querySelector(".video-gesture-layer");
 
                 if (playBtn) {
                     playBtn.addEventListener("click", (e) => {
                         e.stopPropagation();
-                        startSlideVideo(slideEl, item);
+                        e.currentTarget.blur();
+                        toggleSlideVideo(slideEl, item);
                     });
                 }
 
@@ -825,14 +835,14 @@
                     gestureLayer.addEventListener("click", (e) => {
                         if (!pointerMovedSignificantly && Math.abs(currentDragDeltaX) < 8) {
                             e.stopPropagation();
-                            startSlideVideo(slideEl, item);
+                            toggleSlideVideo(slideEl, item);
                         }
                     });
                 }
             });
 
             updateChrome();
-            syncVideosState();
+            stopAllVideosExceptCurrent();
         }
 
         function updateChrome() {
@@ -870,17 +880,19 @@
             }
 
             updateChrome();
-            syncVideosState();
+            stopAllVideosExceptCurrent();
         }
 
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            e.currentTarget.blur();
             if (isGateOpen || pagesList.length <= 1) return;
             goToSlide(currentIndex + 1, true);
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            e.currentTarget.blur();
             if (isGateOpen || pagesList.length <= 1) return;
             goToSlide(currentIndex - 1, true);
         });
