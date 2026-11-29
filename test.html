@@ -39,7 +39,7 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
 
-        /* Fullscreen Preload Overlay Above Everything */
+        /* Fullscreen Preload Gate */
         #preload-gate {
             position: fixed;
             inset: 0;
@@ -59,7 +59,7 @@
             pointer-events: none;
         }
 
-        /* Slide Viewport */
+        /* Slide Viewport & Horizontal Track */
         #slide-viewport {
             position: fixed;
             inset: 0;
@@ -67,16 +67,15 @@
             height: 100dvh;
             overflow: hidden;
             background: #07080a;
-            touch-action: none;
+            touch-action: pan-y;
         }
 
-        /* Horizontal Sliding Track */
         #slides-track {
             display: flex;
             width: 100%;
             height: 100%;
             transform: translate3d(0%, 0, 0);
-            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -89,7 +88,7 @@
             flex: 0 0 100vw;
             width: 100vw;
             height: 100dvh;
-            padding: 62px 16px 22px 16px;
+            padding: 64px 16px 24px 16px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -98,10 +97,11 @@
 
         @media (min-width: 640px) {
             .magazine-slide {
-                padding: 72px 48px 32px 48px;
+                padding: 74px 48px 32px 48px;
             }
         }
 
+        /* Framed Editorial Card */
         .editorial-card {
             width: 100%;
             max-width: 460px;
@@ -122,7 +122,7 @@
             }
         }
 
-        /* Media Box Above Editorial Info */
+        /* Media Box */
         .media-box {
             position: relative;
             width: 100%;
@@ -164,7 +164,6 @@
             overflow: hidden;
         }
 
-        /* Pure video fitted inside frame without zooming or controls */
         .page-media-video {
             width: 100%;
             height: 100%;
@@ -186,17 +185,15 @@
             -webkit-appearance: none !important;
         }
 
-        /* Swipe layer above video so swiping works cleanly without any buttons or overlays */
-        .video-gesture-layer {
+        .video-tap-layer {
             position: absolute;
             inset: 0;
             z-index: 4;
             background: transparent;
-            touch-action: none;
-            pointer-events: auto;
+            cursor: pointer;
         }
 
-        /* Info Panel Below Media Box */
+        /* Editorial Info Below Media Box */
         .page-info-panel {
             background: #121417;
             border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -218,6 +215,7 @@
             word-break: break-word;
         }
 
+        /* Previous / Next Edge Buttons */
         .nav-edge-btn {
             position: fixed;
             top: 50%;
@@ -226,16 +224,16 @@
             width: 36px;
             height: 36px;
             border-radius: 9999px;
-            background: rgba(30, 33, 38, 0.72);
+            background: rgba(30, 33, 38, 0.78);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.9);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            opacity: 0.7;
+            opacity: 0.75;
             transition: opacity 0.15s ease, border-color 0.15s ease;
         }
 
@@ -255,7 +253,7 @@
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
-    <!-- Full Preload Gate Above Everything Until Photos & Videos Are Loaded -->
+    <!-- Fullscreen Preload Gate -->
     <div id="preload-gate">
         <div class="w-full max-w-xs flex flex-col items-center text-center space-y-4">
             <img
@@ -278,10 +276,9 @@
     </div>
 
     <main id="slide-viewport">
-        <!-- Horizontal Sliding Track -->
         <div id="slides-track"></div>
 
-        <!-- Top Display-Only Header Bar -->
+        <!-- Top Display Header -->
         <header class="fixed top-0 inset-x-0 z-[110] px-3 sm:px-6 pt-3 pb-2 flex items-center justify-between pointer-events-none bg-gradient-to-b from-[#07080a]/90 to-transparent">
             <div class="pointer-events-auto flex items-center gap-2 min-w-0 bg-[#121417]/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
                 <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" onerror="this.style.display='none'" />
@@ -298,7 +295,7 @@
             </div>
         </header>
 
-        <!-- Non-Intrusive Previous & Next Buttons -->
+        <!-- Prev / Next Buttons -->
         <button id="prev-btn" type="button" aria-label="Previous page" class="nav-edge-btn left-2 sm:left-4">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
@@ -311,7 +308,7 @@
             </svg>
         </button>
 
-        <!-- Bottom Hairline Reading Progress -->
+        <!-- Bottom Progress Bar -->
         <div class="fixed bottom-0 inset-x-0 h-[3px] bg-white/10 z-[110] pointer-events-none">
             <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-150"></div>
         </div>
@@ -320,11 +317,7 @@
     <script src="js/store.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import {
-            getDatabase,
-            ref,
-            onValue
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
@@ -367,7 +360,7 @@
         let isGateOpen = true;
         let itemsSnapshotReceived = false;
         let preloadStarted = false;
-        const loadedMediaCache = new Map();
+        const preloadCache = new Map();
 
         let isDragging = false;
         let dragStartX = 0;
@@ -378,14 +371,10 @@
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
             if (!clean) return "";
-            const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (isoMatch) {
-                return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
-            }
-            const dmyMatch = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-            if (dmyMatch) {
-                return `${dmyMatch[1]}/${dmyMatch[2]}/${dmyMatch[3]}`;
-            }
+            const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+            const dmy = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dmy) return `${dmy[1]}/${dmy[2]}/${dmy[3]}`;
             return clean;
         }
 
@@ -415,26 +404,14 @@
             return "";
         }
 
-        /**
-         * Resolves media URLs for inline rendering without triggering download endpoints.
-         */
         function resolveMediaSrc(rawUrl, mediaType = "image") {
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
-
             const driveId = extractDriveFileId(cleaned);
-
             if (mediaType === "video") {
-                if (driveId) {
-                    return `https://lh3.googleusercontent.com/d/${driveId}`;
-                }
-                return cleaned;
+                return driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : cleaned;
             }
-
-            if (driveId) {
-                return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
-            }
-            return cleaned;
+            return driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600` : cleaned;
         }
 
         function handleImgFallback(imgEl, originalUrl) {
@@ -443,9 +420,7 @@
             const driveId = extractDriveFileId(originalUrl || imgEl.dataset.rawSrc || imgEl.src);
             if (driveId) {
                 imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
-                imgEl.onerror = () => {
-                    imgEl.style.display = "none";
-                };
+                imgEl.onerror = () => { imgEl.style.display = "none"; };
                 return;
             }
             imgEl.style.display = "none";
@@ -478,18 +453,14 @@
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
-        /**
-         * Loads a single item in the preload gate and resolves on ready/timeout
-         * so videos stream/render without forcing a file download.
-         */
-        function loadItemReady(item) {
+        function preloadSingleItem(item) {
             if (!item || !item.id) return Promise.resolve();
-            if (loadedMediaCache.has(item.id)) return loadedMediaCache.get(item.id);
+            if (preloadCache.has(item.id)) return preloadCache.get(item.id);
 
             const rawUrl = (item.mediaUrl || "").trim();
             if (!rawUrl) {
                 const p = Promise.resolve();
-                loadedMediaCache.set(item.id, p);
+                preloadCache.set(item.id, p);
                 return p;
             }
 
@@ -497,14 +468,14 @@
             const resolved = resolveMediaSrc(rawUrl, item.mediaType);
 
             const promise = new Promise((resolve) => {
-                let finished = false;
-                const done = () => {
-                    if (finished) return;
-                    finished = true;
+                let doneFlag = false;
+                const finish = () => {
+                    if (doneFlag) return;
+                    doneFlag = true;
                     resolve();
                 };
 
-                const safetyTimer = setTimeout(done, 8000);
+                const timer = setTimeout(finish, 8000);
 
                 if (item.mediaType === "video") {
                     const vid = document.createElement("video");
@@ -512,18 +483,15 @@
                     vid.muted = true;
                     vid.loop = true;
                     vid.playsInline = true;
-                    const onReady = () => {
-                        clearTimeout(safetyTimer);
-                        done();
-                    };
-                    vid.addEventListener("loadedmetadata", onReady, { once: true });
-                    vid.addEventListener("canplay", onReady, { once: true });
+                    const ready = () => { clearTimeout(timer); finish(); };
+                    vid.addEventListener("loadedmetadata", ready, { once: true });
+                    vid.addEventListener("canplay", ready, { once: true });
                     vid.addEventListener("error", () => {
                         if (rawUrl && vid.src !== rawUrl) {
                             vid.src = rawUrl;
                             vid.load();
                         } else {
-                            onReady();
+                            ready();
                         }
                     }, { once: true });
                     vid.src = resolved;
@@ -531,36 +499,27 @@
                 } else {
                     const img = new Image();
                     img.decoding = "sync";
-                    img.onload = () => {
-                        clearTimeout(safetyTimer);
-                        done();
-                    };
+                    img.onload = () => { clearTimeout(timer); finish(); };
                     img.onerror = () => {
                         if (driveId) {
                             const alt = new Image();
-                            alt.onload = () => {
-                                clearTimeout(safetyTimer);
-                                done();
-                            };
-                            alt.onerror = () => {
-                                clearTimeout(safetyTimer);
-                                done();
-                            };
+                            alt.onload = () => { clearTimeout(timer); finish(); };
+                            alt.onerror = () => { clearTimeout(timer); finish(); };
                             alt.src = `https://lh3.googleusercontent.com/d/${driveId}`;
                         } else {
-                            clearTimeout(safetyTimer);
-                            done();
+                            clearTimeout(timer);
+                            finish();
                         }
                     };
                     img.src = resolved;
                 }
             });
 
-            loadedMediaCache.set(item.id, promise);
+            preloadCache.set(item.id, promise);
             return promise;
         }
 
-        async function preloadAllItemsOneByOne() {
+        async function runPreloadGate() {
             if (!itemsSnapshotReceived || preloadStarted) return;
             preloadStarted = true;
 
@@ -568,32 +527,25 @@
             if (!total) {
                 preloadBar.style.width = "100%";
                 preloadCounter.textContent = "0 / 0";
-                enterMagazine();
+                openMagazine();
                 return;
             }
 
-            let count = 0;
             preloadCounter.textContent = `0 / ${total}`;
-
             for (let i = 0; i < total; i++) {
                 const item = pagesList[i];
-                preloadLabel.textContent = item.mediaType === "video"
-                    ? "Loading video..."
-                    : "Loading photo...";
+                preloadLabel.textContent = item.mediaType === "video" ? "Loading video..." : "Loading photo...";
                 preloadItemName.textContent = item.title || item.dateDisplay || `Item ${i + 1}`;
-
-                await loadItemReady(item);
-
-                count += 1;
-                preloadBar.style.width = `${Math.round((count / total) * 100)}%`;
-                preloadCounter.textContent = `${count} / ${total}`;
+                await preloadSingleItem(item);
+                preloadBar.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+                preloadCounter.textContent = `${i + 1} / ${total}`;
             }
 
             preloadLabel.textContent = "Ready";
-            enterMagazine();
+            openMagazine();
         }
 
-        function enterMagazine() {
+        function openMagazine() {
             if (!isGateOpen) return;
             isGateOpen = false;
             renderSlides();
@@ -602,41 +554,31 @@
         }
 
         function rebuildPagesList() {
-            const prevCurrentId = pagesList[currentIndex]?.id || null;
+            const prevId = pagesList[currentIndex]?.id || null;
 
-            const enriched = rtdbItems.map((item, idx) => {
+            pagesList = rtdbItems.map((item, idx) => {
                 const rawDate = (item.date || "").trim();
                 const folderMeta = rtdbFolders[rawDate] || {};
-                const dateDisplay = rawDate ? formatDateDDMMYYYY(rawDate) : "";
-                const folderTitle = (folderMeta.title || "").trim();
-                const folderDesc = (folderMeta.description || "").trim();
-
                 return {
                     ...item,
                     _sortOrder: item.createdAtMs || (rtdbItems.length - idx),
-                    dateDisplay,
-                    folderTitle,
-                    folderDesc
+                    dateDisplay: rawDate ? formatDateDDMMYYYY(rawDate) : "",
+                    folderTitle: (folderMeta.title || "").trim(),
+                    folderDesc: (folderMeta.description || "").trim()
                 };
             });
 
-            pagesList = enriched;
-
             if (!pagesList.length) {
                 currentIndex = 0;
-            } else if (prevCurrentId) {
-                const foundIdx = pagesList.findIndex(p => p.id === prevCurrentId);
-                currentIndex = foundIdx >= 0 ? foundIdx : Math.min(currentIndex, pagesList.length - 1);
+            } else if (prevId) {
+                const found = pagesList.findIndex(p => p.id === prevId);
+                currentIndex = found >= 0 ? found : Math.min(currentIndex, pagesList.length - 1);
             } else {
                 currentIndex = 0;
             }
         }
 
-        /**
-         * Plays only the current slide's pure video in a loop without any controls/overlays,
-         * and stops all other videos when swiped away.
-         */
-        function syncPureVideos() {
+        function syncVideos() {
             const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
             slideEls.forEach((slideEl, idx) => {
                 const vid = slideEl.querySelector("video.page-media-video");
@@ -650,9 +592,7 @@
 
                 if (idx === currentIndex) {
                     const p = vid.play();
-                    if (p && typeof p.catch === "function") {
-                        p.catch(() => {});
-                    }
+                    if (p && typeof p.catch === "function") p.catch(() => {});
                 } else {
                     vid.pause();
                     vid.currentTime = 0;
@@ -682,9 +622,8 @@
                 const safeFolderTitle = escapeHtml(item.folderTitle || "");
                 const safeDesc = escapeHtml(item.description || item.folderDesc || "");
 
-                let mediaBoxInner = "";
-                if (item.mediaType === "video") {
-                    mediaBoxInner = `
+                const mediaMarkup = item.mediaType === "video"
+                    ? `
                         <div class="page-media-video-wrap">
                             <video
                                 class="page-media-video"
@@ -699,10 +638,9 @@
                                 preload="auto"
                                 disablePictureInPicture
                             ></video>
-                            <div class="video-gesture-layer"></div>
-                        </div>`;
-                } else {
-                    mediaBoxInner = `
+                            <div class="video-tap-layer"></div>
+                        </div>`
+                    : `
                         <img
                             class="page-media-img"
                             src="${escapeHtml(mediaSrc)}"
@@ -711,13 +649,12 @@
                             alt="${safeTitle}"
                             draggable="false"
                         />`;
-                }
 
                 return `
                     <article class="magazine-slide">
                         <div class="editorial-card">
                             <div class="media-box">
-                                ${mediaBoxInner}
+                                ${mediaMarkup}
                             </div>
                             <section class="page-info-panel">
                                 <div class="space-y-1.5">
@@ -736,8 +673,26 @@
                     </article>`;
             }).join("");
 
+            // Tap video to toggle pause/play when not swiping
+            slidesTrack.querySelectorAll(".magazine-slide").forEach((slideEl) => {
+                const tapLayer = slideEl.querySelector(".video-tap-layer");
+                const vid = slideEl.querySelector("video.page-media-video");
+                if (!tapLayer || !vid) return;
+
+                tapLayer.addEventListener("click", (e) => {
+                    if (Math.abs(currentDragDeltaX) >= 8) return;
+                    e.stopPropagation();
+                    if (vid.paused) {
+                        const p = vid.play();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
+                    } else {
+                        vid.pause();
+                    }
+                });
+            });
+
             updateChrome();
-            syncPureVideos();
+            syncVideos();
         }
 
         function updateChrome() {
@@ -752,9 +707,9 @@
 
             pageCounter.textContent = `${currentIndex + 1} / ${total}`;
             progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
-            const showNav = total > 1 ? "flex" : "none";
-            prevBtn.style.display = showNav;
-            nextBtn.style.display = showNav;
+            const displayNav = total > 1 ? "flex" : "none";
+            prevBtn.style.display = displayNav;
+            nextBtn.style.display = displayNav;
         }
 
         function goToSlide(targetIndex, animate = true) {
@@ -762,20 +717,20 @@
             if (!total) return;
 
             currentIndex = ((targetIndex % total) + total) % total;
-            const offsetPercent = -(currentIndex * 100);
+            const offset = -(currentIndex * 100);
 
             if (!animate) {
                 slidesTrack.classList.add("no-transition");
-                slidesTrack.style.transform = `translate3d(${offsetPercent}%, 0, 0)`;
+                slidesTrack.style.transform = `translate3d(${offset}%, 0, 0)`;
                 void slidesTrack.offsetWidth;
                 slidesTrack.classList.remove("no-transition");
             } else {
                 slidesTrack.classList.remove("no-transition");
-                slidesTrack.style.transform = `translate3d(${offsetPercent}%, 0, 0)`;
+                slidesTrack.style.transform = `translate3d(${offset}%, 0, 0)`;
             }
 
             updateChrome();
-            syncPureVideos();
+            syncVideos();
         }
 
         nextBtn.addEventListener("click", (e) => {
@@ -825,9 +780,9 @@
 
             currentDragDeltaX = dx;
             const width = viewport.clientWidth || window.innerWidth || 1;
-            const basePercent = -(currentIndex * 100);
-            const dragPercent = (dx / width) * 100;
-            slidesTrack.style.transform = `translate3d(${basePercent + dragPercent}%, 0, 0)`;
+            const base = -(currentIndex * 100);
+            const deltaPercent = (dx / width) * 100;
+            slidesTrack.style.transform = `translate3d(${base + deltaPercent}%, 0, 0)`;
         }
 
         function onDragEnd() {
@@ -848,7 +803,9 @@
             }
 
             isHorizontalDrag = false;
-            currentDragDeltaX = 0;
+            setTimeout(() => {
+                currentDragDeltaX = 0;
+            }, 40);
         }
 
         viewport.addEventListener("touchstart", (e) => {
@@ -921,7 +878,7 @@
             rebuildPagesList();
 
             if (isGateOpen) {
-                preloadAllItemsOneByOne();
+                runPreloadGate();
             } else {
                 renderSlides();
                 goToSlide(currentIndex, false);
