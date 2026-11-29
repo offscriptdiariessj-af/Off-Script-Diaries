@@ -166,24 +166,6 @@
             pointer-events: none;
         }
 
-        .page-media-video::-webkit-media-controls,
-        .page-media-video::-webkit-media-controls-enclosure,
-        .page-media-video::-webkit-media-controls-panel {
-            display: none !important;
-            -webkit-appearance: none;
-        }
-
-        .page-media-iframe {
-            position: absolute;
-            top: -68px;
-            left: -30px;
-            width: calc(100% + 60px);
-            height: calc(100% + 176px);
-            border: 0;
-            background: #000000;
-            pointer-events: none;
-        }
-
         .video-gesture-layer {
             position: absolute;
             inset: 0;
@@ -220,7 +202,6 @@
             transform: translate(-50%, -50%) scale(0.94);
         }
 
-        /* Subtle pause pill in corner while playing so user can pause anytime */
         .video-toggle-btn.is-playing {
             top: auto;
             left: auto;
@@ -471,21 +452,6 @@
             return "";
         }
 
-        function buildEmbedVideoSrc(rawUrl, driveId) {
-            if (driveId) {
-                return `https://drive.google.com/file/d/${driveId}/preview?autoplay=0&loop=1&mute=1`;
-            }
-            const cleaned = String(rawUrl || "").trim();
-            if (!cleaned) return "";
-            if (cleaned.includes("youtube.com/watch") || cleaned.includes("youtu.be/")) {
-                const ytMatch = cleaned.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
-                if (ytMatch && ytMatch[1]) {
-                    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&mute=1&loop=1&playlist=${ytMatch[1]}&controls=0&modestbranding=1&playsinline=1&disablekb=1&fs=0`;
-                }
-            }
-            return cleaned;
-        }
-
         function resolveMediaSrc(rawUrl, mediaType = "image") {
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
@@ -501,11 +467,10 @@
             const driveId = extractDriveFileId(cleaned) || extractDriveFileId(parsed);
 
             if (mediaType === "video") {
-                const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(parsed);
-                if (isDirectVideo) {
-                    return parsed;
+                if (driveId) {
+                    return `https://drive.google.com/uc?export=download&id=${driveId}`;
                 }
-                return buildEmbedVideoSrc(parsed, driveId);
+                return parsed;
             }
 
             if (driveId) {
@@ -528,6 +493,17 @@
             imgEl.style.display = "none";
         }
         window.handleImgFallback = handleImgFallback;
+
+        function handleVideoFallback(vidEl, originalUrl) {
+            if (!vidEl || vidEl.dataset.fallbackApplied) return;
+            vidEl.dataset.fallbackApplied = "1";
+            const driveId = extractDriveFileId(originalUrl || vidEl.dataset.rawSrc || vidEl.src);
+            if (driveId) {
+                vidEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                vidEl.load();
+            }
+        }
+        window.handleVideoFallback = handleVideoFallback;
 
         function syncBrandHeader() {
             const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
@@ -565,49 +541,27 @@
                 const safetyTimer = setTimeout(done, 10000);
 
                 if (item.mediaType === "video") {
-                    const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(resolved);
-                    if (isDirectVideo) {
-                        const vid = document.createElement("video");
-                        vid.preload = "auto";
-                        vid.muted = true;
-                        vid.loop = true;
-                        vid.playsInline = true;
-                        const onReady = () => {
-                            clearTimeout(safetyTimer);
-                            done();
-                        };
-                        vid.addEventListener("canplay", onReady, { once: true });
-                        vid.addEventListener("canplaythrough", onReady, { once: true });
-                        vid.addEventListener("error", onReady, { once: true });
-                        vid.src = resolved;
-                        vid.load();
-                    } else {
-                        if (driveId) {
-                            const thumb = new Image();
-                            thumb.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+                    const vid = document.createElement("video");
+                    vid.preload = "auto";
+                    vid.muted = true;
+                    vid.loop = true;
+                    vid.playsInline = true;
+                    const onReady = () => {
+                        clearTimeout(safetyTimer);
+                        done();
+                    };
+                    vid.addEventListener("loadedmetadata", onReady, { once: true });
+                    vid.addEventListener("canplay", onReady, { once: true });
+                    vid.addEventListener("error", () => {
+                        if (driveId && vid.src !== `https://lh3.googleusercontent.com/d/${driveId}`) {
+                            vid.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                            vid.load();
+                        } else {
+                            onReady();
                         }
-                        const iframe = document.createElement("iframe");
-                        iframe.style.position = "fixed";
-                        iframe.style.width = "1px";
-                        iframe.style.height = "1px";
-                        iframe.style.opacity = "0";
-                        iframe.style.pointerEvents = "none";
-                        iframe.allow = "autoplay; fullscreen";
-                        iframe.onload = () => {
-                            clearTimeout(safetyTimer);
-                            setTimeout(() => {
-                                iframe.remove();
-                                done();
-                            }, 200);
-                        };
-                        iframe.onerror = () => {
-                            clearTimeout(safetyTimer);
-                            iframe.remove();
-                            done();
-                        };
-                        iframe.src = resolved;
-                        document.body.appendChild(iframe);
-                    }
+                    }, { once: true });
+                    vid.src = resolved;
+                    vid.load();
                 } else {
                     const img = new Image();
                     img.decoding = "sync";
@@ -717,7 +671,12 @@
 
             const toggleBtn = slideEl.querySelector(".video-toggle-btn");
             const vid = slideEl.querySelector("video.page-media-video");
-            const iframe = slideEl.querySelector("iframe.page-media-iframe");
+            if (!vid) return;
+
+            vid.removeAttribute("controls");
+            vid.controls = false;
+            vid.loop = true;
+            vid.playsInline = true;
 
             if (shouldPlay) {
                 playingVideoIds.add(item.id);
@@ -726,26 +685,12 @@
                     toggleBtn.innerHTML = pauseIconSvg;
                     toggleBtn.setAttribute("aria-label", "Pause video");
                 }
-
-                if (vid) {
-                    vid.removeAttribute("controls");
-                    vid.controls = false;
-                    vid.loop = true;
-                    vid.playsInline = true;
-                    const p = vid.play();
-                    if (p && typeof p.catch === "function") {
-                        p.catch(() => {
-                            vid.muted = true;
-                            vid.play().catch(() => {});
-                        });
-                    }
-                } else if (iframe) {
-                    const baseSrc = iframe.dataset.baseSrc || "";
-                    if (baseSrc) {
-                        iframe.src = baseSrc.includes("autoplay=0")
-                            ? baseSrc.replace("autoplay=0", "autoplay=1")
-                            : baseSrc;
-                    }
+                const p = vid.play();
+                if (p && typeof p.catch === "function") {
+                    p.catch(() => {
+                        vid.muted = true;
+                        vid.play().catch(() => {});
+                    });
                 }
             } else {
                 playingVideoIds.delete(item.id);
@@ -754,15 +699,7 @@
                     toggleBtn.innerHTML = playIconSvg;
                     toggleBtn.setAttribute("aria-label", "Play video");
                 }
-
-                if (vid) {
-                    vid.pause();
-                } else if (iframe) {
-                    const baseSrc = iframe.dataset.baseSrc || "";
-                    if (baseSrc) {
-                        iframe.src = baseSrc;
-                    }
-                }
+                vid.pause();
             }
         }
 
@@ -809,36 +746,22 @@
 
                 let mediaBoxInner = "";
                 if (item.mediaType === "video") {
-                    const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(mediaSrc);
-                    if (isDirectVideo) {
-                        mediaBoxInner = `
-                            <div class="page-media-video-wrap">
-                                <video
-                                    class="page-media-video"
-                                    src="${escapeHtml(mediaSrc)}"
-                                    muted
-                                    loop
-                                    playsinline
-                                    preload="auto"
-                                    disablePictureInPicture
-                                ></video>
-                                <div class="video-gesture-layer"></div>
-                                <button type="button" aria-label="Play video" class="video-toggle-btn">${playIconSvg}</button>
-                            </div>`;
-                    } else {
-                        mediaBoxInner = `
-                            <div class="page-media-video-wrap">
-                                <iframe
-                                    class="page-media-iframe"
-                                    data-base-src="${escapeHtml(mediaSrc)}"
-                                    src="${escapeHtml(mediaSrc)}"
-                                    allow="autoplay; fullscreen"
-                                    allowfullscreen
-                                ></iframe>
-                                <div class="video-gesture-layer"></div>
-                                <button type="button" aria-label="Play video" class="video-toggle-btn">${playIconSvg}</button>
-                            </div>`;
-                    }
+                    mediaBoxInner = `
+                        <div class="page-media-video-wrap">
+                            <video
+                                class="page-media-video"
+                                src="${escapeHtml(mediaSrc)}"
+                                data-raw-src="${escapeHtml(rawUrl)}"
+                                onerror="handleVideoFallback(this, this.dataset.rawSrc)"
+                                muted
+                                loop
+                                playsinline
+                                preload="auto"
+                                disablePictureInPicture
+                            ></video>
+                            <div class="video-gesture-layer"></div>
+                            <button type="button" aria-label="Play video" class="video-toggle-btn">${playIconSvg}</button>
+                        </div>`;
                 } else {
                     mediaBoxInner = `
                         <img
