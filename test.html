@@ -59,7 +59,7 @@
             height: 100dvh;
             overflow: hidden;
             background: #07080a;
-            touch-action: pan-y;
+            touch-action: none;
         }
 
         /* Horizontal Sliding Track */
@@ -117,7 +117,7 @@
             height: 100%;
             object-fit: cover;
             background: #000000;
-            cursor: pointer;
+            pointer-events: none;
         }
 
         .page-media-iframe {
@@ -125,6 +125,17 @@
             height: 100%;
             border: 0;
             background: #000000;
+            pointer-events: none;
+        }
+
+        /* Transparent overlay above video so swipe works smoothly without pause/controls */
+        .video-gesture-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: transparent;
+            touch-action: none;
+            pointer-events: auto;
         }
 
         /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
@@ -359,6 +370,21 @@
             return "";
         }
 
+        function buildEmbedVideoSrc(rawUrl, driveId) {
+            if (driveId) {
+                return `https://drive.google.com/file/d/${driveId}/preview?autoplay=1&loop=1&mute=1`;
+            }
+            const cleaned = String(rawUrl || "").trim();
+            if (!cleaned) return "";
+            if (cleaned.includes("youtube.com/watch") || cleaned.includes("youtu.be/")) {
+                const ytMatch = cleaned.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+                if (ytMatch && ytMatch[1]) {
+                    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${ytMatch[1]}&controls=0&modestbranding=1&playsinline=1`;
+                }
+            }
+            return cleaned;
+        }
+
         function resolveMediaSrc(rawUrl, mediaType = "image") {
             const cleaned = String(rawUrl || "").trim();
             if (!cleaned) return "";
@@ -374,10 +400,11 @@
             const driveId = extractDriveFileId(cleaned) || extractDriveFileId(parsed);
 
             if (mediaType === "video") {
-                if (driveId && !parsed.includes("/preview")) {
-                    return `https://drive.google.com/file/d/${driveId}/preview`;
+                const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(parsed);
+                if (isDirectVideo) {
+                    return parsed;
                 }
-                return parsed;
+                return buildEmbedVideoSrc(parsed, driveId);
             }
 
             if (driveId) {
@@ -412,9 +439,6 @@
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
         }
 
-        /**
-         * Preloads each photo or video so it is ready to play immediately when opened
-         */
         function loadItemReady(item) {
             if (!item || !item.id) return Promise.resolve();
             if (loadedMediaCache.has(item.id)) return loadedMediaCache.get(item.id);
@@ -445,6 +469,7 @@
                         const vid = document.createElement("video");
                         vid.preload = "auto";
                         vid.muted = true;
+                        vid.loop = true;
                         vid.playsInline = true;
                         const onReady = () => {
                             clearTimeout(safetyTimer);
@@ -586,30 +611,23 @@
             }
         }
 
-        function toggleVideoPlayback(videoEl) {
-            if (!videoEl) return;
-            if (videoEl.paused) {
-                videoEl.muted = false;
-                const playPromise = videoEl.play();
-                if (playPromise && typeof playPromise.catch === "function") {
-                    playPromise.catch(() => {
-                        videoEl.muted = true;
-                        videoEl.play().catch(() => {});
-                    });
-                }
-            } else {
-                videoEl.pause();
-            }
-        }
-
-        function syncSlideVideos() {
+        /**
+         * Ensures active slide video loops automatically and never shows pause/play controls
+         */
+        function forceAutoplayLoopVideos() {
             const slideEls = slidesTrack.querySelectorAll(".magazine-slide");
             slideEls.forEach((slideEl, idx) => {
                 const vid = slideEl.querySelector("video.page-media-video");
                 if (!vid) return;
+                vid.controls = false;
+                vid.muted = true;
+                vid.loop = true;
+                vid.playsInline = true;
                 if (idx === currentIndex) {
                     const p = vid.play();
-                    if (p && typeof p.catch === "function") p.catch(() => {});
+                    if (p && typeof p.catch === "function") {
+                        p.catch(() => {});
+                    }
                 } else {
                     vid.pause();
                 }
@@ -653,6 +671,7 @@
                                     playsinline
                                     preload="auto"
                                 ></video>
+                                <div class="video-gesture-layer"></div>
                             </div>`;
                     } else {
                         mediaMarkup = `
@@ -663,6 +682,7 @@
                                     allow="autoplay; fullscreen"
                                     allowfullscreen
                                 ></iframe>
+                                <div class="video-gesture-layer"></div>
                             </div>`;
                     }
                 } else {
@@ -697,18 +717,18 @@
                     </article>`;
             }).join("");
 
-            // Attach tap-to-play/toggle handler on direct videos
+            // Keep direct videos playing continuously in a loop without pausing on tap
             slidesTrack.querySelectorAll("video.page-media-video").forEach((vid) => {
-                vid.addEventListener("click", (e) => {
-                    if (Math.abs(currentDragDeltaX) < 8) {
-                        e.stopPropagation();
-                        toggleVideoPlayback(vid);
+                vid.addEventListener("pause", () => {
+                    if (!isGateOpen) {
+                        const p = vid.play();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
                     }
                 });
             });
 
             updateChrome();
-            syncSlideVideos();
+            forceAutoplayLoopVideos();
         }
 
         function updateChrome() {
@@ -746,7 +766,7 @@
             }
 
             updateChrome();
-            syncSlideVideos();
+            forceAutoplayLoopVideos();
         }
 
         nextBtn.addEventListener("click", (e) => {
@@ -840,7 +860,7 @@
         }, { passive: true });
 
         viewport.addEventListener("mousedown", (e) => {
-            if (e.target.closest("button, a, iframe")) return;
+            if (e.target.closest("button, a")) return;
             onDragStart(e.clientX, e.clientY);
         });
 
