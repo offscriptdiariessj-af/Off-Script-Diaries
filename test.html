@@ -10,8 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --flip-duration: 920ms;
-            --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1.000);
+            --roll-duration: 1150ms;
+            --roll-ease: cubic-bezier(0.28, 0.84, 0.22, 1.00);
         }
 
         * {
@@ -23,7 +23,7 @@
 
         html, body {
             width: 100%;
-            height: 100%;
+            height: 100dvh;
             margin: 0;
             padding: 0;
             overflow: hidden;
@@ -36,33 +36,33 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
 
-        /* 3D Book Viewport */
+        /* 3D Book Roll Viewport */
         #book-viewport {
             position: fixed;
             inset: 0;
             width: 100vw;
-            height: 100vh;
-            perspective: 2600px;
+            height: 100dvh;
+            perspective: 2200px;
             perspective-origin: 50% 50%;
             overflow: hidden;
             background: #07080a;
             touch-action: pan-y;
         }
 
-        /* Left Book Spine Binding Shadow */
+        /* Left Book Spine Binding Crease */
         .book-spine-crease {
             position: fixed;
             top: 0;
             bottom: 0;
             left: 0;
-            width: 44px;
+            width: 28px;
             z-index: 45;
             pointer-events: none;
             background: linear-gradient(
                 90deg,
-                rgba(0, 0, 0, 0.9) 0%,
-                rgba(0, 0, 0, 0.42) 34%,
-                rgba(255, 255, 255, 0.05) 56%,
+                rgba(0, 0, 0, 0.88) 0%,
+                rgba(0, 0, 0, 0.36) 40%,
+                rgba(255, 255, 255, 0.05) 62%,
                 transparent 100%
             );
         }
@@ -73,18 +73,17 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            transform-style: preserve-3d;
         }
 
         .book-page {
-            position: absolute;
-            inset: 0;
+            position: relative;
             width: 100%;
             height: 100%;
             background: #0b0d10;
             overflow: hidden;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
         }
 
         /* Fullscreen Media Layer */
@@ -118,219 +117,230 @@
             pointer-events: auto;
         }
 
-        /* Subtle Scrim Only at Edges So Media Stays Clear */
+        /* Edge Scrims Keeping Photo/Video Clear & Info Always Crisp */
         .page-scrim {
             position: absolute;
             inset: 0;
             pointer-events: none;
+            z-index: 2;
             background:
-                linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, transparent 18%, transparent 56%, rgba(0, 0, 0, 0.92) 100%),
-                radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.36) 100%);
+                linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, transparent 18%, transparent 44%, rgba(0, 0, 0, 0.92) 78%, rgba(0, 0, 0, 0.97) 100%);
         }
 
-        /* 3D Turning Book Leaf */
-        .flip-leaf {
+        /* Always-Visible Editorial Info Block */
+        .page-info-panel {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 18px 18px 28px 18px;
+            pointer-events: none;
+        }
+
+        @media (min-width: 640px) {
+            .page-info-panel {
+                padding: 28px 64px 38px 64px;
+            }
+        }
+
+        .page-info-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        /* Smooth Rolling Book Leaf */
+        .roll-leaf {
             position: absolute;
-            inset: 0;
+            top: 0;
+            bottom: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             transform-style: preserve-3d;
             transform-origin: left center;
             z-index: 35;
             pointer-events: none;
-            will-change: transform;
-        }
-
-        .leaf-face {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
+            will-change: transform, clip-path;
             overflow: hidden;
             background: #0b0d10;
         }
 
-        .leaf-front {
-            transform: rotateY(0deg);
-            z-index: 2;
-        }
-
-        .leaf-back {
-            transform: rotateY(180deg);
-            z-index: 1;
-            background: linear-gradient(90deg, #0b0c10 0%, #161920 48%, #0a0b0e 100%);
-        }
-
-        /* Paper Specular Glint & Spine Fold Lighting */
-        .leaf-lighting {
+        /* Curved Paper Roll Shade & Curl Highlight Moving Across the Sheet */
+        .roll-curl-shade {
             position: absolute;
             inset: 0;
             pointer-events: none;
             z-index: 25;
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.08) 0%,
+                rgba(0, 0, 0, 0.22) 55%,
+                rgba(255, 255, 255, 0.24) 84%,
+                rgba(0, 0, 0, 0.55) 95%,
+                rgba(0, 0, 0, 0.85) 100%
+            );
+        }
+
+        /* Cast Shadow Rolling Across the Underlying Page */
+        #underpage-roll-shadow {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 24;
             opacity: 0;
             background: linear-gradient(
                 90deg,
                 rgba(0, 0, 0, 0.72) 0%,
-                rgba(0, 0, 0, 0.14) 14%,
-                rgba(255, 255, 255, 0.24) 48%,
-                rgba(0, 0, 0, 0.28) 84%,
-                rgba(0, 0, 0, 0.76) 100%
+                rgba(0, 0, 0, 0.34) 24%,
+                rgba(0, 0, 0, 0.06) 45%,
+                transparent 62%
             );
         }
 
-        /* Cast Shadow on Underlying Page */
-        #underpage-shadow {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 25;
-            opacity: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.86) 0%,
-                rgba(0, 0, 0, 0.45) 36%,
-                rgba(0, 0, 0, 0.06) 76%,
-                transparent 100%
-            );
-        }
-
-        @keyframes bookFlipForward {
+        /* Organic Book Page Roll Forward (Swipe Left / Next) */
+        @keyframes bookRollForward {
             0% {
-                transform: rotateY(0deg) translateZ(0px);
-                box-shadow: -14px 0 36px rgba(0, 0, 0, 0.45);
+                transform: translateX(0%) skewY(0deg) rotateY(0deg);
+                clip-path: inset(0 0 0 0);
+                box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
             }
-            36% {
-                transform: rotateY(-58deg) translateZ(20px);
-                box-shadow: -38px 0 85px rgba(0, 0, 0, 0.88);
+            28% {
+                transform: translateX(-14%) skewY(-1.6deg) rotateY(-18deg);
+                clip-path: inset(0 12% 0 0 round 0 18px 18px 0);
+                box-shadow: -24px 0 55px rgba(0, 0, 0, 0.72);
             }
-            72% {
-                transform: rotateY(-132deg) translateZ(14px);
-                box-shadow: 28px 0 75px rgba(0, 0, 0, 0.84);
+            65% {
+                transform: translateX(-54%) skewY(-2.4deg) rotateY(-42deg);
+                clip-path: inset(0 48% 0 0 round 0 32px 32px 0);
+                box-shadow: -34px 0 70px rgba(0, 0, 0, 0.82);
             }
             100% {
-                transform: rotateY(-180deg) translateZ(0px);
-                box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+                transform: translateX(-102%) skewY(-0.6deg) rotateY(-58deg);
+                clip-path: inset(0 98% 0 0 round 0 40px 40px 0);
+                box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
             }
         }
 
-        @keyframes bookFlipBackward {
+        /* Organic Book Page Unroll Backward (Swipe Right / Prev) */
+        @keyframes bookRollBackward {
             0% {
-                transform: rotateY(-180deg) translateZ(0px);
-                box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+                transform: translateX(-100%) skewY(-1.2deg) rotateY(-48deg);
+                clip-path: inset(0 96% 0 0 round 0 36px 36px 0);
+                box-shadow: -12px 0 35px rgba(0, 0, 0, 0.35);
             }
-            30% {
-                transform: rotateY(-128deg) translateZ(14px);
-                box-shadow: 30px 0 78px rgba(0, 0, 0, 0.86);
+            38% {
+                transform: translateX(-48%) skewY(-2.2deg) rotateY(-34deg);
+                clip-path: inset(0 44% 0 0 round 0 28px 28px 0);
+                box-shadow: -32px 0 68px rgba(0, 0, 0, 0.8);
             }
-            68% {
-                transform: rotateY(-52deg) translateZ(20px);
-                box-shadow: -38px 0 85px rgba(0, 0, 0, 0.88);
+            75% {
+                transform: translateX(-10%) skewY(-0.9deg) rotateY(-11deg);
+                clip-path: inset(0 8% 0 0 round 0 12px 12px 0);
+                box-shadow: -18px 0 42px rgba(0, 0, 0, 0.55);
             }
             100% {
-                transform: rotateY(0deg) translateZ(0px);
-                box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+                transform: translateX(0%) skewY(0deg) rotateY(0deg);
+                clip-path: inset(0 0 0 0);
+                box-shadow: -6px 0 18px rgba(0, 0, 0, 0.25);
             }
         }
 
-        @keyframes glintPulse {
-            0% { opacity: 0; }
-            46% { opacity: 0.96; }
-            100% { opacity: 0; }
+        @keyframes rollShadowSweepOut {
+            0% { opacity: 0.85; transform: translateX(0%); }
+            55% { opacity: 0.65; transform: translateX(-45%); }
+            100% { opacity: 0; transform: translateX(-95%); }
         }
 
-        @keyframes underShadowFadeOut {
-            0% { opacity: 0.95; }
-            55% { opacity: 0.58; }
-            100% { opacity: 0; }
+        @keyframes rollShadowSweepIn {
+            0% { opacity: 0; transform: translateX(-90%); }
+            50% { opacity: 0.7; transform: translateX(-35%); }
+            100% { opacity: 0.85; transform: translateX(0%); }
         }
 
-        @keyframes underShadowFadeIn {
-            0% { opacity: 0; }
-            45% { opacity: 0.65; }
-            100% { opacity: 0.95; }
+        .roll-leaf.rolling-next {
+            animation: bookRollForward var(--roll-duration) var(--roll-ease) forwards;
         }
 
-        .flip-leaf.animating-next {
-            animation: bookFlipForward var(--flip-duration) var(--flip-ease) forwards;
+        .roll-leaf.rolling-prev {
+            animation: bookRollBackward var(--roll-duration) var(--roll-ease) forwards;
         }
 
-        .flip-leaf.animating-prev {
-            animation: bookFlipBackward var(--flip-duration) var(--flip-ease) forwards;
+        #underpage-roll-shadow.sweep-next {
+            animation: rollShadowSweepOut var(--roll-duration) var(--roll-ease) forwards;
         }
 
-        .flip-leaf.animating-next .leaf-lighting,
-        .flip-leaf.animating-prev .leaf-lighting {
-            animation: glintPulse var(--flip-duration) var(--flip-ease) forwards;
+        #underpage-roll-shadow.sweep-prev {
+            animation: rollShadowSweepIn var(--roll-duration) var(--roll-ease) forwards;
         }
 
-        #underpage-shadow.shadow-next {
-            animation: underShadowFadeOut var(--flip-duration) var(--flip-ease) forwards;
-        }
-
-        #underpage-shadow.shadow-prev {
-            animation: underShadowFadeIn var(--flip-duration) var(--flip-ease) forwards;
-        }
-
-        /* Non-Intrusive Prev / Next Floating Buttons */
+        /* Non-Intrusive Mobile-Friendly Edge Buttons */
         .nav-edge-btn {
             position: fixed;
-            top: 50%;
+            top: 46%;
             transform: translateY(-50%);
             z-index: 60;
-            width: 44px;
-            height: 44px;
+            width: 38px;
+            height: 38px;
             border-radius: 9999px;
-            background: rgba(18, 20, 23, 0.42);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: rgba(255, 255, 255, 0.88);
+            background: rgba(18, 20, 23, 0.36);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.82);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            opacity: 0.62;
-            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            opacity: 0.55;
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
         }
 
-        .nav-edge-btn:hover {
-            opacity: 1;
-            border-color: rgba(96, 165, 250, 0.7);
-            background: rgba(18, 20, 23, 0.72);
-            transform: translateY(-50%) scale(1.06);
+        @media (min-width: 640px) {
+            .nav-edge-btn {
+                top: 50%;
+                width: 46px;
+                height: 46px;
+            }
         }
 
+        .nav-edge-btn:hover,
         .nav-edge-btn:active {
-            transform: translateY(-50%) scale(0.94);
+            opacity: 1;
+            border-color: rgba(96, 165, 250, 0.65);
+            transform: translateY(-50%) scale(1.05);
         }
     </style>
 </head>
 <body class="bg-[#07080a] text-white antialiased">
 
     <main id="book-viewport">
-        <!-- Left Book Spine Binding Shadow -->
+        <!-- Left Book Spine Binding Crease -->
         <div class="book-spine-crease"></div>
 
         <!-- Base Underlying Page Stage -->
         <div id="base-stage"></div>
 
-        <!-- Cast Shadow Over Base Page During Flip -->
-        <div id="underpage-shadow"></div>
+        <!-- Rolling Shadow Over Underlying Page -->
+        <div id="underpage-roll-shadow"></div>
 
-        <!-- Active 3D Turning Book Leaf -->
-        <div id="flip-container"></div>
+        <!-- Active Rolling Book Leaf -->
+        <div id="roll-container"></div>
 
-        <!-- Top Minimal Overlay Bar (Brand, Page Counter, Lock) -->
-        <header class="fixed top-0 inset-x-0 z-50 px-4 pt-3.5 pb-2 flex items-center justify-between pointer-events-none">
-            <a href="index.html#home" class="pointer-events-auto flex items-center gap-2 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
-                <img id="mag-logo" src="" alt="Brand Logo" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0 hidden" />
-                <span id="mag-brand" class="text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
+        <!-- Top Minimal Overlay Bar -->
+        <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between pointer-events-none">
+            <a href="index.html#home" class="pointer-events-auto flex items-center gap-1.5 min-w-0 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                <img id="mag-logo" src="" alt="Brand Logo" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0 hidden" />
+                <span id="mag-brand" class="text-[11px] sm:text-xs font-bold tracking-wide truncate text-white/95">Off Script Diaries</span>
             </a>
 
-            <div class="pointer-events-auto flex items-center gap-2">
-                <span id="page-counter" class="text-[11px] font-mono font-semibold text-blue-300 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/12">
+            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+                <span id="page-counter" class="text-[10px] sm:text-[11px] font-mono font-semibold text-blue-300 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/12">
                     0 / 0
                 </span>
                 <button type="button" onclick="lockRoleSession('magazine')" class="text-[10px] font-bold uppercase tracking-wider text-blue-400 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-blue-400/30 active:scale-95">
@@ -340,14 +350,14 @@
         </header>
 
         <!-- Non-Intrusive Previous & Next Buttons -->
-        <button id="prev-btn" type="button" aria-label="Previous page" class="nav-edge-btn left-2.5 sm:left-4">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="prev-btn" type="button" aria-label="Previous page" class="nav-edge-btn left-2 sm:left-4">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
         </button>
 
-        <button id="next-btn" type="button" aria-label="Next page" class="nav-edge-btn right-2.5 sm:right-4">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="next-btn" type="button" aria-label="Next page" class="nav-edge-btn right-2 sm:right-4">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
         </button>
@@ -387,8 +397,8 @@
 
         const viewport = document.getElementById("book-viewport");
         const baseStage = document.getElementById("base-stage");
-        const flipContainer = document.getElementById("flip-container");
-        const underShadow = document.getElementById("underpage-shadow");
+        const rollContainer = document.getElementById("roll-container");
+        const underShadow = document.getElementById("underpage-roll-shadow");
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
         const pageCounter = document.getElementById("page-counter");
@@ -400,8 +410,8 @@
         let rtdbItems = [];
         let pagesList = [];
         let currentIndex = 0;
-        let isFlipping = false;
-        const FLIP_DURATION = 920;
+        let isRolling = false;
+        const ROLL_DURATION = 1150;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -526,10 +536,10 @@
             }
         }
 
-        function buildPageHtml(index, isStaticLeaf = false) {
+        function buildPageHtml(index, isRollingSheet = false) {
             if (!pagesList.length) {
                 return `
-                    <article class="book-page flex items-center justify-center p-6 text-center">
+                    <article class="book-page items-center justify-center p-6 text-center">
                         <div class="space-y-2">
                             <div class="text-xs font-bold uppercase tracking-widest text-blue-400">Off Script Diaries</div>
                             <p class="text-sm text-white/60">Loading magazine pages...</p>
@@ -548,7 +558,7 @@
 
             let mediaMarkup = "";
             if (item.mediaType === "video") {
-                if (isStaticLeaf) {
+                if (isRollingSheet) {
                     const thumbId = extractDriveFileId(rawUrl);
                     const posterSrc = thumbId ? `https://drive.google.com/thumbnail?id=${thumbId}&sz=w1600` : "";
                     mediaMarkup = posterSrc
@@ -582,17 +592,17 @@
                     ${mediaMarkup}
                     <div class="page-scrim"></div>
 
-                    <section class="fixed bottom-0 inset-x-0 z-10 px-5 sm:px-10 pb-7 pt-14 pointer-events-none">
-                        <div class="max-w-2xl">
-                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-400 mb-1.5">
+                    <section class="page-info-panel">
+                        <div class="max-w-2xl space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-400">
                                 <span>${safeCategory}</span>
-                                ${safeDate ? `<span class="text-white/40">•</span><span class="text-white/80 font-mono font-medium">${safeDate}</span>` : ""}
-                                ${safeFolderTitle && safeFolderTitle !== safeDate ? `<span class="text-white/40">•</span><span class="text-white/75 font-semibold">${safeFolderTitle}</span>` : ""}
+                                ${safeDate ? `<span class="text-white/40">•</span><span class="text-white/85 font-mono font-medium">${safeDate}</span>` : ""}
+                                ${safeFolderTitle && safeFolderTitle !== safeDate ? `<span class="text-white/40">•</span><span class="text-white/80 font-semibold">${safeFolderTitle}</span>` : ""}
                             </div>
-                            <h1 class="editorial-title text-3xl sm:text-5xl font-bold text-white leading-tight drop-shadow-lg">
+                            <h1 class="editorial-title text-2xl sm:text-5xl font-bold text-white leading-[1.08] drop-shadow-lg">
                                 ${safeTitle}
                             </h1>
-                            ${safeDesc ? `<p class="text-xs sm:text-sm text-white/85 mt-2 leading-relaxed whitespace-pre-line max-w-xl drop-shadow">${safeDesc}</p>` : ""}
+                            ${safeDesc ? `<p class="page-info-desc text-xs sm:text-sm text-white/90 leading-snug sm:leading-relaxed whitespace-pre-line drop-shadow">${safeDesc}</p>` : ""}
                         </div>
                     </section>
                 </article>`;
@@ -620,61 +630,47 @@
             updateChrome();
         }
 
-        function flipBookPage(direction) {
-            if (isFlipping || pagesList.length <= 1) return;
+        function rollBookPage(direction) {
+            if (isRolling || pagesList.length <= 1) return;
 
             const total = pagesList.length;
             const targetIndex = direction === "next"
                 ? (currentIndex + 1) % total
                 : (currentIndex - 1 + total) % total;
 
-            isFlipping = true;
-            flipContainer.innerHTML = "";
+            isRolling = true;
+            rollContainer.innerHTML = "";
             underShadow.className = "";
             void underShadow.offsetWidth;
 
             const leaf = document.createElement("div");
-            leaf.className = "flip-leaf";
+            leaf.className = "roll-leaf";
 
             if (direction === "next") {
-                // Underlying stage immediately reveals the NEXT page underneath as the current page turns over
+                // Underlying page is immediately ready underneath as the current page rolls away to the left
                 baseStage.innerHTML = buildPageHtml(targetIndex, false);
-
-                // Turning leaf carries the CURRENT page on its front side
                 leaf.innerHTML = `
-                    <div class="leaf-face leaf-front">
-                        ${buildPageHtml(currentIndex, true)}
-                        <div class="leaf-lighting"></div>
-                    </div>
-                    <div class="leaf-face leaf-back">
-                        <div class="leaf-lighting"></div>
-                    </div>
+                    ${buildPageHtml(currentIndex, true)}
+                    <div class="roll-curl-shade"></div>
                 `;
-                flipContainer.appendChild(leaf);
+                rollContainer.appendChild(leaf);
 
                 requestAnimationFrame(() => {
-                    leaf.classList.add("animating-next");
-                    underShadow.classList.add("shadow-next");
+                    leaf.classList.add("rolling-next");
+                    underShadow.classList.add("sweep-next");
                 });
             } else {
-                // Underlying stage keeps CURRENT page while the PREVIOUS page sweeps back from the left
+                // Current page stays visible while previous page rolls back in from the left spine
                 baseStage.innerHTML = buildPageHtml(currentIndex, true);
-
-                leaf.style.transform = "rotateY(-180deg)";
                 leaf.innerHTML = `
-                    <div class="leaf-face leaf-front">
-                        ${buildPageHtml(targetIndex, true)}
-                        <div class="leaf-lighting"></div>
-                    </div>
-                    <div class="leaf-face leaf-back">
-                        <div class="leaf-lighting"></div>
-                    </div>
+                    ${buildPageHtml(targetIndex, true)}
+                    <div class="roll-curl-shade"></div>
                 `;
-                flipContainer.appendChild(leaf);
+                rollContainer.appendChild(leaf);
 
                 requestAnimationFrame(() => {
-                    leaf.classList.add("animating-prev");
-                    underShadow.classList.add("shadow-prev");
+                    leaf.classList.add("rolling-prev");
+                    underShadow.classList.add("sweep-prev");
                 });
             }
 
@@ -685,44 +681,41 @@
                 if (direction === "prev") {
                     baseStage.innerHTML = buildPageHtml(currentIndex, false);
                 }
-                flipContainer.innerHTML = "";
+                rollContainer.innerHTML = "";
                 underShadow.className = "";
-                isFlipping = false;
-            }, FLIP_DURATION + 30);
+                isRolling = false;
+            }, ROLL_DURATION + 35);
         }
 
-        // Next & Previous Button Clicks
         nextBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            flipBookPage("next");
+            rollBookPage("next");
         });
 
         prevBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            flipBookPage("prev");
+            rollBookPage("prev");
         });
 
-        // Keyboard Arrow Navigation
         window.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowRight") flipBookPage("next");
-            if (e.key === "ArrowLeft") flipBookPage("prev");
+            if (e.key === "ArrowRight") rollBookPage("next");
+            if (e.key === "ArrowLeft") rollBookPage("prev");
         });
 
-        // Swipe Left / Right Gesture Support (Touch & Mouse Drag)
         let startX = 0;
         let startY = 0;
         let isDragging = false;
-        const SWIPE_THRESHOLD = 45;
+        const SWIPE_THRESHOLD = 42;
 
         function onGestureStart(x, y) {
-            if (isFlipping) return;
+            if (isRolling) return;
             startX = x;
             startY = y;
             isDragging = true;
         }
 
         function onGestureEnd(x, y) {
-            if (!isDragging || isFlipping) return;
+            if (!isDragging || isRolling) return;
             isDragging = false;
 
             const dx = x - startX;
@@ -730,11 +723,9 @@
 
             if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
                 if (dx < 0) {
-                    // Swiped Left -> Flip forward to next page like a book
-                    flipBookPage("next");
+                    rollBookPage("next");
                 } else {
-                    // Swiped Right -> Flip backward to previous page like a book
-                    flipBookPage("prev");
+                    rollBookPage("prev");
                 }
             }
         }
@@ -760,7 +751,6 @@
             onGestureEnd(e.clientX, e.clientY);
         });
 
-        // Firebase Realtime Database Listeners (Same RTDB paths, Drive resolver & Auth lock as original)
         onValue(foldersRef, (snap) => {
             const raw = snap.val() || {};
             const nextFolders = {};
@@ -777,7 +767,7 @@
             });
             rtdbFolders = nextFolders;
             rebuildPagesList();
-            if (!isFlipping) renderCurrentPage();
+            if (!isRolling) renderCurrentPage();
         });
 
         onValue(itemsRef, (snap) => {
@@ -795,7 +785,7 @@
             list.sort((a, b) => b.createdAtMs - a.createdAtMs);
             rtdbItems = list;
             rebuildPagesList();
-            if (!isFlipping) renderCurrentPage();
+            if (!isRolling) renderCurrentPage();
         });
 
         onValue(authConfigRef, (snap) => {
