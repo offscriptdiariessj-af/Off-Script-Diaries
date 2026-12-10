@@ -6,6 +6,45 @@
     <title>E-Magazine — Off Script Diaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        body { background-color: #121417; color: #F8FAFC; }
+
+        @keyframes osdOrbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes osdOrbitReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes osdCorePulse {
+            0%, 100% { transform: scale(0.94); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        @keyframes osdShimmerSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(260%); }
+        }
+        @keyframes osdFloatUp {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .osd-ring-outer {
+            animation: osdOrbitSpin 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .osd-ring-inner {
+            animation: osdOrbitReverse 1.9s linear infinite;
+        }
+        .osd-core-glow {
+            animation: osdCorePulse 2.2s ease-in-out infinite;
+        }
+        .osd-shimmer-bar {
+            animation: osdShimmerSlide 1.55s ease-in-out infinite;
+        }
+        .osd-float {
+            animation: osdFloatUp 3s ease-in-out infinite;
+        }
+
         @keyframes folderRise {
             0% {
                 opacity: 0.72;
@@ -58,67 +97,153 @@
         }
     </style>
 </head>
-<body class="bg-[#121417] text-white font-sans antialiased pb-24">
+<body class="bg-[#121417] text-white font-sans antialiased pb-24 overflow-hidden">
 
-    <header class="sticky top-0 z-40 bg-[#121417]/92 backdrop-blur-md border-b border-white/10">
-        <div class="max-w-md mx-auto px-3.5 h-14 flex items-center justify-between">
-            <a href="index.html#home" class="flex items-center gap-2 min-w-0">
-                <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" />
-                <span id="mag-brand" class="text-sm font-bold truncate">Off Script Diaries</span>
-            </a>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="lockRoleSession('magazine')" class="text-[10px] font-bold uppercase tracking-wider text-blue-400 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 active:scale-95">
-                    Lock
-                </button>
+    <!-- HIGH-CRAFT LOADING SCREEN (SHOWN UNTIL FIREBASE DATA LOADS) -->
+    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-500">
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl osd-core-glow"></div>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full osd-float">
+            <div class="relative w-24 h-24 flex items-center justify-center mb-6">
+                <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-400 border-r-blue-500/40 osd-ring-outer"></div>
+                <div class="absolute inset-2.5 rounded-full border border-dashed border-sky-300/35 osd-ring-inner"></div>
+                <div class="w-16 h-16 rounded-full bg-[#1E2126] border border-blue-400/40 shadow-2xl shadow-blue-950/60 overflow-hidden flex items-center justify-center">
+                    <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" />
+                </div>
             </div>
-        </div>
-    </header>
 
-    <main class="max-w-md mx-auto px-3.5 pt-3 space-y-3">
-        <div class="flex items-center justify-between px-1 text-[11px] text-white/65">
-            <span>Magazines</span>
-            <span id="magazine-folder-count" class="font-mono font-semibold text-blue-400">0</span>
-        </div>
-        <input id="search-posts" type="search" placeholder="Search date (dd/mm/yyyy), title, description..." class="w-full h-10 px-3.5 rounded-xl bg-[#1E2126] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
-        <div id="magazine-feed" class="space-y-3"></div>
-    </main>
+            <p class="text-[11px] font-bold uppercase tracking-[0.26em] text-blue-400">Off Script Diaries</p>
+            <h2 id="preloader-status" class="text-base font-bold text-white mt-1.5">Preparing our little world...</h2>
+            <p class="text-xs text-white/50 mt-1">Our story is loading</p>
 
-    <!-- FULL-SCREEN SWIPEABLE VIEWER (STRICTLY INSIDE SELECTED DATE FOLDER) -->
-    <div id="fullscreen-viewer" class="hidden fixed inset-0 z-50 bg-black/98 backdrop-blur-md flex flex-col justify-between select-none">
-        <div class="px-4 pt-4 pb-2 flex items-center justify-between text-xs text-white/75">
-            <span id="fs-counter" class="font-mono font-semibold text-blue-400">1 / 1</span>
-            <span id="fs-folder-label" class="text-[11px] text-white/55 truncate max-w-[160px]"></span>
-            <button id="fs-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-semibold">✕</button>
-        </div>
-
-        <div id="fullscreen-stage" class="relative flex-1 flex items-center justify-center px-3 overflow-hidden">
-            <img id="fs-image" src="" alt="" class="max-h-[76vh] w-full object-contain rounded-2xl transition-transform duration-200 ease-out" />
-            <iframe id="fs-video" src="" class="hidden w-full aspect-video rounded-2xl border-0 bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>
-
-            <button id="fs-prev-btn" type="button" aria-label="Previous item in folder" class="hidden sm:flex absolute left-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">‹</button>
-            <button id="fs-next-btn" type="button" aria-label="Next item in folder" class="hidden sm:flex absolute right-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">›</button>
-        </div>
-
-        <div class="px-4 pb-5 pt-2 bg-gradient-to-t from-black via-black/80 to-transparent">
-            <div class="flex items-center justify-between text-[10px] font-bold uppercase text-blue-400">
-                <span id="fs-category"></span>
-                <span id="fs-date" class="text-white/55 font-normal"></span>
+            <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-6 relative">
+                <div class="w-20 h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-300 to-blue-500 osd-shimmer-bar"></div>
             </div>
-            <h3 id="fs-title" class="text-base font-extrabold text-white mt-0.5 truncate"></h3>
-            <p id="fs-caption" class="text-xs text-white/75 mt-1 line-clamp-2 leading-relaxed"></p>
         </div>
     </div>
 
-    <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
-        <div class="max-w-md mx-auto h-14 grid grid-cols-4 items-center text-center text-[10px] font-medium">
-            <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">⌂</span><span>Home</span></a>
-            <button id="nav-mag-refresh" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold"><span class="text-xs">◫</span><span>Magazine</span></button>
-            <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">◈</span><span>Stats</span></a>
-            <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">✦</span><span>Vault</span></a>
+    <!-- DIRECT-LINK ACCESS GUARD BLOCK -->
+    <div id="osd-direct-access-block" class="hidden fixed inset-0 z-[9998] bg-[#121417] flex items-center justify-center px-5">
+        <div class="w-full max-w-sm rounded-3xl bg-[#1E2126] border border-white/15 p-6 text-center shadow-2xl space-y-4">
+            <div class="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-400 mx-auto flex items-center justify-center text-lg font-bold">
+                ⊘
+            </div>
+            <div class="space-y-1.5">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-400">
+                    Navigation Required
+                </span>
+                <h1 class="text-lg font-extrabold text-white">Direct Link Access Restricted</h1>
+                <p class="text-xs text-white/70 leading-relaxed">
+                    This page can only be opened through the main application flow. Please return to home and navigate to the E-Magazine from there.
+                </p>
+            </div>
+            <a href="index.html#home" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center transition">
+                Return to Home
+            </a>
         </div>
-    </nav>
+    </div>
+
+    <!-- MAIN APP SHELL (HIDDEN UNTIL FIREBASE LOADS) -->
+    <div id="osd-app-shell" class="opacity-0 pointer-events-none transition-opacity duration-500">
+
+        <header class="sticky top-0 z-40 bg-[#121417]/92 backdrop-blur-md border-b border-white/10">
+            <div class="max-w-md mx-auto px-3.5 h-14 flex items-center justify-between">
+                <a href="index.html#home" class="flex items-center gap-2 min-w-0">
+                    <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" />
+                    <span id="mag-brand" class="text-sm font-bold truncate">Off Script Diaries</span>
+                </a>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="lockRoleSession('magazine')" class="text-[10px] font-bold uppercase tracking-wider text-blue-400 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 active:scale-95">
+                        Lock
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-md mx-auto px-3.5 pt-3 space-y-3">
+            <div class="flex items-center justify-between px-1 text-[11px] text-white/65">
+                <span>Magazines</span>
+                <span id="magazine-folder-count" class="font-mono font-semibold text-blue-400">0</span>
+            </div>
+            <input id="search-posts" type="search" placeholder="Search date (dd/mm/yyyy), title, description..." class="w-full h-10 px-3.5 rounded-xl bg-[#1E2126] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            <div id="magazine-feed" class="space-y-3"></div>
+        </main>
+
+        <!-- FULL-SCREEN SWIPEABLE VIEWER (STRICTLY INSIDE SELECTED DATE FOLDER) -->
+        <div id="fullscreen-viewer" class="hidden fixed inset-0 z-50 bg-black/98 backdrop-blur-md flex flex-col justify-between select-none">
+            <div class="px-4 pt-4 pb-2 flex items-center justify-between text-xs text-white/75">
+                <span id="fs-counter" class="font-mono font-semibold text-blue-400">1 / 1</span>
+                <span id="fs-folder-label" class="text-[11px] text-white/55 truncate max-w-[160px]"></span>
+                <button id="fs-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-semibold">✕</button>
+            </div>
+
+            <div id="fullscreen-stage" class="relative flex-1 flex items-center justify-center px-3 overflow-hidden">
+                <img id="fs-image" src="" alt="" class="max-h-[76vh] w-full object-contain rounded-2xl transition-transform duration-200 ease-out" />
+                <iframe id="fs-video" src="" class="hidden w-full aspect-video rounded-2xl border-0 bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+                <button id="fs-prev-btn" type="button" aria-label="Previous item in folder" class="hidden sm:flex absolute left-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">‹</button>
+                <button id="fs-next-btn" type="button" aria-label="Next item in folder" class="hidden sm:flex absolute right-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">›</button>
+            </div>
+
+            <div class="px-4 pb-5 pt-2 bg-gradient-to-t from-black via-black/80 to-transparent">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase text-blue-400">
+                    <span id="fs-category"></span>
+                    <span id="fs-date" class="text-white/55 font-normal"></span>
+                </div>
+                <h3 id="fs-title" class="text-base font-extrabold text-white mt-0.5 truncate"></h3>
+                <p id="fs-caption" class="text-xs text-white/75 mt-1 line-clamp-2 leading-relaxed"></p>
+            </div>
+        </div>
+
+        <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
+            <div class="max-w-md mx-auto h-14 grid grid-cols-4 items-center text-center text-[10px] font-medium">
+                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">⌂</span><span>Home</span></a>
+                <button id="nav-mag-refresh" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold"><span class="text-xs">◫</span><span>Magazine</span></button>
+                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">◈</span><span>Stats</span></a>
+                <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">✦</span><span>Vault</span></a>
+            </div>
+        </nav>
+
+    </div>
 
     <script src="js/store.js"></script>
+    <script>
+        const OSD_FROM_INDEX_KEY = "osd_came_from_index";
+
+        function hasCameFromIndex() {
+            if (sessionStorage.getItem(OSD_FROM_INDEX_KEY) === "1") {
+                return true;
+            }
+            try {
+                if (document.referrer) {
+                    const refUrl = new URL(document.referrer);
+                    const sameOrigin = refUrl.origin === window.location.origin;
+                    const path = refUrl.pathname.toLowerCase();
+                    if (sameOrigin && (path.endsWith("/index.html") || path.endsWith("/") || path === "")) {
+                        sessionStorage.setItem(OSD_FROM_INDEX_KEY, "1");
+                        return true;
+                    }
+                }
+            } catch {}
+            return false;
+        }
+
+        const isAllowedFromIndex = hasCameFromIndex();
+
+        if (!isAllowedFromIndex) {
+            document.addEventListener("DOMContentLoaded", () => {
+                const preloader = document.getElementById("osd-preloader");
+                const shell = document.getElementById("osd-app-shell");
+                const blockEl = document.getElementById("osd-direct-access-block");
+                if (preloader) preloader.remove();
+                if (shell) shell.remove();
+                document.body.classList.remove("overflow-hidden");
+                if (blockEl) blockEl.classList.remove("hidden");
+            });
+        }
+    </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
@@ -126,6 +251,10 @@
             ref,
             onValue
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        if (!isAllowedFromIndex) {
+            throw new Error("Blocked direct access to emagazine.html");
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
@@ -174,7 +303,34 @@
         let ignoreNextPopstate = false;
         let scrollSaveTimer = null;
 
+        let foldersLoaded = false;
+        let itemsLoaded = false;
+        let pageRevealed = false;
+
         sessionStorage.removeItem(MAG_ACTIVE_FOLDER_KEY);
+
+        function tryRevealMagazinePage() {
+            if (pageRevealed || !foldersLoaded || !itemsLoaded) return;
+            pageRevealed = true;
+
+            const preloader = document.getElementById("osd-preloader");
+            const shell = document.getElementById("osd-app-shell");
+
+            document.body.classList.remove("overflow-hidden");
+            if (shell) {
+                shell.classList.remove("opacity-0", "pointer-events-none");
+                shell.classList.add("opacity-100");
+            }
+            if (preloader) {
+                preloader.classList.add("opacity-0", "pointer-events-none");
+                setTimeout(() => preloader.remove(), 520);
+            }
+
+            const savedScroll = Number(sessionStorage.getItem(MAG_SCROLL_KEY) || "0");
+            if (savedScroll > 0) {
+                requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+            }
+        }
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -725,6 +881,7 @@
         }
 
         window.addEventListener("scroll", () => {
+            if (!pageRevealed) return;
             clearTimeout(scrollSaveTimer);
             scrollSaveTimer = setTimeout(() => {
                 sessionStorage.setItem(MAG_SCROLL_KEY, String(window.scrollY));
@@ -757,8 +914,14 @@
                 }
             });
             rtdbFolders = nextFolders;
+            foldersLoaded = true;
             renderMagazine(searchInput.value);
             if (fullscreenItemId) syncFullscreenUI();
+            tryRevealMagazinePage();
+        }, (err) => {
+            const statusEl = document.getElementById("preloader-status");
+            if (statusEl) statusEl.textContent = "Unable to load from Firebase";
+            console.error("Firebase magazineFolders read error:", err);
         });
 
         onValue(itemsRef, (snap) => {
@@ -775,8 +938,14 @@
             }));
             list.sort((a, b) => b.createdAtMs - a.createdAtMs);
             rtdbItems = list;
+            itemsLoaded = true;
             renderMagazine(searchInput.value);
             if (fullscreenItemId) syncFullscreenUI();
+            tryRevealMagazinePage();
+        }, (err) => {
+            const statusEl = document.getElementById("preloader-status");
+            if (statusEl) statusEl.textContent = "Unable to load from Firebase";
+            console.error("Firebase magazineItems read error:", err);
         });
 
         onValue(authConfigRef, (snap) => {
@@ -801,10 +970,6 @@
         window.addEventListener("DOMContentLoaded", () => {
             replaceViewState("root");
             renderMagazine();
-            const savedScroll = Number(sessionStorage.getItem(MAG_SCROLL_KEY) || "0");
-            if (savedScroll > 0) {
-                requestAnimationFrame(() => window.scrollTo(0, savedScroll));
-            }
             if (typeof enforceRoleLock === "function") {
                 enforceRoleLock("magazine", "Magazine");
             }
