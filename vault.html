@@ -26,36 +26,20 @@
         @keyframes osdRingSpin {
             to { transform: rotate(360deg); }
         }
-        @keyframes osdCardIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes osdBottleTilt {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(-14deg); }
         }
-        @keyframes osdChampagneAscend {
+        @keyframes osdSprayOut {
             0% {
-                transform: translate3d(0, 24px, 0) rotate(-18deg);
-                opacity: 0;
-            }
-            15% {
-                opacity: 0.92;
-            }
-            82% {
-                opacity: 0.82;
-            }
-            100% {
-                transform: translate3d(var(--drift-x, 12px), -76vh, 0) rotate(-6deg);
-                opacity: 0;
-            }
-        }
-        @keyframes osdChampagneSprayUp {
-            0% {
-                transform: translate3d(0, 0, 0) scale(0.5);
+                transform: translate3d(0, 0, 0) scale(0.45);
                 opacity: 0;
             }
             20% {
-                opacity: 0.9;
+                opacity: 0.75;
             }
             100% {
-                transform: translate3d(var(--spray-x, 10px), -145px, 0) scale(1.15);
+                transform: translate3d(var(--spray-x, 14px), var(--spray-y, -92px), 0) scale(1.1);
                 opacity: 0;
             }
         }
@@ -65,13 +49,13 @@
                 opacity: 0;
             }
             15% {
-                opacity: 0.88;
+                opacity: 0.65;
             }
             82% {
-                opacity: 0.72;
+                opacity: 0.45;
             }
             100% {
-                transform: translate3d(var(--stream-x, 58vw), var(--stream-y, 24vh), 0) rotate(var(--spin-deg, 240deg)) scale(1.05);
+                transform: translate3d(var(--stream-x, 56vw), var(--stream-y, 20vh), 0) rotate(var(--spin-deg, 220deg)) scale(1);
                 opacity: 0;
             }
         }
@@ -79,11 +63,8 @@
         .osd-loader-ring {
             animation: osdRingSpin 1.4s linear infinite;
         }
-        .osd-card-enter {
-            animation: osdCardIn 0.4s var(--spring) both;
-        }
         .osd-bento {
-            background: linear-gradient(160deg, rgba(30, 33, 38, 0.94) 0%, rgba(21, 24, 29, 0.97) 100%);
+            background: linear-gradient(160deg, rgba(30, 33, 38, 0.95) 0%, rgba(21, 24, 29, 0.98) 100%);
             transition: border-color 0.2s var(--silk);
         }
         .osd-bento:hover {
@@ -93,41 +74,50 @@
             transition: color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
         }
 
-        .osd-bottle-rig {
+        /* Grounded champagne bottle along bottom edge with spray coming out of the mouth */
+        .osd-bottle-station {
             position: fixed;
-            bottom: -36px;
-            left: var(--bottle-left, 20%);
+            bottom: 66px;
+            left: var(--bottle-left, 18%);
+            pointer-events: none;
+            z-index: 25;
+        }
+        @media (min-width: 768px) {
+            .osd-bottle-station {
+                bottom: 14px;
+            }
+        }
+        .osd-bottle-body {
+            display: block;
+            font-size: 1.25rem;
+            line-height: 1;
+            opacity: 0.72;
+            transform-origin: 65% 80%;
+            animation: osdBottleTilt 3.2s var(--silk) var(--bottle-delay, 0s) infinite;
+        }
+        .osd-mouth-spray {
+            position: absolute;
+            top: -2px;
+            left: 68%;
+            width: var(--drop-size, 4px);
+            height: var(--drop-size, 4px);
+            border-radius: 9999px;
+            background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 60%, #60A5FA 100%);
             pointer-events: none;
             will-change: transform, opacity;
-            animation: osdChampagneAscend var(--bottle-dur, 5.4s) var(--silk) var(--bottle-delay, 0s) infinite;
-        }
-        .osd-bottle-emoji {
-            display: block;
-            font-size: 1.35rem;
-            line-height: 1;
-        }
-        .osd-spray-droplet {
-            position: absolute;
-            top: -4px;
-            left: 55%;
-            width: var(--drop-size, 5px);
-            height: var(--drop-size, 5px);
-            border-radius: 9999px;
-            background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 55%, #60A5FA 100%);
-            will-change: transform, opacity;
-            animation: osdChampagneSprayUp var(--spray-dur, 1.05s) var(--spring) var(--spray-delay, 0s) infinite;
+            animation: osdSprayOut var(--spray-dur, 1.35s) var(--spring) var(--spray-delay, 0s) infinite;
         }
         .osd-horn-paper {
             position: fixed;
-            top: var(--start-y, 28%);
-            left: var(--start-x, -18px);
-            width: var(--w, 10px);
-            height: var(--h, 5px);
+            top: var(--start-y, 26%);
+            left: var(--start-x, -16px);
+            width: var(--w, 9px);
+            height: var(--h, 4px);
             border-radius: 9999px;
             background-color: var(--paper-color, #38BDF8);
             pointer-events: none;
             will-change: transform, opacity;
-            animation: osdSidePaperStream var(--dur, 3.5s) var(--silk) var(--delay, 0s) infinite;
+            animation: osdSidePaperStream var(--dur, 3.8s) var(--silk) var(--delay, 0s) infinite;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -136,8 +126,8 @@
 </head>
 <body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
 
-    <!-- CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
-    <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true"></div>
+    <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
+    <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-25 overflow-hidden" aria-hidden="true"></div>
 
     <!-- PRELOADER -->
     <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-300">
@@ -393,7 +383,6 @@
             return Math.abs(Number(count)) === 1 ? singular : plural;
         }
 
-        // Compact short units with singular/plural awareness (e.g. "1mo", "2mo", "1w", "5w", "1d", "3d")
         function shortUnit(count, shortSingular, shortPlural) {
             const n = Number(count) || 0;
             const unit = Math.abs(n) === 1 ? shortSingular : shortPlural;
@@ -418,13 +407,12 @@
         let vaultRevealed = false;
         let lastAnnouncedSpecialKey = "";
         let celebrationBuilt = false;
+        let cardsMounted = false;
 
         const domRefs = {
             celebrationLayer: document.getElementById("osd-celebration-layer"),
-            mobileIcon: document.getElementById("mobile-vault-icon"),
             mobileTab: document.getElementById("mobile-vault-tab"),
             mobileIndicator: document.getElementById("mobile-vault-indicator"),
-            desktopIcon: document.getElementById("desktop-vault-icon"),
             desktopTab: document.getElementById("desktop-vault-tab"),
             desktopDot: document.getElementById("desktop-today-dot"),
             todayPill: document.getElementById("today-pill"),
@@ -560,61 +548,57 @@
             });
         }
 
-        // Builds champagne bottles spraying upward + side party-horn paper confetti
+        // Grounded champagne bottles along the bottom with spray coming out of the mouth + side confetti
         function ensureCelebrationParticles() {
             if (celebrationBuilt || !domRefs.celebrationLayer) return;
             celebrationBuilt = true;
 
             const frag = document.createDocumentFragment();
-            const bottleConfigs = [
-                { left: 16, driftX: "10px", dur: "5.2s", delay: "0s" },
-                { left: 42, driftX: "-12px", dur: "6.0s", delay: "1.4s" },
-                { left: 68, driftX: "14px", dur: "5.6s", delay: "0.7s" },
-                { left: 86, driftX: "-10px", dur: "6.3s", delay: "2.1s" }
+            const stations = [
+                { left: 14, delay: "0s" },
+                { left: 82, delay: "1.5s" }
             ];
 
-            bottleConfigs.forEach((cfg, idx) => {
-                const rig = document.createElement("div");
-                rig.className = "osd-bottle-rig";
-                rig.style.setProperty("--bottle-left", `${cfg.left}%`);
-                rig.style.setProperty("--drift-x", cfg.driftX);
-                rig.style.setProperty("--bottle-dur", cfg.dur);
-                rig.style.setProperty("--bottle-delay", cfg.delay);
+            stations.forEach((st, idx) => {
+                const station = document.createElement("div");
+                station.className = "osd-bottle-station";
+                station.style.setProperty("--bottle-left", `${st.left}%`);
+                station.style.setProperty("--bottle-delay", st.delay);
 
                 const bottle = document.createElement("span");
-                bottle.className = "osd-bottle-emoji";
+                bottle.className = "osd-bottle-body";
                 bottle.textContent = "🍾";
-                rig.appendChild(bottle);
+                station.appendChild(bottle);
 
-                // Upward champagne spray droplets emerging from the bottle mouth
                 for (let s = 0; s < 5; s++) {
                     const drop = document.createElement("span");
-                    drop.className = "osd-spray-droplet";
-                    const spreadX = (s - 2) * 11 + (idx % 2 === 0 ? 4 : -4);
+                    drop.className = "osd-mouth-spray";
+                    const spreadX = (s - 2) * 10 + (idx === 0 ? 6 : -6);
                     drop.style.setProperty("--spray-x", `${spreadX}px`);
-                    drop.style.setProperty("--drop-size", `${4 + ((s + idx) % 3) * 2}px`);
-                    drop.style.setProperty("--spray-dur", `${0.9 + (s % 3) * 0.22}s`);
-                    drop.style.setProperty("--spray-delay", `${s * 0.18}s`);
-                    rig.appendChild(drop);
+                    drop.style.setProperty("--spray-y", `${-76 - (s % 3) * 16}px`);
+                    drop.style.setProperty("--drop-size", `${3.5 + ((s + idx) % 2) * 2}px`);
+                    drop.style.setProperty("--spray-dur", `${1.15 + (s % 3) * 0.25}s`);
+                    drop.style.setProperty("--spray-delay", `${s * 0.24}s`);
+                    station.appendChild(drop);
                 }
 
-                frag.appendChild(rig);
+                frag.appendChild(station);
             });
 
             const paperColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
-            for (let i = 0; i < 14; i++) {
+            for (let i = 0; i < 10; i++) {
                 const paper = document.createElement("span");
                 paper.className = "osd-horn-paper";
-                paper.style.setProperty("--start-y", `${18 + ((i * 5) % 52)}%`);
+                paper.style.setProperty("--start-y", `${20 + ((i * 6) % 46)}%`);
                 paper.style.setProperty("--start-x", "-16px");
-                paper.style.setProperty("--stream-x", `${42 + ((i * 7) % 45)}vw`);
-                paper.style.setProperty("--stream-y", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5)}vh`);
-                paper.style.setProperty("--spin-deg", `${180 + (i * 45)}deg`);
-                paper.style.setProperty("--w", `${8 + (i % 3) * 3}px`);
-                paper.style.setProperty("--h", `${4 + (i % 2) * 2}px`);
+                paper.style.setProperty("--stream-x", `${45 + ((i * 8) % 42)}vw`);
+                paper.style.setProperty("--stream-y", `${(i % 2 === 0 ? 1 : -1) * (8 + (i % 3) * 5)}vh`);
+                paper.style.setProperty("--spin-deg", `${160 + (i * 40)}deg`);
+                paper.style.setProperty("--w", `${8 + (i % 2) * 3}px`);
+                paper.style.setProperty("--h", `${4 + (i % 2) * 1.5}px`);
                 paper.style.setProperty("--paper-color", paperColors[i % paperColors.length]);
-                paper.style.setProperty("--dur", `${3.3 + (i % 4) * 0.55}s`);
-                paper.style.setProperty("--delay", `${(i * 0.35) % 3.2}s`);
+                paper.style.setProperty("--dur", `${3.6 + (i % 3) * 0.6}s`);
+                paper.style.setProperty("--delay", `${(i * 0.45) % 3.5}s`);
                 frag.appendChild(paper);
             }
 
@@ -676,226 +660,251 @@
             }
         }
 
-        function renderCalendar(now) {
-            const twins = [milestones.sharan, milestones.her];
-            const anniv = milestones.anniversary;
+        // Mount card skeletons once so 1s updates only update text nodes without re-mounting or flickering
+        function mountCardStructureOnce() {
+            if (cardsMounted) return;
+            cardsMounted = true;
 
-            // Mobile: 2 compact cards side-by-side + wider anniversary card below
-            const mTwins = twins.map((m, idx) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const shortText = isToday
-                    ? "Today is the day"
-                    : formatCompactCalendar(months, weeks, days);
-
+            const mTwinHtml = ["sharan", "her"].map((key) => {
+                const m = milestones[key];
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden min-w-0">
+                    <div id="m-cal-card-${key}" class="osd-bento rounded-2xl border border-white/10 overflow-hidden min-w-0">
                         <div class="relative h-12 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75">${formatShortDate(target)}</span>
+                            <span id="m-cal-date-${key}" class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75"></span>
                         </div>
                         <div class="p-3 space-y-1">
                             <div class="text-xs font-bold text-white truncate">${m.title}</div>
-                            <div class="text-xs font-semibold ${isToday ? "text-sky-300" : "text-blue-300"} tabular-nums">${shortText}</div>
+                            <div id="m-cal-val-${key}" class="text-xs font-semibold text-blue-300 tabular-nums"></div>
                         </div>
                     </div>
                 `;
             }).join("");
 
-            const aToday = isMilestoneToday(anniv, now);
-            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const aCal = computeCalendarBreakdown(now, aTarget);
-            const aShort = aToday
-                ? "Today is the day"
-                : formatCompactCalendar(aCal.months, aCal.weeks, aCal.days);
-
-            const mAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden mt-3">
-                    <div class="relative h-24 w-full bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
-                        <div class="absolute inset-x-4 bottom-2 flex items-baseline justify-between gap-2">
-                            <h2 class="text-sm font-bold text-white">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/75">${formatShortDate(aTarget)}</span>
-                        </div>
-                    </div>
-                    <div class="p-4 flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShort}</span>
-                        <div class="flex items-center gap-1.5 text-center">
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "mo", "mos")}</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aCal.weeks}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.weeks, "wk", "wks")}</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-blue-400 tabular-nums">${aCal.days}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
+            const anniv = milestones.anniversary;
             if (domRefs.mCal) {
-                domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
+                domRefs.mCal.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2.5">${mTwinHtml}</div>
+                    <div id="m-cal-card-anniversary" class="osd-bento w-full rounded-3xl border border-white/10 overflow-hidden mt-3">
+                        <div class="relative h-24 w-full bg-[#121417]">
+                            <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
+                            <div class="absolute inset-x-4 bottom-2 flex items-baseline justify-between gap-2">
+                                <h2 class="text-sm font-bold text-white">${anniv.title}</h2>
+                                <span id="m-cal-date-anniversary" class="text-xs font-mono text-white/75"></span>
+                            </div>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-3">
+                            <span id="m-cal-val-anniversary" class="text-sm font-semibold text-blue-400 tabular-nums"></span>
+                            <div class="flex items-center gap-1.5 text-center">
+                                <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="m-cal-mo" class="text-xs font-bold text-white tabular-nums">0</div>
+                                    <div id="m-cal-mo-lbl" class="text-[9px] text-white/50">mos</div>
+                                </div>
+                                <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="m-cal-wk" class="text-xs font-bold text-white tabular-nums">0</div>
+                                    <div id="m-cal-wk-lbl" class="text-[9px] text-white/50">wks</div>
+                                </div>
+                                <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="m-cal-dy" class="text-xs font-bold text-blue-400 tabular-nums">0</div>
+                                    <div id="m-cal-dy-lbl" class="text-[9px] text-white/50">days</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
 
-            // Desktop: 2 compact cards in row 1 + wider anniversary card spanning row 2
-            const dTwins = twins.map((m, idx) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const shortText = isToday
-                    ? "Today is the day"
-                    : formatCompactCalendar(months, weeks, days);
-
+            const dTwinHtml = ["sharan", "her"].map((key) => {
+                const m = milestones[key];
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden">
+                    <div id="d-cal-card-${key}" class="osd-bento rounded-2xl border border-white/10 overflow-hidden">
                         <div class="relative h-16 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-2 right-3 text-xs font-mono text-white/75">${formatShortDate(target)}</span>
+                            <span id="d-cal-date-${key}" class="absolute top-2 right-3 text-xs font-mono text-white/75"></span>
                         </div>
                         <div class="p-4 flex items-center justify-between gap-2">
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-semibold ${isToday ? "text-sky-300" : "text-blue-300"} tabular-nums shrink-0">${shortText}</span>
+                            <span id="d-cal-val-${key}" class="text-xs font-semibold text-blue-300 tabular-nums shrink-0"></span>
                         </div>
                     </div>
                 `;
             }).join("");
 
-            const dAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
-                    <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
+            if (domRefs.dCal) {
+                domRefs.dCal.innerHTML = `
+                    ${dTwinHtml}
+                    <div id="d-cal-card-anniversary" class="osd-bento md:col-span-2 rounded-3xl border border-white/10 overflow-hidden grid sm:grid-cols-12">
+                        <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
+                            <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
+                        </div>
+                        <div class="sm:col-span-8 p-5 flex items-center justify-between gap-4">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
+                                    <span id="d-cal-date-anniversary" class="text-xs font-mono text-white/55"></span>
+                                </div>
+                                <p id="d-cal-val-anniversary" class="text-sm font-semibold text-blue-400 tabular-nums"></p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 text-center">
+                                <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="d-cal-mo" class="text-base font-bold text-white tabular-nums">0</div>
+                                    <div id="d-cal-mo-lbl" class="text-[9px] text-white/50">mos</div>
+                                </div>
+                                <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="d-cal-wk" class="text-base font-bold text-white tabular-nums">0</div>
+                                    <div id="d-cal-wk-lbl" class="text-[9px] text-white/50">wks</div>
+                                </div>
+                                <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                    <div id="d-cal-dy" class="text-base font-bold text-blue-400 tabular-nums">0</div>
+                                    <div id="d-cal-dy-lbl" class="text-[9px] text-white/50">days</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="sm:col-span-8 p-5 flex items-center justify-between gap-4">
-                        <div class="space-y-1 min-w-0">
+                `;
+            }
+
+            const mPreTwins = ["sharan", "her"].map((key) => {
+                const m = milestones[key];
+                return `
+                    <div id="m-pre-card-${key}" class="osd-bento rounded-2xl border border-white/10 p-3 space-y-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-white/55">
+                            <span class="truncate font-semibold text-white">${m.title}</span>
+                            <span id="m-pre-date-${key}" class="font-mono shrink-0"></span>
+                        </div>
+                        <div id="m-pre-val-${key}" class="font-mono text-xs font-semibold text-blue-300 tabular-nums"></div>
+                    </div>
+                `;
+            }).join("");
+
+            if (domRefs.mPre) {
+                domRefs.mPre.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2.5">${mPreTwins}</div>
+                    <div id="m-pre-card-anniversary" class="osd-bento w-full rounded-3xl border border-white/10 p-4 flex items-center justify-between gap-3 mt-3">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
+                                <span id="m-pre-date-anniversary" class="text-xs font-mono text-white/55"></span>
+                            </div>
+                            <p id="m-pre-val-anniversary" class="font-mono text-sm font-semibold text-blue-400 tabular-nums"></p>
+                        </div>
+                        <span id="m-pre-badge-anniversary" class="px-2.5 py-1 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-[11px] text-white/75 tabular-nums shrink-0"></span>
+                    </div>
+                `;
+            }
+
+            const dPreTwins = ["sharan", "her"].map((key) => {
+                const m = milestones[key];
+                return `
+                    <div id="d-pre-card-${key}" class="osd-bento rounded-2xl border border-white/10 p-4 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
+                            <span id="d-pre-date-${key}" class="text-xs font-mono text-white/55"></span>
+                        </div>
+                        <div id="d-pre-val-${key}" class="font-mono text-xs font-semibold text-blue-300 tabular-nums shrink-0"></div>
+                    </div>
+                `;
+            }).join("");
+
+            if (domRefs.dPre) {
+                domRefs.dPre.innerHTML = `
+                    ${dPreTwins}
+                    <div id="d-pre-card-anniversary" class="osd-bento md:col-span-2 rounded-3xl border border-white/10 p-5 flex items-center justify-between gap-4">
+                        <div class="space-y-0.5 min-w-0">
                             <div class="flex items-center gap-2">
                                 <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                                <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
+                                <span id="d-pre-date-anniversary" class="text-xs font-mono text-white/55"></span>
                             </div>
-                            <p class="text-sm font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShort}</p>
+                            <p id="d-pre-val-anniversary" class="font-mono text-base font-semibold text-blue-400 tabular-nums"></p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0 text-center">
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "mo", "mos")}</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aCal.weeks}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.weeks, "wk", "wks")}</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-blue-400 tabular-nums">${aCal.days}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
-                            </div>
-                        </div>
+                        <span id="d-pre-badge-anniversary" class="px-3 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-xs text-white/75 tabular-nums shrink-0"></span>
                     </div>
-                </div>
-            `;
-
-            if (domRefs.dCal) {
-                domRefs.dCal.innerHTML = `${dTwins}${dAnniv}`;
+                `;
             }
         }
 
-        function renderPrecision(now) {
-            const twins = [milestones.sharan, milestones.her];
-            const anniv = milestones.anniversary;
+        function setCardBorderState(elId, isToday) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.classList.toggle("border-sky-300/45", isToday);
+            el.classList.toggle("border-white/10", !isToday);
+        }
 
-            const mTwins = twins.map((m, idx) => {
+        function setTextIfChanged(id, value) {
+            const el = document.getElementById(id);
+            if (el && el.textContent !== String(value)) {
+                el.textContent = String(value);
+            }
+        }
+
+        function updateCountdowns(now) {
+            mountCardStructureOnce();
+
+            ["sharan", "her", "anniversary"].forEach((key) => {
+                const m = milestones[key];
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const shortClock = isToday
+                const shortDt = formatShortDate(target);
+
+                const cal = computeCalendarBreakdown(now, target);
+                const calText = isToday
                     ? "Today is the day"
-                    : formatCompactPrecision(days, hours, minutes, seconds);
+                    : formatCompactCalendar(cal.months, cal.weeks, cal.days);
 
-                return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} p-3 space-y-1 min-w-0">
-                        <div class="flex items-center justify-between gap-1 text-[10px] text-white/55">
-                            <span class="truncate font-semibold text-white">${m.title}</span>
-                            <span class="font-mono shrink-0">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-300" : "text-blue-300"} tabular-nums">
-                            ${shortClock}
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            const aToday = isMilestoneToday(anniv, now);
-            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const aPre = computePrecisionBreakdown(now, aTarget);
-            const aShortClock = aToday
-                ? "Today is the day"
-                : formatCompactPrecision(aPre.days, aPre.hours, aPre.minutes, aPre.seconds);
-
-            const mAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
-                    <div class="space-y-0.5 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                        </div>
-                        <p class="font-mono text-sm font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShortClock}</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-[11px] text-white/75 tabular-nums shrink-0">
-                        ${shortUnit(aPre.days, "d", "d")}
-                    </span>
-                </div>
-            `;
-
-            if (domRefs.mPre) {
-                domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
-            }
-
-            const dTwins = twins.map((m, idx) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const shortClock = isToday
+                const pre = computePrecisionBreakdown(now, target);
+                const preText = isToday
                     ? "Today is the day"
-                    : formatCompactPrecision(days, hours, minutes, seconds);
+                    : formatCompactPrecision(pre.days, pre.hours, pre.minutes, pre.seconds);
 
-                return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} p-4 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-300" : "text-blue-300"} tabular-nums shrink-0">
-                            ${shortClock}
-                        </div>
-                    </div>
-                `;
-            }).join("");
+                setTextIfChanged(`m-cal-date-${key}`, shortDt);
+                setTextIfChanged(`m-cal-val-${key}`, calText);
+                setTextIfChanged(`d-cal-date-${key}`, shortDt);
+                setTextIfChanged(`d-cal-val-${key}`, calText);
 
-            const dAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} p-5 flex items-center justify-between gap-4">
-                    <div class="space-y-0.5 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                        </div>
-                        <p class="font-mono text-base font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShortClock}</p>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-xs text-white/75 tabular-nums shrink-0">
-                        ${shortUnit(aPre.days, "day", "days")}
-                    </span>
-                </div>
-            `;
+                setTextIfChanged(`m-pre-date-${key}`, shortDt);
+                setTextIfChanged(`m-pre-val-${key}`, preText);
+                setTextIfChanged(`d-pre-date-${key}`, shortDt);
+                setTextIfChanged(`d-pre-val-${key}`, preText);
 
-            if (domRefs.dPre) {
-                domRefs.dPre.innerHTML = `${dTwins}${dAnniv}`;
-            }
+                setCardBorderState(`m-cal-card-${key}`, isToday);
+                setCardBorderState(`d-cal-card-${key}`, isToday);
+                setCardBorderState(`m-pre-card-${key}`, isToday);
+                setCardBorderState(`d-pre-card-${key}`, isToday);
+
+                const mValEl = document.getElementById(`m-cal-val-${key}`);
+                const dValEl = document.getElementById(`d-cal-val-${key}`);
+                const mPreEl = document.getElementById(`m-pre-val-${key}`);
+                const dPreEl = document.getElementById(`d-pre-val-${key}`);
+                [mValEl, dValEl, mPreEl, dPreEl].forEach((node) => {
+                    if (!node) return;
+                    node.classList.toggle("text-sky-300", isToday);
+                    node.classList.toggle("text-blue-300", !isToday && key !== "anniversary");
+                    node.classList.toggle("text-blue-400", !isToday && key === "anniversary");
+                });
+
+                if (key === "anniversary") {
+                    setTextIfChanged("m-cal-mo", cal.months);
+                    setTextIfChanged("m-cal-wk", cal.weeks);
+                    setTextIfChanged("m-cal-dy", cal.days);
+                    setTextIfChanged("m-cal-mo-lbl", pluralize(cal.months, "mo", "mos"));
+                    setTextIfChanged("m-cal-wk-lbl", pluralize(cal.weeks, "wk", "wks"));
+                    setTextIfChanged("m-cal-dy-lbl", pluralize(cal.days, "day", "days"));
+
+                    setTextIfChanged("d-cal-mo", cal.months);
+                    setTextIfChanged("d-cal-wk", cal.weeks);
+                    setTextIfChanged("d-cal-dy", cal.days);
+                    setTextIfChanged("d-cal-mo-lbl", pluralize(cal.months, "mo", "mos"));
+                    setTextIfChanged("d-cal-wk-lbl", pluralize(cal.weeks, "wk", "wks"));
+                    setTextIfChanged("d-cal-dy-lbl", pluralize(cal.days, "day", "days"));
+
+                    setTextIfChanged("m-pre-badge-anniversary", shortUnit(pre.days, "d", "d"));
+                    setTextIfChanged("d-pre-badge-anniversary", shortUnit(pre.days, "day", "days"));
+                }
+            });
         }
 
         function renderCountdowns() {
@@ -904,8 +913,7 @@
             const activeSpecials = order.filter((m) => isMilestoneToday(m, now));
 
             syncNavAndCelebration(activeSpecials, now);
-            renderCalendar(now);
-            renderPrecision(now);
+            updateCountdowns(now);
         }
 
         function applyTabVisuals() {
