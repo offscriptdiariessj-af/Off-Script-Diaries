@@ -243,7 +243,7 @@
                         Upcoming Milestones
                     </h2>
                     <p class="text-xs md:text-sm text-white/60">
-                        Twin birthday cards with a featured anniversary card below.
+                        Two small birthday cards up top, with a wider anniversary card below.
                     </p>
                 </div>
 
@@ -272,7 +272,7 @@
             </section>
 
             <!-- ========================================================== -->
-            <!-- MOBILE VIEW (< md): MATCHED TWIN BIRTHDAYS + LARGER ANNIV -->
+            <!-- MOBILE VIEW (< md): 2 SMALL SIDE-BY-SIDE + WIDE ANNIV BELOW -->
             <!-- ========================================================== -->
             <section id="mobile-vault-layout" class="md:hidden space-y-3.5">
                 <div id="mobile-panel-calendar" class="space-y-3.5"></div>
@@ -280,7 +280,7 @@
             </section>
 
             <!-- ========================================================== -->
-            <!-- PC / DESKTOP VIEW (>= md): 2-COL TWINS + WIDE ANNIV SPAN   -->
+            <!-- PC / DESKTOP VIEW (>= md): 2 SMALL CARDS + WIDE ANNIV BELOW -->
             <!-- ========================================================== -->
             <section id="desktop-vault-layout" class="hidden md:block">
                 <div id="desktop-panel-calendar" class="grid md:grid-cols-2 gap-5"></div>
@@ -678,7 +678,7 @@
             const twinList = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
-            // MOBILE: Twin birthday cards stacked identically, followed by a taller/wider-styled featured anniversary card
+            // MOBILE: Two compact side-by-side small cards, with Anniversary wider below them
             const mobileTwinHtml = twinList.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
@@ -690,27 +690,27 @@
                 const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"}">${m.tag}</span>
-                            <span class="text-[10px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
+                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3 space-y-2 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[9px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"} truncate">${m.tag}</span>
+                            <span class="text-[9px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/50"} truncate">${dateLabel}</span>
                         </div>
-                        <h3 class="text-sm font-extrabold text-white">${m.title}</h3>
-                        <div class="px-3 py-2 rounded-xl bg-[#121417] border ${isToday ? "border-sky-300/45 text-sky-200" : "border-white/10 text-blue-300"} text-xs font-bold tabular-nums">
+                        <h3 class="text-xs font-extrabold text-white truncate">${m.title}</h3>
+                        <p class="text-[11px] font-bold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums leading-snug">
                             ${summary}
-                        </div>
-                        <div class="grid grid-cols-3 gap-1.5 text-center">
-                            <div class="py-1.5 px-1 rounded-xl bg-[#121417]/80 border border-white/5">
-                                <div class="text-sm font-extrabold text-white tabular-nums">${months}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/45">${pluralize(months, "Month", "Months")}</div>
+                        </p>
+                        <div class="grid grid-cols-3 gap-1 text-center pt-0.5">
+                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
+                                <div class="text-xs font-extrabold text-white tabular-nums">${months}</div>
+                                <div class="text-[8px] uppercase text-white/45">${pluralize(months, "Mo", "Mos")}</div>
                             </div>
-                            <div class="py-1.5 px-1 rounded-xl bg-[#121417]/80 border border-white/5">
-                                <div class="text-sm font-extrabold text-white tabular-nums">${weeks}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/45">${pluralize(weeks, "Week", "Weeks")}</div>
+                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
+                                <div class="text-xs font-extrabold text-white tabular-nums">${weeks}</div>
+                                <div class="text-[8px] uppercase text-white/45">${pluralize(weeks, "Wk", "Wks")}</div>
                             </div>
-                            <div class="py-1.5 px-1 rounded-xl bg-[#121417]/80 border border-white/5">
-                                <div class="text-sm font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/45">${pluralize(days, "Day", "Days")}</div>
+                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
+                                <div class="text-xs font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
+                                <div class="text-[8px] uppercase text-white/45">${pluralize(days, "Day", "Days")}</div>
                             </div>
                         </div>
                     </article>
@@ -727,7 +727,7 @@
             const annivDateLabel = annivToday ? `TODAY • ${formatTargetDateLabel(annivTarget)}` : `${formatTargetDateLabel(annivTarget)} (${annivYear})`;
 
             const mobileAnnivHtml = `
-                <article class="rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
+                <article class="w-full rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">${anniv.tag} • Featured</span>
                         <span class="text-[10px] font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
@@ -754,10 +754,10 @@
             `;
 
             if (domRefs.mCal) {
-                domRefs.mCal.innerHTML = `<div class="space-y-3">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
+                domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
             }
 
-            // DESKTOP: Twin cards in row 1 (cols 1 & 2), full-width featured anniversary card in row 2 (md:col-span-2)
+            // DESKTOP: Two compact cards in row 1 (cols 1 & 2), wider full-span anniversary card below (md:col-span-2)
             const desktopTwinHtml = twinList.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
@@ -769,28 +769,28 @@
                 const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-3xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-5 flex flex-col justify-between gap-4 transition">
-                        <div class="space-y-2">
+                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-4 flex flex-col justify-between gap-3 transition">
+                        <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
-                                <span class="text-xs font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
+                                <span class="text-[11px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
                             </div>
-                            <h3 class="text-lg font-extrabold text-white pt-1">${m.title}</h3>
+                            <h3 class="text-base font-extrabold text-white">${m.title}</h3>
                             <p class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${summary}</p>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-white/10 text-center">
-                            <div class="p-3 rounded-2xl bg-[#121417] border border-white/5">
-                                <div class="text-xl font-extrabold text-white tabular-nums">${months}</div>
-                                <div class="text-[10px] uppercase tracking-wider text-white/50 mt-0.5">${pluralize(months, "Month", "Months")}</div>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
+                                <div class="text-base font-extrabold text-white tabular-nums">${months}</div>
+                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(months, "Month", "Months")}</div>
                             </div>
-                            <div class="p-3 rounded-2xl bg-[#121417] border border-white/5">
-                                <div class="text-xl font-extrabold text-white tabular-nums">${weeks}</div>
-                                <div class="text-[10px] uppercase tracking-wider text-white/50 mt-0.5">${pluralize(weeks, "Week", "Weeks")}</div>
+                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
+                                <div class="text-base font-extrabold text-white tabular-nums">${weeks}</div>
+                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(weeks, "Week", "Weeks")}</div>
                             </div>
-                            <div class="p-3 rounded-2xl bg-[#121417] border border-white/5">
-                                <div class="text-xl font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
-                                <div class="text-[10px] uppercase tracking-wider text-white/50 mt-0.5">${pluralize(days, "Day", "Days")}</div>
+                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
+                                <div class="text-base font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
+                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(days, "Day", "Days")}</div>
                             </div>
                         </div>
                     </article>
@@ -834,6 +834,7 @@
             const twinList = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
+            // MOBILE: Two compact side-by-side small cards, with Anniversary wider below them
             const mobileTwinHtml = twinList.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
@@ -845,13 +846,13 @@
                 const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"}">${m.tag}</span>
-                            <span class="text-[10px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
+                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3 space-y-2 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[9px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"} truncate">${m.tag}</span>
+                            <span class="text-[9px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/50"} truncate">${dateLabel}</span>
                         </div>
-                        <h3 class="text-sm font-extrabold text-white">${m.title}</h3>
-                        <div class="px-3 py-2 rounded-xl bg-[#121417] border ${isToday ? "border-sky-300/45 text-sky-200" : "border-blue-400/25 text-blue-300"} font-mono text-xs font-bold tabular-nums">
+                        <h3 class="text-xs font-extrabold text-white truncate">${m.title}</h3>
+                        <div class="px-2 py-1.5 rounded-xl bg-[#121417] border ${isToday ? "border-sky-300/45 text-sky-200" : "border-blue-400/25 text-blue-300"} font-mono text-[10px] font-bold tabular-nums leading-snug">
                             ${summary}
                         </div>
                     </article>
@@ -871,7 +872,7 @@
             const annivDateLabel = annivToday ? `TODAY • ${formatTargetDateLabel(annivTarget)}` : `${formatTargetDateLabel(annivTarget)} (${annivYear})`;
 
             const mobileAnnivHtml = `
-                <article class="rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
+                <article class="w-full rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">${anniv.tag} • Featured</span>
                         <span class="text-[10px] font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
@@ -902,7 +903,7 @@
             `;
 
             if (domRefs.mPre) {
-                domRefs.mPre.innerHTML = `<div class="space-y-3">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
+                domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
             }
 
             const desktopTwinHtml = twinList.map((m) => {
@@ -916,35 +917,35 @@
                 const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-3xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-5 flex flex-col justify-between gap-4 transition">
-                        <div class="space-y-2">
+                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-4 flex flex-col justify-between gap-3 transition">
+                        <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
-                                <span class="text-xs font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
+                                <span class="text-[11px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
                             </div>
-                            <h3 class="text-lg font-extrabold text-white pt-1">${m.title}</h3>
+                            <h3 class="text-base font-extrabold text-white">${m.title}</h3>
                         </div>
 
-                        <div class="p-3.5 rounded-2xl bg-[#121417] border border-white/10 space-y-3">
-                            <div class="font-mono text-sm font-bold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums text-center">
+                        <div class="p-3 rounded-xl bg-[#121417] border border-white/10 space-y-2">
+                            <div class="font-mono text-xs font-bold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums text-center">
                                 ${summary}
                             </div>
-                            <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
-                                <div class="py-2 rounded-xl bg-[#1E2126]">
-                                    <div class="text-sm font-extrabold text-white tabular-nums">${days}</div>
-                                    <div class="text-[9px] uppercase text-white/45">${pluralize(days, "Day", "Days")}</div>
+                            <div class="grid grid-cols-4 gap-1 text-center font-mono">
+                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
+                                    <div class="text-xs font-extrabold text-white tabular-nums">${days}</div>
+                                    <div class="text-[8px] uppercase text-white/45">${pluralize(days, "Day", "Days")}</div>
                                 </div>
-                                <div class="py-2 rounded-xl bg-[#1E2126]">
-                                    <div class="text-sm font-extrabold text-white tabular-nums">${hours}</div>
-                                    <div class="text-[9px] uppercase text-white/45">${pluralize(parseInt(hours, 10), "Hour", "Hours")}</div>
+                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
+                                    <div class="text-xs font-extrabold text-white tabular-nums">${hours}</div>
+                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(hours, 10), "Hr", "Hrs")}</div>
                                 </div>
-                                <div class="py-2 rounded-xl bg-[#1E2126]">
-                                    <div class="text-sm font-extrabold text-white tabular-nums">${minutes}</div>
-                                    <div class="text-[9px] uppercase text-white/45">${pluralize(parseInt(minutes, 10), "Minute", "Minutes")}</div>
+                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
+                                    <div class="text-xs font-extrabold text-white tabular-nums">${minutes}</div>
+                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(minutes, 10), "Min", "Mins")}</div>
                                 </div>
-                                <div class="py-2 rounded-xl bg-[#1E2126]">
-                                    <div class="text-sm font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${seconds}</div>
-                                    <div class="text-[9px] uppercase text-white/45">${pluralize(parseInt(seconds, 10), "Second", "Seconds")}</div>
+                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
+                                    <div class="text-xs font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${seconds}</div>
+                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(seconds, 10), "Sec", "Secs")}</div>
                                 </div>
                             </div>
                         </div>
