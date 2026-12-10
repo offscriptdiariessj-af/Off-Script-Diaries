@@ -47,47 +47,6 @@
 
         .compact-card {
             transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
-
-        .compact-card.is-drag-locked {
-            touch-action: none;
-        }
-
-        .compact-card img {
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
-
-        .folder-placeholder-slot {
-            opacity: 0.25;
-            border-style: dashed !important;
-            border-color: rgba(96, 165, 250, 0.65) !important;
-        }
-
-        .floating-finger-folder {
-            position: fixed;
-            left: 0;
-            top: 0;
-            z-index: 9999;
-            pointer-events: none;
-            touch-action: none;
-            margin: 0 !important;
-            transform-origin: center center;
-            border: 2px solid #60a5fa !important;
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(96, 165, 250, 0.45);
-            transition: none !important;
-            animation: none !important;
-            will-change: transform;
-        }
-
-        .folder-drop-target {
-            border-color: rgba(52, 211, 153, 0.85) !important;
-            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
         }
 
         #fullscreen-stage {
@@ -392,21 +351,6 @@
         let pendingPermanentId = null;
         let scrollSaveTimer = null;
         let isSyncingFolderOrder = false;
-
-        // Pointer hold-and-drag state for folder sorting
-        let holdTimer = null;
-        let isDraggingFolder = false;
-        let activePointerId = null;
-        let draggedFolderKey = null;
-        let dragTargetFolderKey = null;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let cardWidth = 0;
-        let cardHeight = 0;
-        let floatingCardEl = null;
-        let sourceCardEl = null;
-        let suppressNextFolderClick = false;
-        let docDragListenersAttached = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -1393,10 +1337,6 @@
         }
 
         function selectFolder(folderKey) {
-            if (suppressNextFolderClick) {
-                suppressNextFolderClick = false;
-                return;
-            }
             activeFolderKey = activeFolderKey === folderKey ? null : folderKey;
             scaledItemId = null;
             fullscreenFolderKey = null;
@@ -1498,193 +1438,6 @@
                 fsImg.src = media;
                 fsImg.alt = item.title || "";
             }
-        }
-
-        function clearHoldTimer() {
-            if (holdTimer) {
-                clearTimeout(holdTimer);
-                holdTimer = null;
-            }
-        }
-
-        function destroyFloatingFolder() {
-            if (floatingCardEl && floatingCardEl.parentNode) {
-                floatingCardEl.parentNode.removeChild(floatingCardEl);
-            }
-            floatingCardEl = null;
-            if (sourceCardEl) {
-                sourceCardEl.classList.remove("folder-placeholder-slot", "is-drag-locked");
-            }
-            sourceCardEl = null;
-            activePointerId = null;
-            document.querySelectorAll("[data-folder-card]").forEach(el => {
-                el.classList.remove("folder-drop-target", "is-drag-locked");
-            });
-        }
-
-        // Exact middle of the floating folder sits right at clientX, clientY
-        function positionFloatingCardOnFinger(clientX, clientY) {
-            if (!floatingCardEl) return;
-            const x = clientX - cardWidth / 2;
-            const y = clientY - cardHeight / 2;
-            floatingCardEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        }
-
-        function startFloatingFolder(card, clientX, clientY, pointerId) {
-            const folderKey = card.getAttribute("data-folder-key");
-            if (!folderKey) return;
-
-            const rect = card.getBoundingClientRect();
-            cardWidth = rect.width || 340;
-            cardHeight = rect.height || 240;
-
-            isDraggingFolder = true;
-            activePointerId = pointerId;
-            draggedFolderKey = folderKey;
-            dragTargetFolderKey = folderKey;
-            suppressNextFolderClick = true;
-            sourceCardEl = card;
-
-            card.classList.add("is-drag-locked");
-
-            const clone = card.cloneNode(true);
-            clone.removeAttribute("onclick");
-            clone.querySelectorAll("img, a, button").forEach((el) => {
-                el.setAttribute("draggable", "false");
-                el.style.webkitTouchCallout = "none";
-                el.style.webkitUserSelect = "none";
-            });
-            clone.classList.add("floating-finger-folder");
-            clone.style.width = `${cardWidth}px`;
-            clone.style.height = `${cardHeight}px`;
-            document.body.appendChild(clone);
-            floatingCardEl = clone;
-
-            card.classList.add("folder-placeholder-slot");
-            positionFloatingCardOnFinger(clientX, clientY);
-
-            if (navigator.vibrate) {
-                try { navigator.vibrate(25); } catch {}
-            }
-            setDbStatus("Centered on finger — drag & release", "ok");
-        }
-
-        async function finalizeFolderDrop() {
-            clearHoldTimer();
-            if (!isDraggingFolder) return;
-
-            const fromKey = draggedFolderKey;
-            const toKey = dragTargetFolderKey;
-            isDraggingFolder = false;
-            draggedFolderKey = null;
-            dragTargetFolderKey = null;
-            destroyFloatingFolder();
-
-            if (fromKey && toKey && fromKey !== toKey) {
-                const allFolders = getAllSortedFoldersUnfiltered();
-                const keys = allFolders.map(f => f.key);
-                const fromIdx = keys.indexOf(fromKey);
-                const toIdx = keys.indexOf(toKey);
-                if (fromIdx >= 0 && toIdx >= 0) {
-                    keys.splice(fromIdx, 1);
-                    keys.splice(toIdx, 0, fromKey);
-                    try {
-                        await persistOrderedFolderKeys(keys);
-                        setDbStatus(`Fitted folder at #${toIdx + 1}`, "ok");
-                    } catch (err) {
-                        setDbStatus(formatFirebaseError(err, "Failed to save folder order."), "error");
-                    }
-                }
-            } else {
-                setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
-            }
-
-            setTimeout(() => {
-                suppressNextFolderClick = false;
-            }, 120);
-        }
-
-        function attachDocumentDragListeners() {
-            if (docDragListenersAttached) return;
-            docDragListenersAttached = true;
-
-            document.addEventListener("pointermove", (e) => {
-                if (activePointerId !== null && e.pointerId !== activePointerId) return;
-
-                if (!isDraggingFolder) {
-                    if (holdTimer && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) {
-                        clearHoldTimer();
-                    }
-                    return;
-                }
-
-                e.preventDefault();
-                positionFloatingCardOnFinger(e.clientX, e.clientY);
-
-                if (floatingCardEl) floatingCardEl.style.visibility = "hidden";
-                const hoveredEl = document.elementFromPoint(e.clientX, e.clientY);
-                if (floatingCardEl) floatingCardEl.style.visibility = "visible";
-
-                const targetCard = hoveredEl ? hoveredEl.closest("[data-folder-card]") : null;
-                const targetKey = targetCard ? targetCard.getAttribute("data-folder-key") : null;
-
-                document.querySelectorAll("[data-folder-card]").forEach(el => {
-                    if (el.getAttribute("data-folder-key") !== draggedFolderKey) {
-                        el.classList.remove("folder-drop-target");
-                    }
-                });
-
-                if (targetCard && targetKey && targetKey !== draggedFolderKey) {
-                    dragTargetFolderKey = targetKey;
-                    targetCard.classList.add("folder-drop-target");
-                } else if (targetKey === draggedFolderKey) {
-                    dragTargetFolderKey = draggedFolderKey;
-                }
-            }, { passive: false });
-
-            document.addEventListener("pointerup", (e) => {
-                if (activePointerId !== null && e.pointerId !== activePointerId) return;
-                finalizeFolderDrop();
-            });
-
-            document.addEventListener("pointercancel", (e) => {
-                if (activePointerId !== null && e.pointerId !== activePointerId) return;
-                clearHoldTimer();
-                isDraggingFolder = false;
-                draggedFolderKey = null;
-                dragTargetFolderKey = null;
-                suppressNextFolderClick = false;
-                destroyFloatingFolder();
-            });
-        }
-
-        function attachFolderDragListeners() {
-            attachDocumentDragListeners();
-            if (activeFolderKey || searchInput.value.trim()) return;
-            const cards = feedEl.querySelectorAll("[data-folder-card]");
-            cards.forEach(card => {
-                const folderKey = card.getAttribute("data-folder-key");
-                if (!folderKey) return;
-
-                card.addEventListener("contextmenu", (e) => {
-                    if (e.target.closest("button")) return;
-                    e.preventDefault();
-                });
-
-                card.addEventListener("pointerdown", (e) => {
-                    if (e.target.closest("button")) return;
-                    if (e.pointerType === "mouse" && e.button !== 0) return;
-
-                    dragStartX = e.clientX;
-                    dragStartY = e.clientY;
-                    const pId = e.pointerId;
-                    clearHoldTimer();
-
-                    holdTimer = setTimeout(() => {
-                        startFloatingFolder(card, e.clientX, e.clientY, pId);
-                    }, 400);
-                });
-            });
         }
 
         window.addEventListener("popstate", () => {
@@ -1992,7 +1745,6 @@
             }
 
             feedEl.innerHTML = folders.map(folder => buildFolderCard(folder)).join("");
-            attachFolderDragListeners();
         }
 
         window.addEventListener("scroll", () => {
@@ -2089,7 +1841,6 @@
         );
 
         window.addEventListener("DOMContentLoaded", () => {
-            attachDocumentDragListeners();
             try {
                 history.replaceState({ osdMagAdminBase: true }, "", window.location.href);
                 history.pushState({ osdMagAdminGuard: true }, "", window.location.href);
