@@ -26,21 +26,30 @@
         @keyframes osdRingSpin {
             to { transform: rotate(360deg); }
         }
-        @keyframes osdBottleTilt {
-            0%, 100% { transform: rotate(-20deg); }
-            50% { transform: rotate(-14deg); }
-        }
-        @keyframes osdSprayOut {
+        @keyframes osdSprayJetUp {
             0% {
-                transform: translate3d(0, 0, 0) scale(0.45);
+                transform: translate3d(0, 0, 0) scale(0.35);
                 opacity: 0;
             }
-            20% {
-                opacity: 0.75;
+            18% {
+                opacity: 0.85;
+            }
+            75% {
+                opacity: 0.55;
             }
             100% {
-                transform: translate3d(var(--spray-x, 14px), var(--spray-y, -92px), 0) scale(1.1);
+                transform: translate3d(var(--jet-x, 18px), var(--jet-y, -135px), 0) scale(1.25);
                 opacity: 0;
+            }
+        }
+        @keyframes osdMistStream {
+            0%, 100% {
+                opacity: 0.28;
+                transform: scaleY(0.94);
+            }
+            50% {
+                opacity: 0.55;
+                transform: scaleY(1.06);
             }
         }
         @keyframes osdSidePaperStream {
@@ -59,6 +68,22 @@
                 opacity: 0;
             }
         }
+        @keyframes osdLightEmojiToss {
+            0% {
+                transform: translate3d(0, 12px, 0) rotate(-18deg) scale(0.85);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.55;
+            }
+            85% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translate3d(var(--toss-x, 22px), -56vh, 0) rotate(24deg) scale(1);
+                opacity: 0;
+            }
+        }
 
         .osd-loader-ring {
             animation: osdRingSpin 1.4s linear infinite;
@@ -74,38 +99,49 @@
             transition: color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
         }
 
-        /* Grounded champagne bottle along bottom edge with spray coming out of the mouth */
-        .osd-bottle-station {
+        /* Grounded open-source vector champagne bottle + upward spray plume */
+        .osd-pro-sprayer {
             position: fixed;
             bottom: 66px;
-            left: var(--bottle-left, 18%);
+            left: var(--sprayer-left, 14%);
+            width: 56px;
+            height: 150px;
             pointer-events: none;
             z-index: 25;
         }
         @media (min-width: 768px) {
-            .osd-bottle-station {
+            .osd-pro-sprayer {
                 bottom: 14px;
             }
         }
-        .osd-bottle-body {
-            display: block;
-            font-size: 1.25rem;
-            line-height: 1;
-            opacity: 0.72;
-            transform-origin: 65% 80%;
-            animation: osdBottleTilt 3.2s var(--silk) var(--bottle-delay, 0s) infinite;
-        }
-        .osd-mouth-spray {
+        .osd-pro-bottle-svg {
             position: absolute;
-            top: -2px;
-            left: 68%;
-            width: var(--drop-size, 4px);
-            height: var(--drop-size, 4px);
+            bottom: 0;
+            left: 4px;
+            width: 44px;
+            height: 44px;
+            opacity: 0.85;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+        }
+        .osd-spray-plume-svg {
+            position: absolute;
+            bottom: 34px;
+            left: 12px;
+            width: 42px;
+            height: 108px;
+            transform-origin: 50% 100%;
+            animation: osdMistStream 1.6s var(--silk) var(--plume-delay, 0s) infinite;
+        }
+        .osd-spray-particle {
+            position: absolute;
+            bottom: 38px;
+            left: 28px;
+            width: var(--p-size, 4px);
+            height: var(--p-size, 4px);
             border-radius: 9999px;
-            background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 60%, #60A5FA 100%);
-            pointer-events: none;
+            background: radial-gradient(circle, #FFFFFF 0%, #E0F2FE 55%, #60A5FA 100%);
             will-change: transform, opacity;
-            animation: osdSprayOut var(--spray-dur, 1.35s) var(--spring) var(--spray-delay, 0s) infinite;
+            animation: osdSprayJetUp var(--p-dur, 1.15s) var(--spring) var(--p-delay, 0s) infinite;
         }
         .osd-horn-paper {
             position: fixed;
@@ -119,6 +155,21 @@
             will-change: transform, opacity;
             animation: osdSidePaperStream var(--dur, 3.8s) var(--silk) var(--delay, 0s) infinite;
         }
+        .osd-light-champagne-emoji {
+            position: fixed;
+            bottom: 56px;
+            left: var(--emoji-left, 50%);
+            font-size: 1rem;
+            line-height: 1;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: osdLightEmojiToss var(--toss-dur, 6.2s) var(--silk) var(--toss-delay, 0s) infinite;
+        }
+        @media (min-width: 768px) {
+            .osd-light-champagne-emoji {
+                bottom: 8px;
+            }
+        }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
@@ -126,7 +177,7 @@
 </head>
 <body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
 
-    <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
+    <!-- CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
     <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-25 overflow-hidden" aria-hidden="true"></div>
 
     <!-- PRELOADER -->
@@ -548,43 +599,79 @@
             });
         }
 
-        // Grounded champagne bottles along the bottom with spray coming out of the mouth + side confetti
+        function createVectorBottleSprayer(leftPct, delaySec, gradId) {
+            const container = document.createElement("div");
+            container.className = "osd-pro-sprayer";
+            container.style.setProperty("--sprayer-left", `${leftPct}%`);
+            container.style.setProperty("--plume-delay", `${delaySec}s`);
+
+            // Upward champagne mist plume emerging from the bottle mouth
+            container.innerHTML = `
+                <svg class="osd-spray-plume-svg" viewBox="0 0 64 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="${gradId}" x1="32" y1="138" x2="32" y2="4" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                            <stop offset="45%" stop-color="#BAE6FD" stop-opacity="0.34"/>
+                            <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M27 138 C22 104, 8 66, 3 12 C21 26, 43 26, 61 12 C56 66, 42 104, 37 138 Z" fill="url(#${gradId})"/>
+                    <path d="M30 134 C29 98, 25 60, 22 20" stroke="#F0F9FF" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M34 134 C35 98, 39 60, 42 20" stroke="#E0F2FE" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <svg class="osd-pro-bottle-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g transform="rotate(-18 32 36)">
+                        <rect x="27" y="6" width="10" height="8" rx="2" fill="#FBBF24"/>
+                        <path d="M28 14 H36 L39 24 C42 27 43 31 43 35 V54 C43 56.2 41.2 58 39 58 H25 C22.8 58 21 56.2 21 54 V35 C21 31 22 27 25 24 L28 14 Z" fill="#15803D"/>
+                        <path d="M25 25 H39 L41 34 H23 L25 25 Z" fill="#F8FAFC" fill-opacity="0.92"/>
+                        <rect x="25" y="38" width="14" height="10" rx="2" fill="#FEF3C7" fill-opacity="0.9"/>
+                        <path d="M25 16 H39" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                </svg>
+            `;
+
+            // Fine spraying droplets shooting upward out of the bottle mouth
+            for (let i = 0; i < 7; i++) {
+                const drop = document.createElement("span");
+                drop.className = "osd-spray-particle";
+                const spreadX = (i - 3) * 8 + (leftPct < 50 ? 6 : -4);
+                drop.style.setProperty("--jet-x", `${spreadX}px`);
+                drop.style.setProperty("--jet-y", `${-88 - (i % 3) * 18}px`);
+                drop.style.setProperty("--p-size", `${3 + (i % 3) * 1.5}px`);
+                drop.style.setProperty("--p-dur", `${0.95 + (i % 3) * 0.22}s`);
+                drop.style.setProperty("--p-delay", `${delaySec + i * 0.16}s`);
+                container.appendChild(drop);
+            }
+
+            return container;
+        }
+
+        // Open-source vector bottle sprayers + side confetti + light sparse champagne emojis
         function ensureCelebrationParticles() {
             if (celebrationBuilt || !domRefs.celebrationLayer) return;
             celebrationBuilt = true;
 
             const frag = document.createDocumentFragment();
-            const stations = [
-                { left: 14, delay: "0s" },
-                { left: 82, delay: "1.5s" }
+            frag.appendChild(createVectorBottleSprayer(12, 0, "osdPlumeGradA"));
+            frag.appendChild(createVectorBottleSprayer(82, 0.8, "osdPlumeGradB"));
+
+            // Just 2 sparse champagne emojis tossed lightly without disturbing the view
+            const lightEmojis = [
+                { left: 28, tossX: "-14px", dur: "6.4s", delay: "0.4s" },
+                { left: 72, tossX: "14px", dur: "7.0s", delay: "2.8s" }
             ];
-
-            stations.forEach((st, idx) => {
-                const station = document.createElement("div");
-                station.className = "osd-bottle-station";
-                station.style.setProperty("--bottle-left", `${st.left}%`);
-                station.style.setProperty("--bottle-delay", st.delay);
-
-                const bottle = document.createElement("span");
-                bottle.className = "osd-bottle-body";
-                bottle.textContent = "🍾";
-                station.appendChild(bottle);
-
-                for (let s = 0; s < 5; s++) {
-                    const drop = document.createElement("span");
-                    drop.className = "osd-mouth-spray";
-                    const spreadX = (s - 2) * 10 + (idx === 0 ? 6 : -6);
-                    drop.style.setProperty("--spray-x", `${spreadX}px`);
-                    drop.style.setProperty("--spray-y", `${-76 - (s % 3) * 16}px`);
-                    drop.style.setProperty("--drop-size", `${3.5 + ((s + idx) % 2) * 2}px`);
-                    drop.style.setProperty("--spray-dur", `${1.15 + (s % 3) * 0.25}s`);
-                    drop.style.setProperty("--spray-delay", `${s * 0.24}s`);
-                    station.appendChild(drop);
-                }
-
-                frag.appendChild(station);
+            lightEmojis.forEach((em) => {
+                const span = document.createElement("span");
+                span.className = "osd-light-champagne-emoji";
+                span.textContent = "🍾";
+                span.style.setProperty("--emoji-left", `${em.left}%`);
+                span.style.setProperty("--toss-x", em.tossX);
+                span.style.setProperty("--toss-dur", em.dur);
+                span.style.setProperty("--toss-delay", em.delay);
+                frag.appendChild(span);
             });
 
+            // Party-horn confetti streaming from the side
             const paperColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
             for (let i = 0; i < 10; i++) {
                 const paper = document.createElement("span");
@@ -660,7 +747,6 @@
             }
         }
 
-        // Mount card skeletons once so 1s updates only update text nodes without re-mounting or flickering
         function mountCardStructureOnce() {
             if (cardsMounted) return;
             cardsMounted = true;
