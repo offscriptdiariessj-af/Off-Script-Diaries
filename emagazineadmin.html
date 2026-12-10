@@ -6,6 +6,25 @@
     <title>E-Magazine Admin — Off Script Diaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        html, body {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        img, a, button {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+            -webkit-touch-callout: default;
+        }
+
         @keyframes folderRise {
             0% {
                 opacity: 0.72;
@@ -351,6 +370,20 @@
         let pendingPermanentId = null;
         let scrollSaveTimer = null;
         let isSyncingFolderOrder = false;
+
+        document.addEventListener("contextmenu", (e) => {
+            if (e.target.closest("input, textarea")) return;
+            e.preventDefault();
+        });
+
+        document.addEventListener("dragstart", (e) => {
+            e.preventDefault();
+        });
+
+        document.addEventListener("copy", (e) => {
+            if (e.target.closest("input, textarea")) return;
+            e.preventDefault();
+        });
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
