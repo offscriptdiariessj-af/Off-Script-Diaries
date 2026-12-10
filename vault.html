@@ -30,19 +30,32 @@
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes osdChampagneUp {
+        @keyframes osdChampagneAscend {
             0% {
-                transform: translate3d(0, 18px, 0) rotate(-14deg) scale(0.92);
+                transform: translate3d(0, 24px, 0) rotate(-18deg);
                 opacity: 0;
             }
-            18% {
+            15% {
                 opacity: 0.92;
             }
-            75% {
-                opacity: 0.78;
+            82% {
+                opacity: 0.82;
             }
             100% {
-                transform: translate3d(var(--drift-x, 18px), -82vh, 0) rotate(18deg) scale(1);
+                transform: translate3d(var(--drift-x, 12px), -76vh, 0) rotate(-6deg);
+                opacity: 0;
+            }
+        }
+        @keyframes osdChampagneSprayUp {
+            0% {
+                transform: translate3d(0, 0, 0) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translate3d(var(--spray-x, 10px), -145px, 0) scale(1.15);
                 opacity: 0;
             }
         }
@@ -52,13 +65,13 @@
                 opacity: 0;
             }
             15% {
-                opacity: 0.9;
+                opacity: 0.88;
             }
-            80% {
-                opacity: 0.75;
+            82% {
+                opacity: 0.72;
             }
             100% {
-                transform: translate3d(var(--stream-x, 58vw), var(--stream-y, 26vh), 0) rotate(var(--spin-deg, 260deg)) scale(1.05);
+                transform: translate3d(var(--stream-x, 58vw), var(--stream-y, 24vh), 0) rotate(var(--spin-deg, 240deg)) scale(1.05);
                 opacity: 0;
             }
         }
@@ -67,30 +80,42 @@
             animation: osdRingSpin 1.4s linear infinite;
         }
         .osd-card-enter {
-            animation: osdCardIn 0.45s var(--spring) both;
+            animation: osdCardIn 0.4s var(--spring) both;
         }
         .osd-bento {
-            background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
-            transition: transform 0.25s var(--spring), border-color 0.2s var(--silk);
+            background: linear-gradient(160deg, rgba(30, 33, 38, 0.94) 0%, rgba(21, 24, 29, 0.97) 100%);
+            transition: border-color 0.2s var(--silk);
         }
         .osd-bento:hover {
-            transform: translateY(-1px);
             border-color: rgba(96, 165, 250, 0.35);
         }
         .osd-nav-item {
-            transition: transform 0.18s var(--spring), color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
+            transition: color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
         }
-        .osd-nav-item:active {
-            transform: scale(0.96);
-        }
-        .osd-champagne-piece {
+
+        .osd-bottle-rig {
             position: fixed;
             bottom: -36px;
-            font-size: 1.25rem;
-            line-height: 1;
+            left: var(--bottle-left, 20%);
             pointer-events: none;
             will-change: transform, opacity;
-            animation: osdChampagneUp var(--dur, 4.8s) var(--silk) var(--delay, 0s) infinite;
+            animation: osdChampagneAscend var(--bottle-dur, 5.4s) var(--silk) var(--bottle-delay, 0s) infinite;
+        }
+        .osd-bottle-emoji {
+            display: block;
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+        .osd-spray-droplet {
+            position: absolute;
+            top: -4px;
+            left: 55%;
+            width: var(--drop-size, 5px);
+            height: var(--drop-size, 5px);
+            border-radius: 9999px;
+            background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 55%, #60A5FA 100%);
+            will-change: transform, opacity;
+            animation: osdChampagneSprayUp var(--spray-dur, 1.05s) var(--spring) var(--spray-delay, 0s) infinite;
         }
         .osd-horn-paper {
             position: fixed;
@@ -102,7 +127,7 @@
             background-color: var(--paper-color, #38BDF8);
             pointer-events: none;
             will-change: transform, opacity;
-            animation: osdSidePaperStream var(--dur, 3.4s) var(--silk) var(--delay, 0s) infinite;
+            animation: osdSidePaperStream var(--dur, 3.5s) var(--silk) var(--delay, 0s) infinite;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -111,7 +136,7 @@
 </head>
 <body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
 
-    <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
+    <!-- CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
     <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true"></div>
 
     <!-- PRELOADER -->
@@ -535,22 +560,45 @@
             });
         }
 
-        // Builds lightweight champagne showers from bottom + side party-horn paper confetti
+        // Builds champagne bottles spraying upward + side party-horn paper confetti
         function ensureCelebrationParticles() {
             if (celebrationBuilt || !domRefs.celebrationLayer) return;
             celebrationBuilt = true;
 
             const frag = document.createDocumentFragment();
-            const bottlePositions = [12, 34, 66, 88];
-            bottlePositions.forEach((leftPct, i) => {
+            const bottleConfigs = [
+                { left: 16, driftX: "10px", dur: "5.2s", delay: "0s" },
+                { left: 42, driftX: "-12px", dur: "6.0s", delay: "1.4s" },
+                { left: 68, driftX: "14px", dur: "5.6s", delay: "0.7s" },
+                { left: 86, driftX: "-10px", dur: "6.3s", delay: "2.1s" }
+            ];
+
+            bottleConfigs.forEach((cfg, idx) => {
+                const rig = document.createElement("div");
+                rig.className = "osd-bottle-rig";
+                rig.style.setProperty("--bottle-left", `${cfg.left}%`);
+                rig.style.setProperty("--drift-x", cfg.driftX);
+                rig.style.setProperty("--bottle-dur", cfg.dur);
+                rig.style.setProperty("--bottle-delay", cfg.delay);
+
                 const bottle = document.createElement("span");
-                bottle.className = "osd-champagne-piece";
+                bottle.className = "osd-bottle-emoji";
                 bottle.textContent = "🍾";
-                bottle.style.left = `${leftPct}%`;
-                bottle.style.setProperty("--drift-x", `${i % 2 === 0 ? 14 : -14}px`);
-                bottle.style.setProperty("--dur", `${5.2 + (i % 2) * 1.1}s`);
-                bottle.style.setProperty("--delay", `${i * 1.15}s`);
-                frag.appendChild(bottle);
+                rig.appendChild(bottle);
+
+                // Upward champagne spray droplets emerging from the bottle mouth
+                for (let s = 0; s < 5; s++) {
+                    const drop = document.createElement("span");
+                    drop.className = "osd-spray-droplet";
+                    const spreadX = (s - 2) * 11 + (idx % 2 === 0 ? 4 : -4);
+                    drop.style.setProperty("--spray-x", `${spreadX}px`);
+                    drop.style.setProperty("--drop-size", `${4 + ((s + idx) % 3) * 2}px`);
+                    drop.style.setProperty("--spray-dur", `${0.9 + (s % 3) * 0.22}s`);
+                    drop.style.setProperty("--spray-delay", `${s * 0.18}s`);
+                    rig.appendChild(drop);
+                }
+
+                frag.appendChild(rig);
             });
 
             const paperColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
@@ -565,7 +613,7 @@
                 paper.style.setProperty("--w", `${8 + (i % 3) * 3}px`);
                 paper.style.setProperty("--h", `${4 + (i % 2) * 2}px`);
                 paper.style.setProperty("--paper-color", paperColors[i % paperColors.length]);
-                paper.style.setProperty("--dur", `${3.2 + (i % 4) * 0.55}s`);
+                paper.style.setProperty("--dur", `${3.3 + (i % 4) * 0.55}s`);
                 paper.style.setProperty("--delay", `${(i * 0.35) % 3.2}s`);
                 frag.appendChild(paper);
             }
@@ -642,7 +690,7 @@
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
+                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden min-w-0">
                         <div class="relative h-12 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
@@ -664,7 +712,7 @@
                 : formatCompactCalendar(aCal.months, aCal.weeks, aCal.days);
 
             const mAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
+                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden mt-3">
                     <div class="relative h-24 w-full bg-[#121417]">
                         <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
@@ -707,7 +755,7 @@
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
+                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden">
                         <div class="relative h-16 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
@@ -722,7 +770,7 @@
             }).join("");
 
             const dAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
+                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
                     <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
                         <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
@@ -771,7 +819,7 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-3 space-y-1 min-w-0">
+                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} p-3 space-y-1 min-w-0">
                         <div class="flex items-center justify-between gap-1 text-[10px] text-white/55">
                             <span class="truncate font-semibold text-white">${m.title}</span>
                             <span class="font-mono shrink-0">${formatShortDate(target)}</span>
@@ -791,7 +839,7 @@
                 : formatCompactPrecision(aPre.days, aPre.hours, aPre.minutes, aPre.seconds);
 
             const mAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
+                <div style="animation-delay:100ms" class="osd-card-enter osd-bento w-full rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
                     <div class="space-y-0.5 min-w-0">
                         <div class="flex items-center gap-2">
                             <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
@@ -818,7 +866,7 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-2">
+                    <div style="animation-delay:${idx * 50}ms" class="osd-card-enter osd-bento rounded-2xl border ${isToday ? "border-sky-300/45" : "border-white/10"} p-4 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
                             <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
@@ -831,7 +879,7 @@
             }).join("");
 
             const dAnniv = `
-                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-5 flex items-center justify-between gap-4">
+                <div style="animation-delay:100ms" class="osd-card-enter osd-bento md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/45" : "border-white/10"} p-5 flex items-center justify-between gap-4">
                     <div class="space-y-0.5 min-w-0">
                         <div class="flex items-center gap-2">
                             <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
