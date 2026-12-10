@@ -1,281 +1,264 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>E-Magazine — Off Script Diaries</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>E-Magazine Admin — Off Script Diaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        obsidian: "#0B0D10",
-                        surface: "#121417",
-                        elevated: "#1E2126",
-                        accent: "#3B82F6"
-                    },
-                    fontFamily: {
-                        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"]
-                    }
-                }
-            }
-        };
-    </script>
     <style>
-        :root {
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        @keyframes folderRise {
+            0% {
+                opacity: 0.72;
+                transform: translateY(10px) scale(0.97);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.015);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1.01);
+            }
         }
 
-        html, body {
-            background-color: #0B0D10;
-            color: #FFFFFF;
-            height: 100%;
-            width: 100%;
-            overflow: hidden;
-            overscroll-behavior: none;
-            -webkit-tap-highlight-color: transparent;
+        @keyframes scaledSpotlightIn {
+            0% {
+                opacity: 0.6;
+                transform: translateY(6px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1.01);
+            }
         }
 
-        .editorial-track {
-            display: flex;
-            height: 100%;
-            width: 100%;
-            will-change: transform;
-            transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+        .lead-stage {
+            transform: scale(1.01);
+            transform-origin: center top;
+            animation: folderRise 0.34s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+            will-change: transform, opacity;
         }
 
-        .editorial-track.dragging {
-            transition: none;
+        .scaled-feature-card {
+            transform: scale(1.01);
+            animation: scaledSpotlightIn 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+            will-change: transform, opacity;
         }
 
-        .editorial-slide {
-            flex: 0 0 100%;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
+        .compact-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             user-select: none;
             -webkit-user-select: none;
         }
 
-        /* 9:16 vertical stage sized so frame + below-frame info fit together cleanly on mobile */
-        .frame-9-16 {
-            aspect-ratio: 9 / 16;
-            height: 100%;
-            max-height: 100%;
-            width: auto;
-            max-width: 100%;
-            margin: 0 auto;
+        .compact-card:active {
+            transform: scale(0.98);
         }
 
-        .video-control-deck {
-            background: #121417;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        .folder-dragging {
+            opacity: 0.92;
+            transform: scale(1.02) !important;
+            border-color: rgba(96, 165, 250, 0.85) !important;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+            z-index: 30;
+            position: relative;
         }
 
-        input[type="range"].scrubber-bar {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 4px;
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.16);
-            outline: none;
-            cursor: pointer;
+        .folder-drop-target {
+            border-color: rgba(52, 211, 153, 0.85) !important;
+            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
         }
 
-        input[type="range"].scrubber-bar::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 9999px;
-            background: #60A5FA;
-            border: 2px solid #0B0D10;
-            cursor: pointer;
-        }
-
-        input[type="range"].scrubber-bar::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
-            border-radius: 9999px;
-            background: #60A5FA;
-            border: 2px solid #0B0D10;
-            cursor: pointer;
-        }
-
-        .glass-pill {
-            background: rgba(18, 20, 23, 0.82);
-            backdrop-filter: blur(14px) saturate(140%);
-            -webkit-backdrop-filter: blur(14px) saturate(140%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .glass-dock {
-            background: rgba(18, 20, 23, 0.92);
-            backdrop-filter: blur(18px) saturate(150%);
-            -webkit-backdrop-filter: blur(18px) saturate(150%);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .nav-ctrl-btn {
-            background: rgba(18, 20, 23, 0.78);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
-        }
-
-        .nav-ctrl-btn:active:not(:disabled) {
-            transform: translateY(-50%) scale(0.94);
-        }
-
-        .nav-ctrl-btn:disabled {
-            opacity: 0.25;
-            cursor: not-allowed;
-        }
-
-        @keyframes pulseShimmer {
-            0%, 100% { opacity: 0.45; }
-            50% { opacity: 0.85; }
-        }
-
-        .skeleton-shimmer {
-            animation: pulseShimmer 1.5s ease-in-out infinite;
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        #fullscreen-stage {
+            touch-action: pan-y pinch-zoom;
         }
     </style>
 </head>
-<body class="bg-[#0B0D10] text-white font-sans antialiased">
+<body class="bg-[#121417] text-white font-sans antialiased pb-24">
 
-    <div id="app-shell" style="padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);" class="relative w-full h-dvh flex flex-col bg-[#0B0D10] overflow-hidden">
-
-        <!-- COMPACT MOBILE HEADER -->
-        <header class="shrink-0 z-30 px-3 pt-2 pb-1.5 flex items-center justify-between gap-2 max-w-2xl w-full mx-auto">
-            <a href="index.html#home" class="glass-pill rounded-full pl-1.5 pr-3 h-9 flex items-center gap-2 min-w-0">
-                <img id="mag-logo" src="" alt="Off Script Diaries" class="w-6 h-6 rounded-full object-cover aspect-square border border-blue-400/50 bg-elevated shrink-0" />
-                <span id="mag-brand" class="text-xs font-semibold tracking-tight text-white truncate">Off Script Diaries</span>
+    <header class="sticky top-0 z-40 bg-[#121417]/92 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-md mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
+            <a href="index.html#home" class="flex items-center gap-2 min-w-0">
+                <img id="mag-logo" src="" alt="Brand Logo" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" />
+                <span id="mag-brand" class="text-sm font-bold truncate">Off Script Diaries</span>
             </a>
-
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="toggle-filter-btn" type="button" aria-label="Filter entries" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 active:scale-95 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                    </svg>
+                <button id="new-folder-btn" type="button" class="text-[10px] font-bold uppercase tracking-wider text-blue-300 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30">
+                    + Folder
                 </button>
-
-                <button type="button" onclick="lockRoleSession('magazine')" class="glass-pill h-9 px-3 rounded-full text-[10px] font-semibold uppercase tracking-wider text-blue-400 active:scale-95 transition">
+                <button id="recently-deleted-btn" type="button" class="text-[10px] font-bold uppercase tracking-wider text-amber-300 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">
+                    Recently Deleted (<span id="recently-deleted-count">0</span>)
+                </button>
+                <a href="emagazine.html" class="text-[10px] font-bold uppercase tracking-wider text-white/80 px-2.5 py-1 rounded-full bg-white/10">Viewer</a>
+                <button type="button" onclick="sessionStorage.removeItem('osd_admin_nav_bypass'); lockRoleSession('admin')" class="text-[10px] font-bold uppercase tracking-wider text-blue-400 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 active:scale-95">
                     Lock
                 </button>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <!-- COLLAPSIBLE FILTER BAR -->
-        <div id="filter-drawer" class="hidden shrink-0 z-30 px-3 pb-1.5 max-w-2xl w-full mx-auto">
-            <div class="glass-pill rounded-2xl p-1.5 flex items-center gap-1.5">
-                <input
-                    id="search-posts"
-                    type="search"
-                    autocomplete="off"
-                    placeholder="Search date (dd/mm/yyyy), title, category..."
-                    class="flex-1 h-8 px-3 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-500"
-                />
-                <button id="clear-filter-btn" type="button" class="px-2.5 h-8 rounded-xl text-[11px] font-medium text-white/65 hover:text-white transition">
-                    Reset
-                </button>
+    <main class="max-w-md mx-auto px-3.5 pt-3 space-y-3">
+        <div id="db-status-bar" class="px-3 py-1.5 rounded-xl bg-[#1E2126] border border-white/10 text-[11px] text-white/70 flex items-center justify-between gap-2">
+            <span id="db-status-text" class="truncate">Connecting to Firebase Realtime DB...</span>
+            <span id="db-status-pill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 shrink-0">Realtime DB</span>
+        </div>
+        <input id="search-posts" type="search" placeholder="Search date (dd/mm/yyyy), title, description..." class="w-full h-10 px-3.5 rounded-xl bg-[#1E2126] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+        <div id="magazine-feed" class="space-y-3"></div>
+    </main>
+
+    <!-- IN-APP MODAL (FOLDER CREATE/EDIT, ITEM ADD/EDIT, DELETE CONFIRMATION) -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <!-- FOLDER CREATE / EDIT FORM -->
+        <div id="edit-folder-form" class="hidden w-full max-w-md rounded-2xl bg-[#1E2126] border border-blue-400/40 p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="folder-modal-title" class="text-sm font-extrabold text-blue-400 uppercase tracking-wider">Edit Date Folder</h3>
+                <button id="close-folder-edit-btn" type="button" class="px-2 py-0.5 rounded-lg bg-white/10 text-xs font-bold">✕</button>
             </div>
+            <div id="edit-folder-order-group" class="hidden space-y-1">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] text-white/60">Folder Number (1 to <span id="edit-folder-order-max">1</span>) *</label>
+                    <span class="text-[10px] text-blue-300">Auto-reorders without duplicates</span>
+                </div>
+                <input id="edit-folder-order" type="number" min="1" step="1" placeholder="1" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div id="edit-folder-date-group" class="space-y-1">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] text-white/60">Folder Date *</label>
+                    <span id="edit-folder-date-preview" class="text-[11px] font-mono text-blue-300"></span>
+                </div>
+                <input id="edit-folder-date" type="date" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-white/60">Folder Title</label>
+                <input id="edit-folder-title" type="text" placeholder="Folder title" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-white/60">Folder Cover Picture URL</label>
+                <input id="edit-folder-cover" type="text" placeholder="https://drive.google.com/file/d/..." class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-white/60">Folder Description</label>
+                <textarea id="edit-folder-desc" rows="2" placeholder="Description for this date folder..." class="w-full p-2.5 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <p id="folder-form-error" class="hidden text-[11px] text-rose-400 font-medium"></p>
+            <button id="save-folder-edit-btn" type="button" class="w-full h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">Save Folder</button>
         </div>
 
-        <!-- MAIN 9:16 MEDIA CAROUSEL (NO OVERLAY ON IMAGE OR VIDEO) -->
-        <main id="swipe-viewport" class="relative flex-1 min-h-0 w-full overflow-hidden">
-            <div id="editorial-track" class="editorial-track">
-                <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                    <div class="w-full h-full py-1 px-3 flex items-center justify-center">
-                        <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 skeleton-shimmer flex flex-col items-center justify-center gap-2.5">
-                            <div class="w-8 h-8 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin"></div>
-                            <p class="text-[10px] tracking-widest uppercase text-white/45 font-medium">Loading</p>
-                        </div>
-                    </div>
-                </section>
+        <!-- ITEM ADD / EDIT FORM -->
+        <div id="edit-item-form" class="hidden w-full max-w-md rounded-2xl bg-[#1E2126] border border-emerald-400/40 p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="item-modal-title" class="text-sm font-extrabold text-emerald-400 uppercase tracking-wider">Add Item</h3>
+                <button id="close-item-edit-btn" type="button" class="px-2 py-0.5 rounded-lg bg-white/10 text-xs font-bold">✕</button>
             </div>
-
-            <!-- PREV / NEXT SLIDE BUTTONS -->
-            <button
-                id="prev-slide-btn"
-                type="button"
-                aria-label="Previous slide"
-                class="nav-ctrl-btn fixed left-2 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white shadow-lg shadow-black/50"
-            >
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-            </button>
-
-            <button
-                id="next-slide-btn"
-                type="button"
-                aria-label="Next slide"
-                class="nav-ctrl-btn fixed right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white shadow-lg shadow-black/50"
-            >
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
-        </main>
-
-        <!-- BELOW-FRAME INFO PANEL (COMPLETELY OUTSIDE & BELOW THE 9:16 MEDIA FRAME) -->
-        <section id="below-frame-info" class="shrink-0 w-full max-w-md mx-auto px-3 pt-1.5 pb-1.5">
-            <div class="rounded-2xl bg-[#121417] border border-white/10 px-3.5 py-2">
-                <div class="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider uppercase">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <span id="slide-category" class="text-blue-400 truncate">JOURNAL</span>
-                        <span id="slide-media-badge" class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] text-white/75 font-mono">PHOTO</span>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] text-white/60">Folder Date</label>
+                        <span id="edit-item-date-preview" class="text-[10px] font-mono text-emerald-300"></span>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span id="slide-date" class="text-white/55 font-mono text-[10px]"></span>
-                        <span id="slide-counter" class="text-blue-300 font-mono font-bold">1 / 1</span>
-                    </div>
+                    <input id="edit-item-date" type="date" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
                 </div>
-                <h2 id="slide-title" class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5 truncate">Off Script Diaries</h2>
-                <p id="slide-description" class="text-[11px] text-white/70 leading-snug mt-0.5 line-clamp-2"></p>
+                <div class="space-y-1">
+                    <label class="text-[11px] text-white/60">Type</label>
+                    <select id="edit-item-type" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <option value="image">Image</option>
+                        <option value="video">Video</option>
+                    </select>
+                </div>
             </div>
-        </section>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                    <label class="text-[11px] text-white/60">Title *</label>
+                    <input id="edit-item-title" type="text" placeholder="Photo or video title" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[11px] text-white/60">Category</label>
+                    <input id="edit-item-category" type="text" placeholder="Memory" class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-white/60">Media URL *</label>
+                <input id="edit-item-media" type="text" placeholder="https://drive.google.com/file/d/..." class="w-full h-9 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-white/60">Description</label>
+                <textarea id="edit-item-desc" rows="2" placeholder="Optional note..." class="w-full p-2.5 rounded-xl bg-[#121417] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <p id="item-form-error" class="hidden text-[11px] text-rose-400 font-medium"></p>
+            <button id="save-item-edit-btn" type="button" class="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">Save Item</button>
+        </div>
 
-        <!-- COMPACT MOBILE BOTTOM DOCK -->
-        <div class="shrink-0 glass-dock">
-            <div id="slide-dots" class="max-w-md mx-auto px-4 pt-1.5 pb-0.5 flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-            <nav class="max-w-md mx-auto h-11 grid grid-cols-4 items-center text-center text-[10px] font-medium">
-                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                    <span class="text-xs">⌂</span>
-                    <span>Home</span>
-                </a>
-                <button id="nav-mag-first" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold transition">
-                    <span class="text-xs">◫</span>
-                    <span>Magazine</span>
-                </button>
-                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                    <span class="text-xs">◈</span>
-                    <span>Stats</span>
-                </a>
-                <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
-                    <span class="text-xs">✦</span>
-                    <span>Vault</span>
-                </a>
-            </nav>
+        <!-- IN-APP DELETE CONFIRMATION POPUP -->
+        <div id="delete-confirm-form" class="hidden w-full max-w-sm rounded-2xl bg-[#1E2126] border border-rose-500/50 p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="delete-confirm-title" class="text-sm font-extrabold text-rose-400 uppercase tracking-wider">Delete Folder?</h3>
+                <button id="close-delete-confirm-btn" type="button" class="px-2 py-0.5 rounded-lg bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <p id="delete-confirm-msg" class="text-xs text-white/80 leading-relaxed"></p>
+            <p id="delete-form-error" class="hidden text-[11px] text-rose-400 font-medium"></p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="cancel-delete-folder-btn" type="button" class="h-10 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">Cancel</button>
+                <button id="confirm-delete-folder-btn" type="button" class="h-10 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition">Delete</button>
+            </div>
         </div>
     </div>
+
+    <!-- RECENTLY DELETED MODAL -->
+    <div id="recently-deleted-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md max-h-[82vh] rounded-2xl bg-[#1E2126] border border-amber-400/40 p-4 flex flex-col gap-3 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <div>
+                    <h3 class="text-sm font-extrabold text-amber-300 uppercase tracking-wider">Recently Deleted</h3>
+                    <p id="recently-deleted-subtitle" class="text-[11px] text-white/60">Restore items to their exact spot or delete permanently</p>
+                </div>
+                <button id="close-recently-deleted-btn" type="button" class="px-2 py-0.5 rounded-lg bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button id="restore-all-deleted-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold transition">
+                    Restore All
+                </button>
+                <button id="delete-all-recently-deleted-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/35 text-rose-300 border border-rose-400/30 text-[11px] font-bold transition">
+                    Delete All
+                </button>
+            </div>
+            <div id="recently-deleted-list" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN SWIPEABLE VIEWER (STRICTLY INSIDE SELECTED DATE FOLDER) -->
+    <div id="fullscreen-viewer" class="hidden fixed inset-0 z-50 bg-black/98 backdrop-blur-md flex flex-col justify-between select-none">
+        <div class="px-4 pt-4 pb-2 flex items-center justify-between text-xs text-white/75">
+            <span id="fs-counter" class="font-mono font-semibold text-blue-400">1 / 1</span>
+            <span id="fs-folder-label" class="text-[11px] text-white/55 truncate max-w-[160px]"></span>
+            <button id="fs-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-semibold">✕</button>
+        </div>
+
+        <div id="fullscreen-stage" class="relative flex-1 flex items-center justify-center px-3 overflow-hidden">
+            <img id="fs-image" src="" alt="" class="max-h-[76vh] w-full object-contain rounded-2xl transition-transform duration-200 ease-out" />
+            <iframe id="fs-video" src="" class="hidden w-full aspect-video rounded-2xl border-0 bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+            <button id="fs-prev-btn" type="button" aria-label="Previous item in folder" class="hidden sm:flex absolute left-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">‹</button>
+            <button id="fs-next-btn" type="button" aria-label="Next item in folder" class="hidden sm:flex absolute right-3 w-10 h-10 rounded-full bg-black/60 border border-white/15 items-center justify-center text-white hover:border-blue-400">›</button>
+        </div>
+
+        <div class="px-4 pb-5 pt-2 bg-gradient-to-t from-black via-black/80 to-transparent">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase text-blue-400">
+                <span id="fs-category"></span>
+                <span id="fs-date" class="text-white/55 font-normal"></span>
+            </div>
+            <h3 id="fs-title" class="text-base font-extrabold text-white mt-0.5 truncate"></h3>
+            <p id="fs-caption" class="text-xs text-white/75 mt-1 line-clamp-2 leading-relaxed"></p>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
+        <div class="max-w-md mx-auto h-14 grid grid-cols-4 items-center text-center text-[10px] font-medium">
+            <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">⌂</span><span>Home</span></a>
+            <button id="nav-mag-refresh" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold"><span class="text-xs">✎</span><span>Admin</span></button>
+            <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">◈</span><span>Stats</span></a>
+            <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span class="text-xs">✦</span><span>Vault</span></a>
+        </div>
+    </nav>
 
     <script src="js/store.js"></script>
     <script type="module">
@@ -283,6 +266,9 @@
         import {
             getDatabase,
             ref,
+            set,
+            update,
+            remove,
             onValue
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -302,59 +288,133 @@
 
         const foldersRef = ref(rtdb, "magazineFolders");
         const itemsRef = ref(rtdb, "magazineItems");
-        const authConfigRef = ref(rtdb, "siteAuthConfig");
+        const recentlyDeletedRef = ref(rtdb, "magazineRecentlyDeleted");
 
-        const trackEl = document.getElementById("editorial-track");
-        const viewportEl = document.getElementById("swipe-viewport");
-        const dotsEl = document.getElementById("slide-dots");
+        const MAG_ACTIVE_FOLDER_KEY = "osd_mag_admin_active_folder_v1";
+        const MAG_SCROLL_KEY = "osd_mag_admin_scroll_v1";
 
+        const searchInput = document.getElementById("search-posts");
+        const feedEl = document.getElementById("magazine-feed");
         const logoEl = document.getElementById("mag-logo");
         const brandEl = document.getElementById("mag-brand");
 
-        const prevBtn = document.getElementById("prev-slide-btn");
-        const nextBtn = document.getElementById("next-slide-btn");
+        const dbStatusText = document.getElementById("db-status-text");
+        const dbStatusPill = document.getElementById("db-status-pill");
 
-        const categoryEl = document.getElementById("slide-category");
-        const mediaBadgeEl = document.getElementById("slide-media-badge");
-        const dateEl = document.getElementById("slide-date");
-        const counterEl = document.getElementById("slide-counter");
-        const titleEl = document.getElementById("slide-title");
-        const descEl = document.getElementById("slide-description");
+        const recentlyDeletedBtn = document.getElementById("recently-deleted-btn");
+        const recentlyDeletedCountEl = document.getElementById("recently-deleted-count");
+        const recentlyDeletedModal = document.getElementById("recently-deleted-modal");
+        const recentlyDeletedSubtitle = document.getElementById("recently-deleted-subtitle");
+        const recentlyDeletedList = document.getElementById("recently-deleted-list");
+        const closeRecentlyDeletedBtn = document.getElementById("close-recently-deleted-btn");
+        const restoreAllDeletedBtn = document.getElementById("restore-all-deleted-btn");
+        const deleteAllRecentlyDeletedBtn = document.getElementById("delete-all-recently-deleted-btn");
 
-        const filterDrawerEl = document.getElementById("filter-drawer");
-        const toggleFilterBtn = document.getElementById("toggle-filter-btn");
-        const searchInput = document.getElementById("search-posts");
-        const clearFilterBtn = document.getElementById("clear-filter-btn");
-        const navMagFirstBtn = document.getElementById("nav-mag-first");
+        const editModal = document.getElementById("edit-modal");
+        const editFolderForm = document.getElementById("edit-folder-form");
+        const editItemForm = document.getElementById("edit-item-form");
+        const deleteConfirmForm = document.getElementById("delete-confirm-form");
+
+        const folderModalTitle = document.getElementById("folder-modal-title");
+        const folderFormError = document.getElementById("folder-form-error");
+        const editFolderOrderGroup = document.getElementById("edit-folder-order-group");
+        const editFolderOrderMax = document.getElementById("edit-folder-order-max");
+        const editFolderOrder = document.getElementById("edit-folder-order");
+        const editFolderDateGroup = document.getElementById("edit-folder-date-group");
+        const editFolderDate = document.getElementById("edit-folder-date");
+        const editFolderDatePreview = document.getElementById("edit-folder-date-preview");
+        const editFolderTitle = document.getElementById("edit-folder-title");
+        const editFolderCover = document.getElementById("edit-folder-cover");
+        const editFolderDesc = document.getElementById("edit-folder-desc");
+
+        const itemModalTitle = document.getElementById("item-modal-title");
+        const itemFormError = document.getElementById("item-form-error");
+        const saveItemEditBtn = document.getElementById("save-item-edit-btn");
+        const editItemDate = document.getElementById("edit-item-date");
+        const editItemDatePreview = document.getElementById("edit-item-date-preview");
+        const editItemType = document.getElementById("edit-item-type");
+        const editItemTitle = document.getElementById("edit-item-title");
+        const editItemCategory = document.getElementById("edit-item-category");
+        const editItemMedia = document.getElementById("edit-item-media");
+        const editItemDesc = document.getElementById("edit-item-desc");
+
+        const deleteConfirmTitle = document.getElementById("delete-confirm-title");
+        const deleteConfirmMsg = document.getElementById("delete-confirm-msg");
+        const deleteFormError = document.getElementById("delete-form-error");
+        const confirmDeleteFolderBtn = document.getElementById("confirm-delete-folder-btn");
+
+        const fsViewer = document.getElementById("fullscreen-viewer");
+        const fsStage = document.getElementById("fullscreen-stage");
+        const fsImg = document.getElementById("fs-image");
+        const fsVideo = document.getElementById("fs-video");
+        const fsCounter = document.getElementById("fs-counter");
+        const fsFolderLabel = document.getElementById("fs-folder-label");
+        const fsCategory = document.getElementById("fs-category");
+        const fsDate = document.getElementById("fs-date");
+        const fsTitle = document.getElementById("fs-title");
+        const fsCaption = document.getElementById("fs-caption");
 
         let rtdbFolders = {};
         let rtdbItems = [];
-        let slides = [];
-        let activeIndex = 0;
+        let rtdbRecentlyDeleted = [];
+        let activeFolderKey = sessionStorage.getItem(MAG_ACTIVE_FOLDER_KEY) || null;
+        let scaledItemId = null;
+        let fullscreenFolderKey = null;
+        let fullscreenItemId = null;
+        let editingFolderKey = null;
+        let isCreatingFolder = false;
+        let editingItemId = null;
+        let addingToFolderDate = null;
+        let deleteActionMode = null; // "folder" | "single_item" | "all_folder_items" | "permanent_single" | "permanent_all"
+        let pendingDeleteFolderKey = null;
+        let pendingDeleteItemId = null;
+        let pendingPermanentId = null;
+        let scrollSaveTimer = null;
+        let isSyncingFolderOrder = false;
 
-        let isDragging = false;
+        // Touch-and-hold drag state for folder sorting
+        let holdTimer = null;
+        let isDraggingFolder = false;
+        let draggedFolderKey = null;
+        let dragTargetFolderKey = null;
         let dragStartX = 0;
         let dragStartY = 0;
-        let dragDeltaX = 0;
-        let dragLockedAxis = null;
-        let wheelLockTimer = null;
+        let suppressNextFolderClick = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
             if (!clean) return "";
-            const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
-            const dmy = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-            if (dmy) return `${dmy[1]}/${dmy[2]}/${dmy[3]}`;
+            const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (isoMatch) {
+                return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+            }
+            const dmyMatch = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dmyMatch) {
+                return `${dmyMatch[1]}/${dmyMatch[2]}/${dmyMatch[3]}`;
+            }
             return clean;
         }
 
-        function formatTime(sec = 0) {
-            if (!Number.isFinite(sec) || sec < 0) return "0:00";
-            const total = Math.floor(sec);
-            const mins = Math.floor(total / 60);
-            const rem = total % 60;
-            return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+        function updateDatePreviews() {
+            editFolderDatePreview.textContent = formatDateDDMMYYYY(editFolderDate.value);
+            editItemDatePreview.textContent = formatDateDDMMYYYY(editItemDate.value);
+        }
+
+        function formatFirebaseError(err, fallback) {
+            if (!err) return fallback;
+            const code = err.code ? `[${err.code}] ` : "";
+            return `${code}${err.message || fallback}`;
+        }
+
+        function setDbStatus(msg, mode = "ok") {
+            dbStatusText.textContent = msg;
+            if (mode === "error") {
+                dbStatusPill.textContent = "Error";
+                dbStatusPill.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 shrink-0";
+            } else {
+                dbStatusPill.textContent = "RTDB Live";
+                dbStatusPill.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 shrink-0";
+            }
         }
 
         function escapeHtml(str = "") {
@@ -367,7 +427,7 @@
             }[ch]));
         }
 
-        function extractDriveId(rawUrl = "") {
+        function extractDriveFileId(rawUrl = "") {
             const url = String(rawUrl || "").trim();
             if (!url) return "";
             const patterns = [
@@ -376,645 +436,1609 @@
                 /[?&]id=([a-zA-Z0-9_-]+)/,
                 /\/thumbnail\?id=([a-zA-Z0-9_-]+)/
             ];
-            for (const pattern of patterns) {
-                const match = url.match(pattern);
+            for (const re of patterns) {
+                const match = url.match(re);
                 if (match && match[1]) return match[1];
             }
             return "";
         }
 
-        function extractYouTubeId(rawUrl = "") {
-            const url = String(rawUrl || "").trim();
-            if (!url) return "";
-            const patterns = [
-                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/,
-                /[?&]v=([a-zA-Z0-9_-]{6,})/
-            ];
-            for (const pattern of patterns) {
-                const match = url.match(pattern);
-                if (match && match[1]) return match[1];
-            }
-            return "";
-        }
-
-        function extractVimeoId(rawUrl = "") {
-            const url = String(rawUrl || "").trim();
-            if (!url) return "";
-            const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-            return match && match[1] ? match[1] : "";
-        }
-
-        function resolveMedia(rawUrl = "", mediaType = "image") {
+        function resolveMediaSrc(rawUrl, mediaType = "image") {
             const cleaned = String(rawUrl || "").trim();
-            if (!cleaned) {
-                return { kind: "empty", src: "", poster: "", fallbackSrc: "" };
-            }
+            if (!cleaned) return "";
 
             let parsed = cleaned;
             if (typeof parseDriveMedia === "function") {
-                const storeVal = parseDriveMedia(cleaned, mediaType);
-                if (storeVal && typeof storeVal === "string") {
-                    parsed = storeVal.trim();
+                const storeResult = parseDriveMedia(cleaned, mediaType);
+                if (storeResult && typeof storeResult === "string") {
+                    parsed = storeResult.trim();
                 }
             }
 
-            const ytId = extractYouTubeId(cleaned) || extractYouTubeId(parsed);
-            if (mediaType === "video" && ytId) {
-                return {
-                    kind: "embed",
-                    src: `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`,
-                    poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-                    fallbackSrc: ""
-                };
-            }
-
-            const vimeoId = extractVimeoId(cleaned) || extractVimeoId(parsed);
-            if (mediaType === "video" && vimeoId) {
-                return {
-                    kind: "embed",
-                    src: `https://player.vimeo.com/video/${vimeoId}?title=0&byline=0&portrait=0`,
-                    poster: "",
-                    fallbackSrc: ""
-                };
-            }
-
-            const driveId = extractDriveId(cleaned) || extractDriveId(parsed);
-            if (mediaType === "video") {
+            if (mediaType !== "video") {
+                const driveId = extractDriveFileId(cleaned) || extractDriveFileId(parsed);
                 if (driveId) {
-                    return {
-                        kind: "embed",
-                        src: `https://drive.google.com/file/d/${driveId}/preview`,
-                        poster: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`,
-                        fallbackSrc: ""
-                    };
+                    return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
                 }
-                return {
-                    kind: "video",
-                    src: parsed,
-                    poster: "",
-                    fallbackSrc: ""
-                };
             }
+            return parsed;
+        }
 
+        function handleImgFallback(imgEl, originalUrl) {
+            if (!imgEl || imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = "1";
+            const driveId = extractDriveFileId(originalUrl || imgEl.dataset.rawSrc || imgEl.src);
             if (driveId) {
-                return {
-                    kind: "image",
-                    src: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
-                    poster: "",
-                    fallbackSrc: `https://lh3.googleusercontent.com/d/${driveId}`
+                imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+                imgEl.onerror = () => {
+                    imgEl.style.display = "none";
                 };
-            }
-
-            return {
-                kind: "image",
-                src: parsed,
-                poster: "",
-                fallbackSrc: ""
-            };
-        }
-
-        function handleMediaImgError(imgEl) {
-            if (!imgEl) return;
-            const fallback = imgEl.dataset.fallbackSrc || "";
-            if (fallback && !imgEl.dataset.triedFallback) {
-                imgEl.dataset.triedFallback = "1";
-                imgEl.src = fallback;
                 return;
             }
-            imgEl.classList.add("hidden");
-            const placeholder = imgEl.parentElement?.querySelector(".media-fallback-box");
-            if (placeholder) placeholder.classList.remove("hidden");
+            imgEl.style.display = "none";
         }
 
-        function buildSlidesList(queryText = "") {
-            const q = String(queryText || "").trim().toLowerCase();
-            const list = [];
-
-            if (Array.isArray(rtdbItems) && rtdbItems.length) {
-                rtdbItems.forEach((item, idx) => {
-                    const folderMeta = item.date && rtdbFolders[item.date] ? rtdbFolders[item.date] : {};
-                    list.push({
-                        id: item.id || `item-${idx}`,
-                        date: item.date || "",
-                        dateFormatted: formatDateDDMMYYYY(item.date || ""),
-                        folderTitle: folderMeta.title || "",
-                        mediaType: item.mediaType === "video" ? "video" : "image",
-                        title: item.title || folderMeta.title || formatDateDDMMYYYY(item.date) || "Untitled Story",
-                        category: item.category || "JOURNAL",
-                        mediaUrl: item.mediaUrl || folderMeta.coverUrl || "",
-                        description: item.description || folderMeta.description || ""
-                    });
-                });
+        function syncFolderStorage() {
+            if (activeFolderKey) {
+                sessionStorage.setItem(MAG_ACTIVE_FOLDER_KEY, activeFolderKey);
             } else {
-                const folderEntries = Object.values(rtdbFolders || {}).sort((a, b) =>
-                    String(b.date || "").localeCompare(String(a.date || ""))
-                );
-                folderEntries.forEach((folder, idx) => {
-                    if (!folder.coverUrl && !folder.title && !folder.description) return;
-                    list.push({
-                        id: folder.date || `folder-${idx}`,
-                        date: folder.date || "",
-                        dateFormatted: formatDateDDMMYYYY(folder.date || ""),
-                        folderTitle: folder.title || "",
-                        mediaType: "image",
-                        title: folder.title || formatDateDDMMYYYY(folder.date) || "Edition",
-                        category: "EDITION",
-                        mediaUrl: folder.coverUrl || "",
-                        description: folder.description || ""
+                sessionStorage.removeItem(MAG_ACTIVE_FOLDER_KEY);
+            }
+        }
+
+        function ensureBackAnchor() {
+            try {
+                history.pushState({ osdMagAdminGuard: true }, "", window.location.href);
+            } catch {}
+        }
+
+        // Canonical folder ordering:
+        // 1. Folders with valid positive numeric `order` sort ascending (1, 2, 3...)
+        // 2. Unordered folders sort oldest first (ascending date key, then createdAtMs) so oldest is #1 and new folders go below old ones
+        function getAllSortedFoldersUnfiltered() {
+            const map = new Map();
+
+            Object.entries(rtdbFolders).forEach(([dateKey, meta]) => {
+                const cleanKey = (meta?.date || dateKey || "").trim();
+                if (!cleanKey) return;
+                const parsedOrder = Number(meta?.order);
+                map.set(cleanKey, {
+                    key: cleanKey,
+                    dateDisplay: formatDateDDMMYYYY(cleanKey),
+                    folderTitle: (meta?.title || "").trim() || formatDateDDMMYYYY(cleanKey),
+                    folderDescription: (meta?.description || "").trim(),
+                    coverUrl: (meta?.coverUrl || "").trim(),
+                    order: Number.isFinite(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : null,
+                    createdAtMs: Number(meta?.createdAtMs || 0),
+                    items: []
+                });
+            });
+
+            rtdbItems.forEach((item, index) => {
+                const rawDate = (item.date || "").trim();
+                const dateKey = rawDate || `undated-${index}`;
+                const dateDisplay = rawDate ? formatDateDDMMYYYY(rawDate) : "Undated";
+                if (!map.has(dateKey)) {
+                    const meta = rtdbFolders[dateKey] || {};
+                    const parsedOrder = Number(meta?.order);
+                    map.set(dateKey, {
+                        key: dateKey,
+                        dateDisplay,
+                        folderTitle: (meta.title || "").trim() || dateDisplay,
+                        folderDescription: (meta.description || "").trim(),
+                        coverUrl: (meta.coverUrl || "").trim(),
+                        order: Number.isFinite(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : null,
+                        createdAtMs: Number(meta?.createdAtMs || 0),
+                        items: []
                     });
-                });
-            }
-
-            if (!q) return list;
-
-            return list.filter(entry =>
-                entry.title.toLowerCase().includes(q) ||
-                entry.description.toLowerCase().includes(q) ||
-                entry.category.toLowerCase().includes(q) ||
-                entry.date.toLowerCase().includes(q) ||
-                entry.dateFormatted.toLowerCase().includes(q) ||
-                entry.folderTitle.toLowerCase().includes(q)
-            );
-        }
-
-        function renderSlideFrameHtml(slide, isFirstFrame = false) {
-            const media = resolveMedia(slide.mediaUrl, slide.mediaType);
-            const safeTitle = escapeHtml(slide.title);
-            const loadingAttr = isFirstFrame ? "eager" : "lazy";
-
-            if (media.kind === "embed") {
-                return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-xl shadow-black/70 flex flex-col">
-                        <div class="flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden">
-                            <iframe
-                                src="${escapeHtml(media.src)}"
-                                title="${safeTitle}"
-                                class="w-full h-full border-0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                                allowfullscreen
-                            ></iframe>
-                        </div>
-                        <div class="video-control-deck px-3 py-2 flex items-center justify-between text-[10px] text-white/70 shrink-0">
-                            <span class="font-mono uppercase tracking-wider text-blue-400">External Player</span>
-                            <span class="text-white/50 truncate max-w-[60%]">${safeTitle}</span>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (media.kind === "video") {
-                return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-[#121417] border border-white/10 shadow-xl shadow-black/70 flex flex-col">
-                        <div class="flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden">
-                            <video
-                                src="${escapeHtml(media.src)}"
-                                ${media.poster ? `poster="${escapeHtml(media.poster)}"` : ""}
-                                playsinline
-                                preload="${isFirstFrame ? "metadata" : "none"}"
-                                class="magazine-video-el max-w-full max-h-full w-auto h-auto object-contain"
-                            ></video>
-                        </div>
-                        <div class="video-control-deck px-2.5 py-2 flex items-center gap-2 shrink-0">
-                            <button type="button" data-action="play-toggle" aria-label="Play or pause video" class="w-7 h-7 rounded-full bg-blue-500 active:bg-blue-400 text-white flex items-center justify-center shrink-0 transition">
-                                <svg data-icon="play" class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z" />
-                                </svg>
-                                <svg data-icon="pause" class="w-3 h-3 hidden" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                                </svg>
-                            </button>
-
-                            <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek video" class="scrubber-bar flex-1 min-w-0" />
-
-                            <span data-role="time" class="text-[9px] font-mono text-white/75 shrink-0">0:00 / 0:00</span>
-
-                            <button type="button" data-action="mute-toggle" aria-label="Mute or unmute video" class="w-7 h-7 rounded-full bg-white/10 active:bg-white/15 text-white/85 flex items-center justify-center shrink-0 transition">
-                                <svg data-icon="unmuted" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
-                                </svg>
-                                <svg data-icon="muted" class="w-3.5 h-3.5 hidden text-white/50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (media.kind === "image") {
-                return `
-                    <div class="frame-9-16 rounded-3xl overflow-hidden bg-black border border-white/10 shadow-xl shadow-black/70 flex items-center justify-center">
-                        <img
-                            src="${escapeHtml(media.src)}"
-                            data-fallback-src="${escapeHtml(media.fallbackSrc)}"
-                            onerror="handleMediaImgError(this)"
-                            alt="${safeTitle}"
-                            loading="${loadingAttr}"
-                            draggable="false"
-                            class="max-w-full max-h-full w-auto h-auto object-contain"
-                        />
-                        <div class="media-fallback-box hidden flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-                            <span class="text-xs uppercase tracking-widest text-white/45 font-semibold">Media Unavailable</span>
-                            <p class="text-sm font-semibold text-white">${safeTitle}</p>
-                        </div>
-                    </div>
-                `;
-            }
-
-            return `
-                <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2">
-                    <span class="text-[11px] uppercase tracking-widest text-blue-400 font-bold">${escapeHtml(slide.category)}</span>
-                    <h3 class="text-base font-bold text-white">${safeTitle}</h3>
-                    ${slide.description ? `<p class="text-xs text-white/70 leading-relaxed">${escapeHtml(slide.description)}</p>` : ""}
-                </div>
-            `;
-        }
-
-        function bindVideoPlayers() {
-            const containers = trackEl.querySelectorAll(".frame-9-16");
-            containers.forEach(container => {
-                const video = container.querySelector("video.magazine-video-el");
-                const deck = container.querySelector(".video-control-deck");
-                if (!video || !deck) return;
-
-                const playBtn = deck.querySelector('[data-action="play-toggle"]');
-                const playIcon = deck.querySelector('[data-icon="play"]');
-                const pauseIcon = deck.querySelector('[data-icon="pause"]');
-                const scrubber = deck.querySelector("input.scrubber-bar");
-                const timeLabel = deck.querySelector('[data-role="time"]');
-                const muteBtn = deck.querySelector('[data-action="mute-toggle"]');
-                const unmutedIcon = deck.querySelector('[data-icon="unmuted"]');
-                const mutedIcon = deck.querySelector('[data-icon="muted"]');
-
-                let isSeeking = false;
-
-                function syncPlayState() {
-                    const paused = video.paused;
-                    playIcon?.classList.toggle("hidden", !paused);
-                    pauseIcon?.classList.toggle("hidden", paused);
                 }
+                map.get(dateKey).items.push(item);
+            });
 
-                function syncMuteState() {
-                    const muted = video.muted;
-                    unmutedIcon?.classList.toggle("hidden", muted);
-                    mutedIcon?.classList.toggle("hidden", !muted);
+            const list = Array.from(map.values());
+            list.sort((a, b) => {
+                const aHas = a.order !== null;
+                const bHas = b.order !== null;
+                if (aHas && bHas && a.order !== b.order) {
+                    return a.order - b.order;
                 }
-
-                function syncProgress() {
-                    if (!isSeeking && Number.isFinite(video.duration) && video.duration > 0) {
-                        scrubber.value = String((video.currentTime / video.duration) * 100);
-                    }
-                    if (timeLabel) {
-                        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-                    }
+                if (aHas !== bHas) {
+                    return aHas ? -1 : 1;
                 }
+                // Default: oldest folder first, newer folder below
+                const dateCmp = a.key.localeCompare(b.key);
+                if (dateCmp !== 0) return dateCmp;
+                return a.createdAtMs - b.createdAtMs;
+            });
 
-                playBtn?.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    if (video.paused) {
-                        video.play().catch(() => {});
-                    } else {
-                        video.pause();
-                    }
-                });
-
-                muteBtn?.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    video.muted = !video.muted;
-                    syncMuteState();
-                });
-
-                scrubber?.addEventListener("pointerdown", (e) => {
-                    e.stopPropagation();
-                    isSeeking = true;
-                });
-
-                scrubber?.addEventListener("input", (e) => {
-                    e.stopPropagation();
-                    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-                    const pct = Number(scrubber.value) / 100;
-                    video.currentTime = pct * video.duration;
-                    if (timeLabel) {
-                        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-                    }
-                });
-
-                scrubber?.addEventListener("pointerup", (e) => {
-                    e.stopPropagation();
-                    isSeeking = false;
-                });
-
-                video.addEventListener("play", syncPlayState);
-                video.addEventListener("pause", syncPlayState);
-                video.addEventListener("ended", syncPlayState);
-                video.addEventListener("loadedmetadata", syncProgress);
-                video.addEventListener("timeupdate", syncProgress);
-                video.addEventListener("volumechange", syncMuteState);
-
-                syncPlayState();
-                syncMuteState();
-                syncProgress();
+            return list.map((folder, idx) => {
+                const fallbackMedia = folder.items[0] ? folder.items[0].mediaUrl : "";
+                const resolvedCover = folder.coverUrl || fallbackMedia;
+                const resolvedTitle = folder.folderTitle || (folder.items[0] && folder.items[0].title) || folder.dateDisplay;
+                const resolvedDesc = folder.folderDescription || "";
+                return {
+                    ...folder,
+                    displayNumber: idx + 1,
+                    resolvedCover,
+                    resolvedTitle,
+                    resolvedDesc
+                };
             });
         }
 
-        function pauseInactiveVideos() {
-            const slideEls = trackEl.querySelectorAll(".editorial-slide");
-            slideEls.forEach((slideEl, idx) => {
-                if (idx === activeIndex) return;
-                const vid = slideEl.querySelector("video");
-                if (vid && !vid.paused) {
-                    vid.pause();
-                }
+        // Persist contiguous 1..N ordering to Firebase so duplicates never exist and viewer sees exact Admin order
+        async function persistOrderedFolderKeys(orderedKeys, customMetadataMap = {}) {
+            const updates = {};
+            const now = Date.now();
+            orderedKeys.forEach((key, index) => {
+                const newOrder = index + 1;
+                const existing = customMetadataMap[key] || rtdbFolders[key] || {
+                    date: key,
+                    title: formatDateDDMMYYYY(key),
+                    coverUrl: "",
+                    description: "",
+                    createdAtMs: now
+                };
+                updates[`magazineFolders/${key}`] = {
+                    date: existing.date || key,
+                    title: existing.title || "",
+                    coverUrl: existing.coverUrl || "",
+                    description: existing.description || "",
+                    order: newOrder,
+                    createdAtMs: Number(existing.createdAtMs || now),
+                    updatedAtMs: now
+                };
             });
+            if (Object.keys(updates).length > 0) {
+                isSyncingFolderOrder = true;
+                try {
+                    await update(ref(rtdb), updates);
+                } finally {
+                    isSyncingFolderOrder = false;
+                }
+            }
         }
 
-        function updateHUD() {
-            if (!slides.length) {
-                counterEl.textContent = "0 / 0";
-                categoryEl.textContent = "OFF SCRIPT DIARIES";
-                mediaBadgeEl.textContent = "EMPTY";
-                dateEl.textContent = "";
-                titleEl.textContent = "No matching entries found";
-                descEl.textContent = "Try clearing your search filter.";
-                prevBtn.disabled = true;
-                nextBtn.disabled = true;
-                dotsEl.innerHTML = "";
+        // Ensure any folders missing explicit contiguous 1..N order in Firebase get normalized once
+        async function ensureFirebaseFolderNumbersNormalized() {
+            if (isSyncingFolderOrder) return;
+            const allFolders = getAllSortedFoldersUnfiltered();
+            if (!allFolders.length) return;
+
+            let needsSync = false;
+            const seenOrders = new Set();
+            for (let i = 0; i < allFolders.length; i++) {
+                const f = allFolders[i];
+                const rawMeta = rtdbFolders[f.key];
+                if (!rawMeta || Number(rawMeta.order) !== i + 1 || seenOrders.has(Number(rawMeta.order))) {
+                    needsSync = true;
+                    break;
+                }
+                seenOrders.add(Number(rawMeta.order));
+            }
+
+            if (needsSync) {
+                try {
+                    await persistOrderedFolderKeys(allFolders.map(f => f.key));
+                } catch {
+                    // Ignore background normalization failure if offline/read-only
+                }
+            }
+        }
+
+        function closeRecentlyDeletedModal() {
+            recentlyDeletedModal.classList.add("hidden");
+        }
+
+        function updateRecentlyDeletedBadge() {
+            recentlyDeletedCountEl.textContent = String(rtdbRecentlyDeleted.length);
+        }
+
+        function renderRecentlyDeletedList() {
+            updateRecentlyDeletedBadge();
+            if (!rtdbRecentlyDeleted.length) {
+                recentlyDeletedSubtitle.textContent = "No recently deleted items";
+                restoreAllDeletedBtn.disabled = true;
+                deleteAllRecentlyDeletedBtn.disabled = true;
+                restoreAllDeletedBtn.className = "px-3 py-1.5 rounded-xl bg-white/5 text-white/35 border border-white/10 text-[11px] font-bold cursor-not-allowed";
+                deleteAllRecentlyDeletedBtn.className = "px-3 py-1.5 rounded-xl bg-white/5 text-white/35 border border-white/10 text-[11px] font-bold cursor-not-allowed";
+                recentlyDeletedList.innerHTML = `<div class="p-5 rounded-xl bg-[#121417]/80 text-center text-xs text-white/50">Recently Deleted is empty.</div>`;
                 return;
             }
 
-            activeIndex = Math.max(0, Math.min(activeIndex, slides.length - 1));
-            const current = slides[activeIndex];
+            recentlyDeletedSubtitle.textContent = `${rtdbRecentlyDeleted.length} item(s) in Recently Deleted`;
+            restoreAllDeletedBtn.disabled = false;
+            deleteAllRecentlyDeletedBtn.disabled = false;
+            restoreAllDeletedBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold transition";
+            deleteAllRecentlyDeletedBtn.className = "px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/35 text-rose-300 border border-rose-400/30 text-[11px] font-bold transition";
 
-            counterEl.textContent = `${activeIndex + 1} / ${slides.length}`;
-            categoryEl.textContent = current.category || "JOURNAL";
-            mediaBadgeEl.textContent = current.mediaType === "video" ? "VIDEO" : "PHOTO";
-            dateEl.textContent = current.dateFormatted || "";
-            titleEl.textContent = current.title || "";
-            descEl.textContent = current.description || "";
+            recentlyDeletedList.innerHTML = rtdbRecentlyDeleted.map(entry => {
+                const item = entry.item || {};
+                const rawUrl = item.mediaUrl || "";
+                const media = resolveMediaSrc(rawUrl, item.mediaType);
+                const safeEntryId = escapeHtml(entry.trashId);
+                const safeTitle = escapeHtml(item.title || "Untitled");
+                const safeCategory = escapeHtml(item.category || "Memory");
+                const safeDate = escapeHtml(formatDateDDMMYYYY(entry.originalFolderKey || item.date || ""));
+                const safeDesc = escapeHtml(item.description || "");
+                const thumbHtml = item.mediaType === "video"
+                    ? `<div class="w-16 h-16 rounded-xl bg-black flex items-center justify-center text-[10px] font-bold text-blue-400 shrink-0">▶ VIDEO</div>`
+                    : `<img src="${escapeHtml(media)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" class="w-16 h-16 rounded-xl object-cover bg-black shrink-0" />`;
 
-            prevBtn.disabled = slides.length <= 1;
-            nextBtn.disabled = slides.length <= 1;
-
-            const maxDots = 16;
-            if (slides.length <= maxDots) {
-                dotsEl.innerHTML = slides.map((_, idx) => {
-                    const active = idx === activeIndex;
-                    return `<button type="button" data-dot-index="${idx}" aria-label="Go to slide ${idx + 1}" class="h-1.5 rounded-full transition-all duration-200 ${active ? "w-5 bg-blue-400" : "w-1.5 bg-white/25 hover:bg-white/50"}"></button>`;
-                }).join("");
-            } else {
-                dotsEl.innerHTML = `<span class="text-[10px] font-mono text-white/55 tracking-wider">SLIDE ${activeIndex + 1} OF ${slides.length}</span>`;
-            }
-        }
-
-        function applyTransform(offsetPx = 0, immediate = false) {
-            if (immediate) {
-                trackEl.classList.add("dragging");
-            } else {
-                trackEl.classList.remove("dragging");
-            }
-            const basePercent = -activeIndex * 100;
-            if (offsetPx !== 0) {
-                trackEl.style.transform = `translate3d(calc(${basePercent}% + ${offsetPx}px), 0, 0)`;
-            } else {
-                trackEl.style.transform = `translate3d(${basePercent}%, 0, 0)`;
-            }
-        }
-
-        function goToSlide(targetIndex) {
-            if (!slides.length) {
-                activeIndex = 0;
-                applyTransform(0, true);
-                updateHUD();
-                return;
-            }
-
-            activeIndex = (targetIndex + slides.length) % slides.length;
-            pauseInactiveVideos();
-            applyTransform(0, false);
-            updateHUD();
-        }
-
-        function renderStage({ keepIndex = true } = {}) {
-            const brandData = typeof getOSDData === "function" ? getOSDData().brand : null;
-            const brandLogoSrc = resolveMedia(brandData?.logoUrl || "", "image").src;
-            if (brandLogoSrc) {
-                logoEl.src = brandLogoSrc;
-            }
-            brandEl.textContent = brandData?.siteName || "Off Script Diaries";
-
-            slides = buildSlidesList(searchInput.value);
-
-            if (!keepIndex) {
-                activeIndex = 0;
-            } else if (activeIndex >= slides.length) {
-                activeIndex = Math.max(0, slides.length - 1);
-            }
-
-            if (!slides.length) {
-                trackEl.innerHTML = `
-                    <section class="editorial-slide bg-[#0B0D10]" data-index="0">
-                        <div class="w-full h-full py-1 px-3 flex items-center justify-center">
-                            <div class="frame-9-16 rounded-3xl bg-[#121417] border border-white/10 text-center px-6 flex flex-col items-center justify-center gap-2">
-                                <p class="text-sm font-semibold text-white">No Magazine Entries Found</p>
-                                <p class="text-xs text-white/55">No photos or videos match your current filter.</p>
+                return `
+                    <div class="p-2.5 rounded-xl bg-[#121417]/90 border border-white/10 flex items-center gap-2.5">
+                        ${thumbHtml}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1 text-[10px] font-bold uppercase text-amber-300">
+                                <span class="truncate">${safeCategory}</span>
+                                <span class="text-white/50 font-mono shrink-0">${safeDate}</span>
+                            </div>
+                            <div class="text-xs font-bold text-white truncate mt-0.5">${safeTitle}</div>
+                            ${safeDesc ? `<div class="text-[11px] text-white/60 truncate mt-0.5">${safeDesc}</div>` : ""}
+                            <div class="flex items-center gap-1.5 mt-2">
+                                <button type="button" onclick="restoreDeletedItem('${safeEntryId}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold transition">
+                                    Restore
+                                </button>
+                                <button type="button" onclick="openPermanentDeleteItemModal('${safeEntryId}')" class="px-2.5 py-1 rounded-lg bg-rose-600/25 hover:bg-rose-600/35 text-rose-300 border border-rose-400/30 text-[10px] font-bold transition">
+                                    Delete
+                                </button>
                             </div>
                         </div>
-                    </section>
-                `;
-                applyTransform(0, true);
-                updateHUD();
+                    </div>`;
+            }).join("");
+        }
+
+        function openRecentlyDeletedModal() {
+            renderRecentlyDeletedList();
+            recentlyDeletedModal.classList.remove("hidden");
+        }
+
+        function closeEditModal() {
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteActionMode = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+            editFolderOrderGroup.classList.add("hidden");
+            editFolderDateGroup.classList.remove("hidden");
+            folderFormError.classList.add("hidden");
+            itemFormError.classList.add("hidden");
+            deleteFormError.classList.add("hidden");
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.add("hidden");
+            editModal.classList.add("hidden");
+        }
+
+        function openNewFolderModal() {
+            editingFolderKey = null;
+            isCreatingFolder = true;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteActionMode = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+            folderFormError.classList.add("hidden");
+
+            folderModalTitle.textContent = "Create Date Folder";
+            editFolderOrderGroup.classList.add("hidden");
+            editFolderDateGroup.classList.remove("hidden");
+            editFolderDate.readOnly = false;
+            editFolderDate.disabled = false;
+            editFolderDate.value = new Date().toISOString().slice(0, 10);
+            editFolderTitle.value = "";
+            editFolderCover.value = "";
+            editFolderDesc.value = "";
+            updateDatePreviews();
+
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.add("hidden");
+            editFolderForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        // Folder Edit edits folder details AND folder number (1..N) with automatic re-sorting and no duplicates
+        function openEditFolderModal(event, folderKey) {
+            event.stopPropagation();
+            const allFolders = getAllSortedFoldersUnfiltered();
+            const currentIdx = allFolders.findIndex(f => f.key === folderKey);
+            const currentNumber = currentIdx >= 0 ? currentIdx + 1 : 1;
+            const totalFolders = Math.max(1, allFolders.length);
+
+            const meta = rtdbFolders[folderKey] || {};
+            editingFolderKey = folderKey;
+            isCreatingFolder = false;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteActionMode = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+            folderFormError.classList.add("hidden");
+
+            folderModalTitle.textContent = `Edit Folder #${currentNumber} (${formatDateDDMMYYYY(folderKey)})`;
+            editFolderOrderGroup.classList.remove("hidden");
+            editFolderOrderMax.textContent = String(totalFolders);
+            editFolderOrder.min = "1";
+            editFolderOrder.max = String(totalFolders);
+            editFolderOrder.value = String(currentNumber);
+
+            editFolderDateGroup.classList.add("hidden");
+            editFolderDate.value = /^\d{4}-\d{2}-\d{2}$/.test(folderKey) ? folderKey : "";
+            editFolderTitle.value = meta.title || "";
+            editFolderCover.value = meta.coverUrl || "";
+            editFolderDesc.value = meta.description || "";
+            updateDatePreviews();
+
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.add("hidden");
+            editFolderForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+            editFolderOrder.focus();
+        }
+
+        async function saveFolderEdit() {
+            if (!isCreatingFolder) {
+                const targetKey = editingFolderKey;
+                if (!targetKey) return;
+                folderFormError.classList.add("hidden");
+
+                const allFolders = getAllSortedFoldersUnfiltered();
+                const totalFolders = Math.max(1, allFolders.length);
+                const desiredPos = Math.floor(Number(editFolderOrder.value));
+
+                if (!Number.isFinite(desiredPos) || desiredPos < 1 || desiredPos > totalFolders) {
+                    folderFormError.textContent = `Please enter a valid folder number between 1 and ${totalFolders}.`;
+                    folderFormError.classList.remove("hidden");
+                    return;
+                }
+
+                const existingMeta = rtdbFolders[targetKey] || {};
+                const updatedMeta = {
+                    date: existingMeta.date || targetKey,
+                    title: editFolderTitle.value.trim(),
+                    coverUrl: editFolderCover.value.trim(),
+                    description: editFolderDesc.value.trim(),
+                    createdAtMs: Number(existingMeta.createdAtMs || Date.now()),
+                    updatedAtMs: Date.now()
+                };
+
+                // Reorder keys so targetKey sits at (desiredPos - 1) and all folders have unique 1..N numbers
+                const orderedKeys = allFolders.map(f => f.key).filter(k => k !== targetKey);
+                orderedKeys.splice(desiredPos - 1, 0, targetKey);
+
+                try {
+                    await persistOrderedFolderKeys(orderedKeys, { [targetKey]: updatedMeta });
+                    closeEditModal();
+                    setDbStatus(`Updated folder #${desiredPos} (${formatDateDDMMYYYY(targetKey)})`, "ok");
+                } catch (err) {
+                    const msg = formatFirebaseError(err, "Failed to update folder.");
+                    folderFormError.textContent = msg;
+                    folderFormError.classList.remove("hidden");
+                    setDbStatus(msg, "error");
+                }
                 return;
             }
 
-            trackEl.innerHTML = slides.map((slide, idx) => `
-                <section class="editorial-slide bg-[#0B0D10]" data-index="${idx}">
-                    <div class="w-full h-full py-1 px-3 flex items-center justify-center">
-                        ${renderSlideFrameHtml(slide, idx === 0)}
-                    </div>
-                </section>
-            `).join("");
+            const targetDate = (editFolderDate.value || "").trim();
+            if (!targetDate) {
+                folderFormError.textContent = "Please select a date for the folder.";
+                folderFormError.classList.remove("hidden");
+                return;
+            }
+            folderFormError.classList.add("hidden");
 
-            bindVideoPlayers();
-            applyTransform(0, true);
-            updateHUD();
+            const allFolders = getAllSortedFoldersUnfiltered();
+            const alreadyExists = allFolders.some(f => f.key === targetDate);
+            const existingMeta = rtdbFolders[targetDate] || {};
+            const now = Date.now();
+
+            // New folder is placed at the bottom (below all existing folders) by default
+            const orderedKeys = alreadyExists
+                ? allFolders.map(f => f.key)
+                : [...allFolders.map(f => f.key), targetDate];
+
+            const newMeta = {
+                date: targetDate,
+                title: editFolderTitle.value.trim(),
+                coverUrl: editFolderCover.value.trim(),
+                description: editFolderDesc.value.trim(),
+                createdAtMs: Number(existingMeta.createdAtMs || now),
+                updatedAtMs: now
+            };
+
+            try {
+                await persistOrderedFolderKeys(orderedKeys, { [targetDate]: newMeta });
+                const assignedNumber = orderedKeys.indexOf(targetDate) + 1;
+                closeEditModal();
+                setDbStatus(`Saved folder #${assignedNumber} (${formatDateDDMMYYYY(targetDate)}) in Realtime DB`, "ok");
+            } catch (err) {
+                const msg = formatFirebaseError(err, "Failed to create folder.");
+                folderFormError.textContent = msg;
+                folderFormError.classList.remove("hidden");
+                setDbStatus(msg, "error");
+            }
         }
 
-        viewportEl.addEventListener("pointerdown", (e) => {
-            if (!slides.length || slides.length === 1) return;
-            if (e.target.closest("button, a, input, video, iframe, .video-control-deck")) return;
-
-            isDragging = true;
-            dragLockedAxis = null;
-            dragStartX = e.clientX;
-            dragStartY = e.clientY;
-            dragDeltaX = 0;
-            viewportEl.setPointerCapture(e.pointerId);
-            applyTransform(0, true);
-        });
-
-        viewportEl.addEventListener("pointermove", (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - dragStartX;
-            const dy = e.clientY - dragStartY;
-
-            if (!dragLockedAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-                dragLockedAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
-            }
-
-            if (dragLockedAxis === "x") {
-                dragDeltaX = dx;
-                applyTransform(dragDeltaX, true);
-            }
-        });
-
-        function finishPointerSwipe(e) {
-            if (!isDragging) return;
-            isDragging = false;
-            if (viewportEl.hasPointerCapture(e.pointerId)) {
-                viewportEl.releasePointerCapture(e.pointerId);
-            }
-
-            const threshold = Math.min(64, viewportEl.clientWidth * 0.15);
-            if (dragLockedAxis === "x" && Math.abs(dragDeltaX) > threshold) {
-                if (dragDeltaX < 0) {
-                    goToSlide(activeIndex + 1);
-                } else {
-                    goToSlide(activeIndex - 1);
-                }
-            } else {
-                applyTransform(0, false);
-            }
-
-            dragDeltaX = 0;
-            dragLockedAxis = null;
-        }
-
-        viewportEl.addEventListener("pointerup", finishPointerSwipe);
-        viewportEl.addEventListener("pointercancel", finishPointerSwipe);
-
-        viewportEl.addEventListener("wheel", (e) => {
-            if (slides.length <= 1) return;
-            const absX = Math.abs(e.deltaX);
-            const absY = Math.abs(e.deltaY);
-            if (absX > 18 && absX > absY) {
-                e.preventDefault();
-                if (wheelLockTimer) return;
-                if (e.deltaX > 0) {
-                    goToSlide(activeIndex + 1);
-                } else {
-                    goToSlide(activeIndex - 1);
-                }
-                wheelLockTimer = setTimeout(() => {
-                    wheelLockTimer = null;
-                }, 320);
-            }
-        }, { passive: false });
-
-        window.addEventListener("keydown", (e) => {
-            if (document.activeElement === searchInput || document.activeElement?.tagName === "INPUT") return;
-            if (e.key === "ArrowRight") {
-                e.preventDefault();
-                goToSlide(activeIndex + 1);
-            } else if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                goToSlide(activeIndex - 1);
-            }
-        });
-
-        prevBtn.addEventListener("click", () => goToSlide(activeIndex - 1));
-        nextBtn.addEventListener("click", () => goToSlide(activeIndex + 1));
-
-        dotsEl.addEventListener("click", (e) => {
-            const dot = e.target.closest("[data-dot-index]");
-            if (!dot) return;
-            const idx = Number(dot.getAttribute("data-dot-index"));
-            if (!Number.isNaN(idx)) {
-                goToSlide(idx);
-            }
-        });
-
-        toggleFilterBtn.addEventListener("click", () => {
-            const willOpen = filterDrawerEl.classList.contains("hidden");
-            filterDrawerEl.classList.toggle("hidden");
-            if (willOpen) {
-                setTimeout(() => searchInput.focus(), 40);
-            }
-        });
-
-        searchInput.addEventListener("input", () => {
-            renderStage({ keepIndex: false });
-        });
-
-        clearFilterBtn.addEventListener("click", () => {
-            searchInput.value = "";
-            renderStage({ keepIndex: false });
-        });
-
-        navMagFirstBtn.addEventListener("click", () => {
-            goToSlide(0);
-        });
-
-        window.handleMediaImgError = handleMediaImgError;
-
-        onValue(foldersRef, (snap) => {
-            const raw = snap.val() || {};
-            const nextFolders = {};
-            Object.entries(raw).forEach(([key, data]) => {
-                const cleanKey = ((data && data.date) || key || "").trim();
-                if (cleanKey) {
-                    nextFolders[cleanKey] = {
-                        date: cleanKey,
-                        title: (data && data.title) || "",
-                        coverUrl: (data && data.coverUrl) || "",
-                        description: (data && data.description) || ""
-                    };
-                }
-            });
-            rtdbFolders = nextFolders;
-            renderStage({ keepIndex: true });
-        });
-
-        onValue(itemsRef, (snap) => {
-            const raw = snap.val() || {};
-            const list = Object.entries(raw).map(([key, data]) => ({
-                id: (data && data.id) || key,
-                date: (data && data.date) || "",
-                mediaType: data && data.mediaType === "video" ? "video" : "image",
-                title: (data && data.title) || "",
-                category: (data && data.category) || "JOURNAL",
-                mediaUrl: (data && data.mediaUrl) || "",
-                description: (data && data.description) || "",
-                createdAtMs: Number((data && data.createdAtMs) || 0)
-            }));
+        function getOrderedItemsInFolder(folderKey) {
+            const list = rtdbItems.filter(it => (it.date || "").trim() === folderKey);
             list.sort((a, b) => b.createdAtMs - a.createdAtMs);
-            rtdbItems = list;
-            renderStage({ keepIndex: true });
-        });
+            return list;
+        }
 
-        onValue(authConfigRef, (snap) => {
-            const val = snap.val();
-            if (val && typeof val === "object" && typeof OSD_AUTH_KEY !== "undefined" && typeof getAuthConfig === "function") {
-                const current = getAuthConfig();
-                const merged = {
-                    ...current,
-                    indexPassword: val.indexPassword || current.indexPassword,
-                    magazinePassword: val.magazinePassword || current.magazinePassword,
-                    adminPassword: val.adminPassword || current.adminPassword,
-                    indexLockEnabled: typeof val.indexLockEnabled === "boolean" ? val.indexLockEnabled : current.indexLockEnabled,
-                    magazineLockEnabled: typeof val.magazineLockEnabled === "boolean" ? val.magazineLockEnabled : current.magazineLockEnabled
-                };
-                localStorage.setItem(OSD_AUTH_KEY, JSON.stringify(merged));
-                if (typeof enforceRoleLock === "function") {
-                    enforceRoleLock("magazine", "Magazine");
+        async function moveItemToRecentlyDeleted(item, folderKey, indexInFolder = 0, totalInFolder = 1) {
+            const cleanFolderKey = (folderKey || item.date || "").trim();
+            const trashId = "trash_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+            const record = {
+                trashId,
+                item: {
+                    id: item.id,
+                    date: item.date || cleanFolderKey,
+                    mediaType: item.mediaType === "video" ? "video" : "image",
+                    title: item.title || "",
+                    category: item.category || "Memory",
+                    mediaUrl: item.mediaUrl || "",
+                    description: item.description || "",
+                    createdAtMs: Number(item.createdAtMs || 0),
+                    updatedAtMs: Number(item.updatedAtMs || Date.now())
+                },
+                originalFolderKey: cleanFolderKey,
+                originalIndex: Number(indexInFolder || 0),
+                originalCountInFolder: Number(totalInFolder || 1),
+                deletedAtMs: Date.now()
+            };
+
+            await set(ref(rtdb, `magazineRecentlyDeleted/${trashId}`), record);
+            await remove(ref(rtdb, `magazineItems/${item.id}`));
+        }
+
+        async function restoreDeletedItem(trashId) {
+            const entry = rtdbRecentlyDeleted.find(e => e.trashId === trashId);
+            if (!entry || !entry.item) return;
+
+            const targetFolderKey = (entry.originalFolderKey || entry.item.date || new Date().toISOString().slice(0, 10)).trim();
+            const existingFolderItems = getOrderedItemsInFolder(targetFolderKey);
+
+            // Preserve original position within the folder by adjusting createdAtMs relative to neighbors
+            let restoredCreatedAtMs = Number(entry.item.createdAtMs || Date.now());
+            if (existingFolderItems.length > 0) {
+                const desiredIdx = Math.max(0, Math.min(Number(entry.originalIndex || 0), existingFolderItems.length));
+                if (desiredIdx === 0) {
+                    restoredCreatedAtMs = Number(existingFolderItems[0].createdAtMs || Date.now()) + 1000;
+                } else if (desiredIdx >= existingFolderItems.length) {
+                    restoredCreatedAtMs = Number(existingFolderItems[existingFolderItems.length - 1].createdAtMs || Date.now()) - 1000;
+                } else {
+                    const aboveMs = Number(existingFolderItems[desiredIdx - 1].createdAtMs || Date.now());
+                    const belowMs = Number(existingFolderItems[desiredIdx].createdAtMs || Date.now());
+                    restoredCreatedAtMs = Math.floor((aboveMs + belowMs) / 2);
+                    if (restoredCreatedAtMs === aboveMs || restoredCreatedAtMs === belowMs) {
+                        restoredCreatedAtMs = aboveMs - 1;
+                    }
                 }
             }
+
+            try {
+                if (targetFolderKey && !rtdbFolders[targetFolderKey]) {
+                    const allFolders = getAllSortedFoldersUnfiltered();
+                    const nextOrder = allFolders.length + 1;
+                    await set(ref(rtdb, `magazineFolders/${targetFolderKey}`), {
+                        date: targetFolderKey,
+                        title: formatDateDDMMYYYY(targetFolderKey),
+                        coverUrl: "",
+                        description: "",
+                        order: nextOrder,
+                        createdAtMs: Date.now(),
+                        updatedAtMs: Date.now()
+                    });
+                }
+
+                const restoredItem = {
+                    id: entry.item.id,
+                    date: targetFolderKey,
+                    mediaType: entry.item.mediaType === "video" ? "video" : "image",
+                    title: entry.item.title || "",
+                    category: entry.item.category || "Memory",
+                    mediaUrl: entry.item.mediaUrl || "",
+                    description: entry.item.description || "",
+                    createdAtMs: restoredCreatedAtMs,
+                    updatedAtMs: Date.now()
+                };
+
+                await set(ref(rtdb, `magazineItems/${restoredItem.id}`), restoredItem);
+                await remove(ref(rtdb, `magazineRecentlyDeleted/${entry.trashId}`));
+                setDbStatus(`Restored "${restoredItem.title}" to ${formatDateDDMMYYYY(targetFolderKey)}`, "ok");
+            } catch (err) {
+                setDbStatus(formatFirebaseError(err, "Failed to restore item."), "error");
+            }
+        }
+
+        async function restoreAllDeletedItems() {
+            if (!rtdbRecentlyDeleted.length) return;
+            const entries = [...rtdbRecentlyDeleted].sort((a, b) => Number(a.deletedAtMs || 0) - Number(b.deletedAtMs || 0));
+            try {
+                for (const entry of entries) {
+                    if (!entry || !entry.item) continue;
+                    const targetFolderKey = (entry.originalFolderKey || entry.item.date || new Date().toISOString().slice(0, 10)).trim();
+                    const existingFolderItems = getOrderedItemsInFolder(targetFolderKey);
+
+                    let restoredCreatedAtMs = Number(entry.item.createdAtMs || Date.now());
+                    if (existingFolderItems.length > 0) {
+                        const desiredIdx = Math.max(0, Math.min(Number(entry.originalIndex || 0), existingFolderItems.length));
+                        if (desiredIdx === 0) {
+                            restoredCreatedAtMs = Number(existingFolderItems[0].createdAtMs || Date.now()) + 1000;
+                        } else if (desiredIdx >= existingFolderItems.length) {
+                            restoredCreatedAtMs = Number(existingFolderItems[existingFolderItems.length - 1].createdAtMs || Date.now()) - 1000;
+                        } else {
+                            const aboveMs = Number(existingFolderItems[desiredIdx - 1].createdAtMs || Date.now());
+                            const belowMs = Number(existingFolderItems[desiredIdx].createdAtMs || Date.now());
+                            restoredCreatedAtMs = Math.floor((aboveMs + belowMs) / 2);
+                            if (restoredCreatedAtMs === aboveMs || restoredCreatedAtMs === belowMs) {
+                                restoredCreatedAtMs = aboveMs - 1;
+                            }
+                        }
+                    }
+
+                    if (targetFolderKey && !rtdbFolders[targetFolderKey]) {
+                        const allFolders = getAllSortedFoldersUnfiltered();
+                        const nextOrder = allFolders.length + 1;
+                        await set(ref(rtdb, `magazineFolders/${targetFolderKey}`), {
+                            date: targetFolderKey,
+                            title: formatDateDDMMYYYY(targetFolderKey),
+                            coverUrl: "",
+                            description: "",
+                            order: nextOrder,
+                            createdAtMs: Date.now(),
+                            updatedAtMs: Date.now()
+                        });
+                    }
+
+                    const restoredItem = {
+                        id: entry.item.id,
+                        date: targetFolderKey,
+                        mediaType: entry.item.mediaType === "video" ? "video" : "image",
+                        title: entry.item.title || "",
+                        category: entry.item.category || "Memory",
+                        mediaUrl: entry.item.mediaUrl || "",
+                        description: entry.item.description || "",
+                        createdAtMs: restoredCreatedAtMs,
+                        updatedAtMs: Date.now()
+                    };
+
+                    await set(ref(rtdb, `magazineItems/${restoredItem.id}`), restoredItem);
+                    await remove(ref(rtdb, `magazineRecentlyDeleted/${entry.trashId}`));
+                }
+                setDbStatus("Restored all items from Recently Deleted", "ok");
+            } catch (err) {
+                setDbStatus(formatFirebaseError(err, "Failed to restore all items."), "error");
+            }
+        }
+
+        function openPermanentDeleteItemModal(trashId) {
+            const entry = rtdbRecentlyDeleted.find(e => e.trashId === trashId);
+            if (!entry) return;
+            const itemTitle = (entry.item && entry.item.title) || "this item";
+
+            deleteActionMode = "permanent_single";
+            pendingPermanentId = entry.trashId;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            deleteFormError.classList.add("hidden");
+
+            deleteConfirmTitle.textContent = "Permanently Delete?";
+            deleteConfirmMsg.textContent = `Permanently delete "${itemTitle}" from Recently Deleted? This cannot be undone.`;
+            confirmDeleteFolderBtn.textContent = "Delete Forever";
+
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        function openPermanentDeleteAllModal() {
+            if (!rtdbRecentlyDeleted.length) return;
+
+            deleteActionMode = "permanent_all";
+            pendingPermanentId = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            deleteFormError.classList.add("hidden");
+
+            deleteConfirmTitle.textContent = "Delete All Permanently?";
+            deleteConfirmMsg.textContent = `Permanently delete all ${rtdbRecentlyDeleted.length} item(s) from Recently Deleted? This cannot be undone.`;
+            confirmDeleteFolderBtn.textContent = "Delete All";
+
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        function openDeleteFolderModal(event, folderKey) {
+            event.stopPropagation();
+            const meta = rtdbFolders[folderKey] || {};
+            const folderItems = getOrderedItemsInFolder(folderKey);
+            const formattedDate = formatDateDDMMYYYY(folderKey);
+            const folderLabel = meta.title ? `${meta.title} (${formattedDate})` : formattedDate;
+
+            deleteActionMode = "folder";
+            pendingDeleteFolderKey = folderKey;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteFormError.classList.add("hidden");
+
+            deleteConfirmTitle.textContent = "Delete Folder?";
+            deleteConfirmMsg.textContent = folderItems.length > 0
+                ? `Delete folder "${folderLabel}"? Its ${folderItems.length} item(s) will be moved to Recently Deleted.`
+                : `Delete folder "${folderLabel}"?`;
+            confirmDeleteFolderBtn.textContent = "Delete";
+
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        function openDeleteSingleItemModal(event, itemId, folderKey) {
+            event.stopPropagation();
+            const item = rtdbItems.find(p => p.id === itemId);
+            if (!item) return;
+
+            deleteActionMode = "single_item";
+            pendingDeleteItemId = item.id;
+            pendingDeleteFolderKey = folderKey || (item.date || "").trim();
+            pendingPermanentId = null;
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteFormError.classList.add("hidden");
+
+            deleteConfirmTitle.textContent = "Delete Post?";
+            deleteConfirmMsg.textContent = `Move "${item.title || "this post"}" to Recently Deleted? You can restore it anytime.`;
+            confirmDeleteFolderBtn.textContent = "Delete";
+
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        function openDeleteAllFolderItemsModal(event, folderKey) {
+            event.stopPropagation();
+            const folderItems = getOrderedItemsInFolder(folderKey);
+            if (!folderItems.length) return;
+
+            deleteActionMode = "all_folder_items";
+            pendingDeleteFolderKey = folderKey;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            editingItemId = null;
+            addingToFolderDate = null;
+            deleteFormError.classList.add("hidden");
+
+            deleteConfirmTitle.textContent = "Delete All Posts?";
+            deleteConfirmMsg.textContent = `Move all ${folderItems.length} item(s) in ${formatDateDDMMYYYY(folderKey)} to Recently Deleted?`;
+            confirmDeleteFolderBtn.textContent = "Delete All";
+
+            editFolderForm.classList.add("hidden");
+            editItemForm.classList.add("hidden");
+            deleteConfirmForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+        }
+
+        async function executeDeleteAction() {
+            const mode = deleteActionMode;
+            if (!mode) return;
+
+            confirmDeleteFolderBtn.disabled = true;
+            deleteFormError.classList.add("hidden");
+
+            try {
+                if (mode === "folder") {
+                    const keyToDelete = pendingDeleteFolderKey;
+                    const folderItems = getOrderedItemsInFolder(keyToDelete);
+                    for (let i = 0; i < folderItems.length; i++) {
+                        await moveItemToRecentlyDeleted(folderItems[i], keyToDelete, i, folderItems.length);
+                    }
+                    if (rtdbFolders[keyToDelete]) {
+                        await remove(ref(rtdb, `magazineFolders/${keyToDelete}`));
+                    }
+                    // Re-number remaining folders cleanly 1..N
+                    const remainingKeys = getAllSortedFoldersUnfiltered()
+                        .map(f => f.key)
+                        .filter(k => k !== keyToDelete);
+                    if (remainingKeys.length > 0) {
+                        await persistOrderedFolderKeys(remainingKeys);
+                    }
+                    if (activeFolderKey === keyToDelete) {
+                        activeFolderKey = null;
+                        scaledItemId = null;
+                        fullscreenFolderKey = null;
+                        fullscreenItemId = null;
+                        syncFolderStorage();
+                        syncFullscreenUI();
+                    }
+                    setDbStatus(`Moved ${folderItems.length} item(s) to Recently Deleted & removed folder ${formatDateDDMMYYYY(keyToDelete)}`, "ok");
+                } else if (mode === "single_item") {
+                    const targetFolder = pendingDeleteFolderKey || "";
+                    const folderItems = getOrderedItemsInFolder(targetFolder);
+                    const idx = folderItems.findIndex(it => it.id === pendingDeleteItemId);
+                    const item = idx >= 0 ? folderItems[idx] : rtdbItems.find(it => it.id === pendingDeleteItemId);
+                    if (item) {
+                        await moveItemToRecentlyDeleted(item, targetFolder || (item.date || "").trim(), Math.max(0, idx), Math.max(1, folderItems.length));
+                        if (scaledItemId === item.id) scaledItemId = null;
+                        if (fullscreenItemId === item.id) {
+                            fullscreenItemId = null;
+                            fullscreenFolderKey = null;
+                            syncFullscreenUI();
+                        }
+                        setDbStatus(`Moved "${item.title}" to Recently Deleted`, "ok");
+                    }
+                } else if (mode === "all_folder_items") {
+                    const keyToDelete = pendingDeleteFolderKey;
+                    const folderItems = getOrderedItemsInFolder(keyToDelete);
+                    for (let i = 0; i < folderItems.length; i++) {
+                        await moveItemToRecentlyDeleted(folderItems[i], keyToDelete, i, folderItems.length);
+                    }
+                    scaledItemId = null;
+                    if (fullscreenFolderKey === keyToDelete) {
+                        fullscreenItemId = null;
+                        fullscreenFolderKey = null;
+                        syncFullscreenUI();
+                    }
+                    setDbStatus(`Moved all ${folderItems.length} item(s) to Recently Deleted`, "ok");
+                } else if (mode === "permanent_single") {
+                    if (pendingPermanentId) {
+                        await remove(ref(rtdb, `magazineRecentlyDeleted/${pendingPermanentId}`));
+                        setDbStatus("Permanently deleted item from Recently Deleted", "ok");
+                    }
+                } else if (mode === "permanent_all") {
+                    for (const entry of [...rtdbRecentlyDeleted]) {
+                        await remove(ref(rtdb, `magazineRecentlyDeleted/${entry.trashId}`));
+                    }
+                    setDbStatus("Permanently deleted all items from Recently Deleted", "ok");
+                }
+
+                confirmDeleteFolderBtn.disabled = false;
+                closeEditModal();
+            } catch (err) {
+                confirmDeleteFolderBtn.disabled = false;
+                const msg = formatFirebaseError(err, "Failed to complete delete action.");
+                deleteFormError.textContent = msg;
+                deleteFormError.classList.remove("hidden");
+                setDbStatus(msg, "error");
+            }
+        }
+
+        function openAddItemModal(event, folderKey) {
+            event.stopPropagation();
+            editingItemId = null;
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            addingToFolderDate = folderKey;
+            deleteActionMode = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+
+            itemModalTitle.textContent = "Add Item to Folder";
+            saveItemEditBtn.textContent = "Add Item";
+            itemFormError.classList.add("hidden");
+
+            editItemDate.value = /^\d{4}-\d{2}-\d{2}$/.test(folderKey) ? folderKey : new Date().toISOString().slice(0, 10);
+            editItemType.value = "image";
+            editItemTitle.value = "";
+            editItemCategory.value = "";
+            editItemMedia.value = "";
+            editItemDesc.value = "";
+            updateDatePreviews();
+
+            editFolderForm.classList.add("hidden");
+            deleteConfirmForm.classList.add("hidden");
+            editItemForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+            editItemTitle.focus();
+        }
+
+        function openEditItemModal(event, itemId) {
+            event.stopPropagation();
+            const item = rtdbItems.find(p => p.id === itemId);
+            if (!item) return;
+
+            editingItemId = item.id;
+            editingFolderKey = null;
+            isCreatingFolder = false;
+            addingToFolderDate = null;
+            deleteActionMode = null;
+            pendingDeleteFolderKey = null;
+            pendingDeleteItemId = null;
+            pendingPermanentId = null;
+
+            itemModalTitle.textContent = "Edit Item";
+            saveItemEditBtn.textContent = "Update Item";
+            itemFormError.classList.add("hidden");
+
+            editItemDate.value = item.date || "";
+            editItemType.value = item.mediaType === "video" ? "video" : "image";
+            editItemTitle.value = item.title || "";
+            editItemCategory.value = item.category || "";
+            editItemMedia.value = item.mediaUrl || "";
+            editItemDesc.value = item.description || "";
+            updateDatePreviews();
+
+            editFolderForm.classList.add("hidden");
+            deleteConfirmForm.classList.add("hidden");
+            editItemForm.classList.remove("hidden");
+            editModal.classList.remove("hidden");
+            editItemTitle.focus();
+        }
+
+        async function saveItemEdit() {
+            const mediaUrl = editItemMedia.value.trim();
+            const title = editItemTitle.value.trim();
+
+            if (!title || !mediaUrl) {
+                itemFormError.textContent = !title && !mediaUrl
+                    ? "Please enter both a Title and a Media URL."
+                    : (!title ? "Please enter a Title." : "Please enter a Media URL.");
+                itemFormError.classList.remove("hidden");
+                return;
+            }
+
+            itemFormError.classList.add("hidden");
+            const targetDate = (editItemDate.value || addingToFolderDate || new Date().toISOString().slice(0, 10)).trim();
+            const mediaType = editItemType.value === "video" ? "video" : "image";
+            const category = editItemCategory.value.trim() || "Memory";
+            const description = editItemDesc.value.trim();
+
+            try {
+                if (targetDate && !rtdbFolders[targetDate]) {
+                    const allFolders = getAllSortedFoldersUnfiltered();
+                    const nextOrder = allFolders.length + 1;
+                    await set(ref(rtdb, `magazineFolders/${targetDate}`), {
+                        date: targetDate,
+                        title: formatDateDDMMYYYY(targetDate),
+                        coverUrl: "",
+                        description: "",
+                        order: nextOrder,
+                        createdAtMs: Date.now(),
+                        updatedAtMs: Date.now()
+                    });
+                }
+
+                if (editingItemId) {
+                    await update(ref(rtdb, `magazineItems/${editingItemId}`), {
+                        date: targetDate,
+                        mediaType,
+                        title,
+                        category,
+                        mediaUrl,
+                        description,
+                        updatedAtMs: Date.now()
+                    });
+                } else {
+                    const itemId = "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+                    await set(ref(rtdb, `magazineItems/${itemId}`), {
+                        id: itemId,
+                        date: targetDate,
+                        mediaType,
+                        title,
+                        category,
+                        mediaUrl,
+                        description,
+                        createdAtMs: Date.now(),
+                        updatedAtMs: Date.now()
+                    });
+                }
+
+                closeEditModal();
+                setDbStatus(`Saved item "${title}" in ${formatDateDDMMYYYY(targetDate)}`, "ok");
+            } catch (err) {
+                const msg = formatFirebaseError(err, "Failed to save item.");
+                itemFormError.textContent = msg;
+                itemFormError.classList.remove("hidden");
+                setDbStatus(msg, "error");
+            }
+        }
+
+        function buildDateFolders(q = "") {
+            const term = (q || "").trim().toLowerCase();
+            const allFolders = getAllSortedFoldersUnfiltered();
+
+            if (!term) return allFolders;
+
+            return allFolders.filter(folder => {
+                const folderMatch =
+                    String(folder.displayNumber).includes(term) ||
+                    `#${folder.displayNumber}`.includes(term) ||
+                    folder.key.toLowerCase().includes(term) ||
+                    folder.dateDisplay.toLowerCase().includes(term) ||
+                    folder.resolvedTitle.toLowerCase().includes(term) ||
+                    folder.resolvedDesc.toLowerCase().includes(term);
+
+                const itemMatch = folder.items.some(item =>
+                    (item.title || "").toLowerCase().includes(term) ||
+                    (item.description || "").toLowerCase().includes(term) ||
+                    (item.category || "").toLowerCase().includes(term) ||
+                    (item.date || "").toLowerCase().includes(term) ||
+                    formatDateDDMMYYYY(item.date || "").toLowerCase().includes(term)
+                );
+
+                return folderMatch || itemMatch;
+            });
+        }
+
+        function selectFolder(folderKey) {
+            if (suppressNextFolderClick) {
+                suppressNextFolderClick = false;
+                return;
+            }
+            activeFolderKey = activeFolderKey === folderKey ? null : folderKey;
+            scaledItemId = null;
+            fullscreenFolderKey = null;
+            fullscreenItemId = null;
+            syncFolderStorage();
+            syncFullscreenUI();
+            renderMagazine(searchInput.value);
+            if (activeFolderKey) {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function handleFolderItemTap(event, folderKey, itemId) {
+            event.stopPropagation();
+            if (scaledItemId === itemId) {
+                activeFolderKey = folderKey;
+                fullscreenFolderKey = folderKey;
+                fullscreenItemId = itemId;
+                syncFolderStorage();
+                syncFullscreenUI();
+                return;
+            }
+            scaledItemId = itemId;
+            renderMagazine(searchInput.value);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function exitFullscreenToFolder() {
+            const targetFolder = fullscreenFolderKey || activeFolderKey;
+            const targetItem = fullscreenItemId || scaledItemId;
+            fullscreenFolderKey = null;
+            fullscreenItemId = null;
+            activeFolderKey = targetFolder;
+            scaledItemId = targetItem;
+            syncFolderStorage();
+            syncFullscreenUI();
+            renderMagazine(searchInput.value);
+            if (activeFolderKey) {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function getLockedFolderContext() {
+            const folders = buildDateFolders(searchInput.value);
+            const targetKey = fullscreenFolderKey || activeFolderKey;
+            return folders.find(f => f.key === targetKey) || null;
+        }
+
+        function stepFullscreenItem(delta) {
+            const folder = getLockedFolderContext();
+            if (!folder || !folder.items.length) return;
+            const items = folder.items;
+            const currentIdx = Math.max(0, items.findIndex(item => item.id === fullscreenItemId));
+            const nextIdx = (currentIdx + delta + items.length) % items.length;
+            const nextItem = items[nextIdx];
+            if (!nextItem) return;
+
+            fullscreenItemId = nextItem.id;
+            scaledItemId = nextItem.id;
+            syncFullscreenUI();
+        }
+
+        function syncFullscreenUI() {
+            const folder = getLockedFolderContext();
+            if (!fullscreenItemId || !folder || !folder.items.length) {
+                fsViewer.classList.add("hidden");
+                fsVideo.src = "";
+                document.documentElement.style.overflow = "";
+                return;
+            }
+
+            const items = folder.items;
+            const idx = items.findIndex(item => item.id === fullscreenItemId);
+            const item = idx >= 0 ? items[idx] : items[0];
+            const safeIdx = idx >= 0 ? idx : 0;
+            const media = resolveMediaSrc(item.mediaUrl, item.mediaType);
+
+            fsViewer.classList.remove("hidden");
+            document.documentElement.style.overflow = "hidden";
+
+            fsCounter.textContent = `${safeIdx + 1} / ${items.length}`;
+            fsFolderLabel.textContent = `#${folder.displayNumber} ${folder.resolvedTitle} (${folder.dateDisplay})`;
+            fsCategory.textContent = item.category || "JOURNAL";
+            fsDate.textContent = formatDateDDMMYYYY(item.date) || folder.dateDisplay;
+            fsTitle.textContent = item.title || "";
+            fsCaption.textContent = item.description || "";
+
+            if (item.mediaType === "video") {
+                fsImg.classList.add("hidden");
+                fsVideo.classList.remove("hidden");
+                fsVideo.src = media;
+            } else {
+                fsVideo.classList.add("hidden");
+                fsVideo.src = "";
+                fsImg.classList.remove("hidden");
+                delete fsImg.dataset.fallbackApplied;
+                fsImg.dataset.rawSrc = item.mediaUrl || "";
+                fsImg.onerror = () => handleImgFallback(fsImg, item.mediaUrl || "");
+                fsImg.src = media;
+                fsImg.alt = item.title || "";
+            }
+        }
+
+        // Touch-and-hold (long-press) drag-and-drop handlers for folder sorting
+        function clearHoldTimer() {
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+        }
+
+        function resetFolderDragVisuals() {
+            document.querySelectorAll("[data-folder-card]").forEach(el => {
+                el.classList.remove("folder-dragging", "folder-drop-target");
+            });
+        }
+
+        function attachFolderDragListeners() {
+            if (activeFolderKey || searchInput.value.trim()) return;
+            const cards = feedEl.querySelectorAll("[data-folder-card]");
+            cards.forEach(card => {
+                const folderKey = card.getAttribute("data-folder-key");
+                if (!folderKey) return;
+
+                card.addEventListener("touchstart", (e) => {
+                    if (e.target.closest("button")) return;
+                    if (!e.touches || e.touches.length !== 1) return;
+                    dragStartX = e.touches[0].clientX;
+                    dragStartY = e.touches[0].clientY;
+                    clearHoldTimer();
+
+                    holdTimer = setTimeout(() => {
+                        isDraggingFolder = true;
+                        draggedFolderKey = folderKey;
+                        dragTargetFolderKey = folderKey;
+                        suppressNextFolderClick = true;
+                        card.classList.add("folder-dragging");
+                        if (navigator.vibrate) {
+                            try { navigator.vibrate(25); } catch {}
+                        }
+                        setDbStatus(`Reordering folder... drag onto target position`, "ok");
+                    }, 480);
+                }, { passive: true });
+
+                card.addEventListener("touchmove", (e) => {
+                    if (!e.touches || !e.touches.length) return;
+                    const touch = e.touches[0];
+
+                    if (!isDraggingFolder) {
+                        if (Math.hypot(touch.clientX - dragStartX, touch.clientY - dragStartY) > 10) {
+                            clearHoldTimer();
+                        }
+                        return;
+                    }
+
+                    e.preventDefault();
+                    const hoveredEl = document.elementFromPoint(touch.clientX, touch.clientY);
+                    const targetCard = hoveredEl ? hoveredEl.closest("[data-folder-card]") : null;
+                    const targetKey = targetCard ? targetCard.getAttribute("data-folder-key") : null;
+
+                    document.querySelectorAll("[data-folder-card]").forEach(el => {
+                        if (el.getAttribute("data-folder-key") !== draggedFolderKey) {
+                            el.classList.remove("folder-drop-target");
+                        }
+                    });
+
+                    if (targetCard && targetKey && targetKey !== draggedFolderKey) {
+                        dragTargetFolderKey = targetKey;
+                        targetCard.classList.add("folder-drop-target");
+                    } else if (targetKey === draggedFolderKey) {
+                        dragTargetFolderKey = draggedFolderKey;
+                    }
+                }, { passive: false });
+
+                const finishTouchDrag = async () => {
+                    clearHoldTimer();
+                    if (!isDraggingFolder) return;
+
+                    const fromKey = draggedFolderKey;
+                    const toKey = dragTargetFolderKey;
+                    isDraggingFolder = false;
+                    draggedFolderKey = null;
+                    dragTargetFolderKey = null;
+                    resetFolderDragVisuals();
+
+                    if (fromKey && toKey && fromKey !== toKey) {
+                        const allFolders = getAllSortedFoldersUnfiltered();
+                        const keys = allFolders.map(f => f.key);
+                        const fromIdx = keys.indexOf(fromKey);
+                        const toIdx = keys.indexOf(toKey);
+                        if (fromIdx >= 0 && toIdx >= 0) {
+                            keys.splice(fromIdx, 1);
+                            keys.splice(toIdx, 0, fromKey);
+                            try {
+                                await persistOrderedFolderKeys(keys);
+                                setDbStatus(`Moved folder to #${toIdx + 1}`, "ok");
+                            } catch (err) {
+                                setDbStatus(formatFirebaseError(err, "Failed to save folder order."), "error");
+                            }
+                        }
+                    } else {
+                        setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
+                    }
+
+                    setTimeout(() => {
+                        suppressNextFolderClick = false;
+                    }, 120);
+                };
+
+                card.addEventListener("touchend", finishTouchDrag);
+                card.addEventListener("touchcancel", () => {
+                    clearHoldTimer();
+                    isDraggingFolder = false;
+                    draggedFolderKey = null;
+                    dragTargetFolderKey = null;
+                    suppressNextFolderClick = false;
+                    resetFolderDragVisuals();
+                });
+            });
+        }
+
+        window.addEventListener("popstate", () => {
+            ensureBackAnchor();
+
+            if (!recentlyDeletedModal.classList.contains("hidden")) {
+                closeRecentlyDeletedModal();
+                return;
+            }
+
+            if (!editModal.classList.contains("hidden")) {
+                closeEditModal();
+                return;
+            }
+
+            if (fullscreenItemId) {
+                exitFullscreenToFolder();
+                return;
+            }
+
+            if (scaledItemId) {
+                scaledItemId = null;
+                renderMagazine(searchInput.value);
+                return;
+            }
+
+            if (activeFolderKey) {
+                activeFolderKey = null;
+                syncFolderStorage();
+                renderMagazine(searchInput.value);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+
+            window.location.href = "index.html";
         });
+
+        let touchStartX = 0;
+        let touchDeltaX = 0;
+
+        fsStage.addEventListener("touchstart", (e) => {
+            if (!e.touches || !e.touches.length) return;
+            touchStartX = e.touches[0].clientX;
+            touchDeltaX = 0;
+            fsImg.style.transition = "none";
+        }, { passive: true });
+
+        fsStage.addEventListener("touchmove", (e) => {
+            if (!e.touches || !e.touches.length) return;
+            touchDeltaX = e.touches[0].clientX - touchStartX;
+            if (Math.abs(touchDeltaX) > 6 && !fsImg.classList.contains("hidden")) {
+                fsImg.style.transform = `translateX(${touchDeltaX * 0.45}px) rotate(${touchDeltaX * 0.015}deg)`;
+            }
+        }, { passive: true });
+
+        fsStage.addEventListener("touchend", () => {
+            fsImg.style.transition = "transform 0.22s ease-out";
+            fsImg.style.transform = "translateX(0px) rotate(0deg)";
+            if (Math.abs(touchDeltaX) > 55) {
+                stepFullscreenItem(touchDeltaX < 0 ? 1 : -1);
+            }
+            touchStartX = 0;
+            touchDeltaX = 0;
+        });
+
+        document.getElementById("fs-close-btn").addEventListener("click", exitFullscreenToFolder);
+        document.getElementById("fs-prev-btn").addEventListener("click", () => stepFullscreenItem(-1));
+        document.getElementById("fs-next-btn").addEventListener("click", () => stepFullscreenItem(1));
+
+        recentlyDeletedBtn.addEventListener("click", openRecentlyDeletedModal);
+        closeRecentlyDeletedBtn.addEventListener("click", closeRecentlyDeletedModal);
+        restoreAllDeletedBtn.addEventListener("click", restoreAllDeletedItems);
+        deleteAllRecentlyDeletedBtn.addEventListener("click", openPermanentDeleteAllModal);
+
+        document.getElementById("new-folder-btn").addEventListener("click", openNewFolderModal);
+        document.getElementById("close-folder-edit-btn").addEventListener("click", closeEditModal);
+        document.getElementById("close-item-edit-btn").addEventListener("click", closeEditModal);
+        document.getElementById("close-delete-confirm-btn").addEventListener("click", closeEditModal);
+        document.getElementById("cancel-delete-folder-btn").addEventListener("click", closeEditModal);
+        document.getElementById("save-folder-edit-btn").addEventListener("click", saveFolderEdit);
+        confirmDeleteFolderBtn.addEventListener("click", executeDeleteAction);
+        saveItemEditBtn.addEventListener("click", saveItemEdit);
+
+        editFolderDate.addEventListener("input", updateDatePreviews);
+        editFolderDate.addEventListener("change", updateDatePreviews);
+        editItemDate.addEventListener("input", updateDatePreviews);
+        editItemDate.addEventListener("change", updateDatePreviews);
+
+        editFolderDate.addEventListener("click", () => {
+            if (!editFolderDate.disabled && !editFolderDate.readOnly && typeof editFolderDate.showPicker === "function") {
+                try { editFolderDate.showPicker(); } catch {}
+            }
+        });
+
+        window.openEditFolderModal = openEditFolderModal;
+        window.openDeleteFolderModal = openDeleteFolderModal;
+        window.openDeleteSingleItemModal = openDeleteSingleItemModal;
+        window.openDeleteAllFolderItemsModal = openDeleteAllFolderItemsModal;
+        window.openPermanentDeleteItemModal = openPermanentDeleteItemModal;
+        window.restoreDeletedItem = restoreDeletedItem;
+        window.openAddItemModal = openAddItemModal;
+        window.openEditItemModal = openEditItemModal;
+        window.selectFolder = selectFolder;
+        window.handleFolderItemTap = handleFolderItemTap;
+        window.handleImgFallback = handleImgFallback;
+
+        function renderCoverBox(folder, heightClass) {
+            const safeTitle = escapeHtml(folder.resolvedTitle);
+            const rawUrl = folder.resolvedCover || "";
+            const coverSrc = resolveMediaSrc(rawUrl, "image");
+            if (!coverSrc) {
+                return `<div class="${heightClass} w-full bg-[#121417] flex items-center justify-center text-[10px] text-white/40">No Cover</div>`;
+            }
+            return `
+                <div class="${heightClass} w-full bg-black overflow-hidden flex items-center justify-center">
+                    <img src="${escapeHtml(coverSrc)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover" />
+                </div>`;
+        }
+
+        function buildBigScaledItem(item, folderKey) {
+            const rawUrl = item.mediaUrl || "";
+            const media = resolveMediaSrc(rawUrl, item.mediaType);
+            const safeTitle = escapeHtml(item.title);
+            const safeFolder = escapeHtml(folderKey);
+            const safeId = escapeHtml(item.id);
+            const safeCategory = escapeHtml(item.category || "JOURNAL");
+            const safeDesc = escapeHtml(item.description || "");
+            const mediaType = escapeHtml(item.mediaType || "image");
+
+            const visual = item.mediaType === "video"
+                ? `<div class="h-52 w-full bg-black flex items-center justify-center text-xs font-bold text-blue-400">▶ PLAY VIDEO</div>`
+                : `<div class="h-56 w-full bg-black overflow-hidden flex items-center justify-center"><img src="${escapeHtml(media)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover" /></div>`;
+
+            return `
+                <div
+                    onclick="handleFolderItemTap(event, '${safeFolder}', '${safeId}')"
+                    class="scaled-feature-card cursor-pointer rounded-2xl bg-[#121417]/95 border border-blue-400/60 shadow-xl shadow-black/70 overflow-hidden"
+                >
+                    ${visual}
+                    <div class="p-3">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase text-blue-400">
+                            <span>${safeCategory}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-white/45 font-normal">${mediaType}</span>
+                                <button type="button" onclick="openEditItemModal(event, '${safeId}')" class="px-2 py-0.5 rounded bg-blue-600/25 text-blue-300 border border-blue-400/30">Edit</button>
+                                <button type="button" onclick="openDeleteSingleItemModal(event, '${safeId}', '${safeFolder}')" class="px-2 py-0.5 rounded bg-rose-600/25 text-rose-300 border border-rose-400/30">Delete</button>
+                            </div>
+                        </div>
+                        <h3 class="text-base font-extrabold text-white leading-snug mt-0.5">${safeTitle}</h3>
+                        ${safeDesc ? `<p class="text-xs text-white/80 mt-1 leading-relaxed whitespace-pre-line">${safeDesc}</p>` : ""}
+                    </div>
+                </div>`;
+        }
+
+        function renderThreeColTile(item, folderKey) {
+            const rawUrl = item.mediaUrl || "";
+            const media = resolveMediaSrc(rawUrl, item.mediaType);
+            const safeTitle = escapeHtml(item.title);
+            const safeFolder = escapeHtml(folderKey);
+            const safeId = escapeHtml(item.id);
+            const safeCategory = escapeHtml(item.category || "JOURNAL");
+
+            const mediaBox = item.mediaType === "video"
+                ? `<div class="h-24 w-full bg-black flex items-center justify-center text-[10px] font-bold text-blue-400">▶ VIDEO</div>`
+                : `<div class="h-24 w-full bg-black overflow-hidden flex items-center justify-center"><img src="${escapeHtml(media)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover" /></div>`;
+
+            return `
+                <div
+                    onclick="handleFolderItemTap(event, '${safeFolder}', '${safeId}')"
+                    class="cursor-pointer rounded-xl bg-[#121417]/85 border border-white/10 hover:border-blue-400/40 overflow-hidden flex flex-col"
+                >
+                    ${mediaBox}
+                    <div class="p-1.5 flex-1">
+                        <div class="flex items-center justify-between gap-1 text-[9px] font-bold uppercase text-blue-400">
+                            <span class="truncate">${safeCategory}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="openEditItemModal(event, '${safeId}')" class="px-1.5 py-0.5 rounded bg-blue-600/25 text-blue-300">Edit</button>
+                                <button type="button" onclick="openDeleteSingleItemModal(event, '${safeId}', '${safeFolder}')" class="px-1.5 py-0.5 rounded bg-rose-600/25 text-rose-300">Delete</button>
+                            </div>
+                        </div>
+                        <div class="text-[10px] font-bold text-white leading-tight truncate mt-0.5">${safeTitle}</div>
+                    </div>
+                </div>`;
+        }
+
+        function getFolderCountsText(items) {
+            const photos = items.filter(i => i.mediaType !== "video").length;
+            const videos = items.filter(i => i.mediaType === "video").length;
+            const parts = [];
+            if (photos) parts.push(`${photos} photo${photos > 1 ? "s" : ""}`);
+            if (videos) parts.push(`${videos} video${videos > 1 ? "s" : ""}`);
+            return parts.join(" • ") || "0 items";
+        }
+
+        function buildExpandedFolder(folder) {
+            const safeFolderKey = escapeHtml(folder.key);
+            const safeDate = escapeHtml(folder.dateDisplay);
+            const countsText = escapeHtml(getFolderCountsText(folder.items));
+            const numBadge = `<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md bg-blue-500/25 text-blue-200 border border-blue-400/40 shrink-0">#${folder.displayNumber}</span>`;
+
+            const folderActions = `
+                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 shrink-0">${countsText}</span>
+                    <button type="button" onclick="openAddItemModal(event, '${safeFolderKey}')" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-600/25 text-emerald-300 border border-emerald-400/30">+ Add</button>
+                    <button type="button" onclick="openEditFolderModal(event, '${safeFolderKey}')" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-600/25 text-blue-300 border border-blue-400/30">Edit</button>
+                    <button type="button" onclick="openDeleteFolderModal(event, '${safeFolderKey}')" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-600/25 text-rose-300 border border-rose-400/30">Delete</button>
+                </div>`;
+
+            if (!folder.items.length) {
+                return `
+                    <article class="lead-stage rounded-2xl bg-[#1E2126]/95 backdrop-blur-xl border border-blue-400/50 shadow-2xl shadow-black/75 overflow-hidden p-3 space-y-2.5">
+                        <div onclick="selectFolder('${safeFolderKey}')" class="cursor-pointer flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                ${numBadge}
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-blue-400">${safeDate}</span>
+                            </div>
+                            ${folderActions}
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#121417]/70 text-center text-xs text-white/50">No photos or videos in this date folder yet.</div>
+                    </article>`;
+            }
+
+            const deleteAllBar = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-white/50">Items in Folder (${folder.items.length})</span>
+                    <button type="button" onclick="openDeleteAllFolderItemsModal(event, '${safeFolderKey}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-rose-600/25 hover:bg-rose-600/35 text-rose-300 border border-rose-400/35 transition">
+                        Delete All
+                    </button>
+                </div>`;
+
+            const scaledItem = scaledItemId ? folder.items.find(i => i.id === scaledItemId) : null;
+            const gridItems = scaledItem ? folder.items.filter(i => i.id !== scaledItem.id) : folder.items;
+
+            const scaledHtml = scaledItem ? buildBigScaledItem(scaledItem, folder.key) : "";
+            const gridHtml = gridItems.length
+                ? `<div class="grid grid-cols-3 gap-2">${gridItems.map(item => renderThreeColTile(item, folder.key)).join("")}</div>`
+                : "";
+
+            return `
+                <article class="lead-stage rounded-2xl bg-[#1E2126]/95 backdrop-blur-xl border border-blue-400/50 shadow-2xl shadow-black/75 overflow-hidden p-3 space-y-3">
+                    <div onclick="selectFolder('${safeFolderKey}')" class="cursor-pointer flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            ${numBadge}
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-400">${safeDate}</span>
+                        </div>
+                        ${folderActions}
+                    </div>
+                    ${deleteAllBar}
+                    ${scaledHtml}
+                    ${gridHtml}
+                </article>`;
+        }
+
+        function buildFolderCard(folder) {
+            const safeFolderKey = escapeHtml(folder.key);
+            const safeDate = escapeHtml(folder.dateDisplay);
+            const safeTitle = escapeHtml(folder.resolvedTitle);
+            const safeDesc = escapeHtml(folder.resolvedDesc);
+            const countsText = escapeHtml(getFolderCountsText(folder.items));
+
+            return `
+                <article
+                    data-folder-card="1"
+                    data-folder-key="${safeFolderKey}"
+                    onclick="selectFolder('${safeFolderKey}')"
+                    class="compact-card cursor-pointer rounded-2xl bg-[#1E2126] border border-white/10 hover:border-blue-400/35 overflow-hidden relative"
+                >
+                    <div class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-blue-400/50 text-[11px] font-mono font-extrabold text-blue-300 shadow">
+                        #${folder.displayNumber}
+                    </div>
+                    ${renderCoverBox(folder, "h-36")}
+                    <div class="p-3">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase text-blue-400">
+                            <span>${safeDate}</span>
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                <span class="text-white/50 font-mono font-normal">${countsText}</span>
+                                <button type="button" onclick="openAddItemModal(event, '${safeFolderKey}')" class="px-2 py-0.5 rounded bg-emerald-600/25 text-emerald-300 border border-emerald-400/30">+ Add</button>
+                                <button type="button" onclick="openEditFolderModal(event, '${safeFolderKey}')" class="px-2 py-0.5 rounded bg-blue-600/25 text-blue-300 border border-blue-400/30">Edit</button>
+                                <button type="button" onclick="openDeleteFolderModal(event, '${safeFolderKey}')" class="px-2 py-0.5 rounded bg-rose-600/25 text-rose-300 border border-rose-400/30">Delete</button>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-bold text-white leading-snug mt-0.5">${safeTitle}</h3>
+                        <p class="text-xs mt-1 line-clamp-2 text-white/75 leading-relaxed">${safeDesc}</p>
+                    </div>
+                </article>`;
+        }
+
+        function renderMagazine(q = "") {
+            const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
+            logoEl.src = resolveMediaSrc(brandFallback?.logoUrl || "", "image");
+            brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
+
+            const folders = buildDateFolders(q);
+
+            if (!folders.length) {
+                feedEl.innerHTML = `<div class="p-6 rounded-2xl bg-[#1E2126] text-center text-xs text-white/50">No date folders yet. Tap + Folder to create one.</div>`;
+                return;
+            }
+
+            const featuredFolder = activeFolderKey ? folders.find(f => f.key === activeFolderKey) : null;
+
+            if (featuredFolder) {
+                feedEl.innerHTML = buildExpandedFolder(featuredFolder);
+                return;
+            }
+
+            feedEl.innerHTML = folders.map(folder => buildFolderCard(folder)).join("");
+            attachFolderDragListeners();
+        }
+
+        window.addEventListener("scroll", () => {
+            clearTimeout(scrollSaveTimer);
+            scrollSaveTimer = setTimeout(() => {
+                sessionStorage.setItem(MAG_SCROLL_KEY, String(window.scrollY));
+            }, 80);
+        }, { passive: true });
+
+        searchInput.addEventListener("input", e => renderMagazine(e.target.value));
+        document.getElementById("nav-mag-refresh").addEventListener("click", () => {
+            renderMagazine(searchInput.value);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        onValue(
+            foldersRef,
+            (snap) => {
+                const raw = snap.val() || {};
+                const nextFolders = {};
+                Object.entries(raw).forEach(([key, data]) => {
+                    const cleanKey = ((data && data.date) || key || "").trim();
+                    if (cleanKey) {
+                        nextFolders[cleanKey] = {
+                            date: cleanKey,
+                            title: (data && data.title) || "",
+                            coverUrl: (data && data.coverUrl) || "",
+                            description: (data && data.description) || "",
+                            order: data && data.order !== undefined ? Number(data.order) : null,
+                            createdAtMs: Number((data && data.createdAtMs) || 0)
+                        };
+                    }
+                });
+                rtdbFolders = nextFolders;
+                setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
+                renderMagazine(searchInput.value);
+                if (fullscreenItemId) syncFullscreenUI();
+                ensureFirebaseFolderNumbersNormalized();
+            },
+            (err) => {
+                setDbStatus(formatFirebaseError(err, "Realtime DB folders read error"), "error");
+            }
+        );
+
+        onValue(
+            itemsRef,
+            (snap) => {
+                const raw = snap.val() || {};
+                const list = Object.entries(raw).map(([key, data]) => ({
+                    id: (data && data.id) || key,
+                    date: (data && data.date) || "",
+                    mediaType: data && data.mediaType === "video" ? "video" : "image",
+                    title: (data && data.title) || "",
+                    category: (data && data.category) || "Memory",
+                    mediaUrl: (data && data.mediaUrl) || "",
+                    description: (data && data.description) || "",
+                    createdAtMs: Number((data && data.createdAtMs) || 0),
+                    updatedAtMs: Number((data && data.updatedAtMs) || 0)
+                }));
+                list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+                rtdbItems = list;
+                setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
+                renderMagazine(searchInput.value);
+                if (fullscreenItemId) syncFullscreenUI();
+                ensureFirebaseFolderNumbersNormalized();
+            },
+            (err) => {
+                setDbStatus(formatFirebaseError(err, "Realtime DB items read error"), "error");
+            }
+        );
+
+        onValue(
+            recentlyDeletedRef,
+            (snap) => {
+                const raw = snap.val() || {};
+                const list = Object.entries(raw).map(([key, data]) => ({
+                    trashId: (data && data.trashId) || key,
+                    item: (data && data.item) || {},
+                    originalFolderKey: (data && data.originalFolderKey) || "",
+                    originalIndex: Number((data && data.originalIndex) || 0),
+                    originalCountInFolder: Number((data && data.originalCountInFolder) || 1),
+                    deletedAtMs: Number((data && data.deletedAtMs) || 0)
+                }));
+                list.sort((a, b) => b.deletedAtMs - a.deletedAtMs);
+                rtdbRecentlyDeleted = list;
+                updateRecentlyDeletedBadge();
+                if (!recentlyDeletedModal.classList.contains("hidden")) {
+                    renderRecentlyDeletedList();
+                }
+            },
+            (err) => {
+                setDbStatus(formatFirebaseError(err, "Realtime DB recently deleted read error"), "error");
+            }
+        );
 
         window.addEventListener("DOMContentLoaded", () => {
-            activeIndex = 0;
-            renderStage({ keepIndex: false });
+            try {
+                history.replaceState({ osdMagAdminBase: true }, "", window.location.href);
+                history.pushState({ osdMagAdminGuard: true }, "", window.location.href);
+            } catch {}
+            renderMagazine();
+            const savedScroll = Number(sessionStorage.getItem(MAG_SCROLL_KEY) || "0");
+            if (savedScroll > 0) {
+                requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const cameFromAdmin =
+                params.get("from") === "admin" &&
+                (sessionStorage.getItem("osd_admin_nav_bypass") === "1" ||
+                    /admin\.html/i.test(document.referrer || ""));
+
+            if (!cameFromAdmin) {
+                sessionStorage.removeItem("osd_admin_nav_bypass");
+                Object.keys(sessionStorage).forEach((k) => {
+                    if (/admin/i.test(k) && k !== MAG_ACTIVE_FOLDER_KEY && k !== MAG_SCROLL_KEY) {
+                        sessionStorage.removeItem(k);
+                    }
+                });
+            }
+
+            if (params.has("from")) {
+                params.delete("from");
+                const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "") + window.location.hash;
+                history.replaceState(history.state, "", cleanUrl);
+            }
+
             if (typeof enforceRoleLock === "function") {
-                enforceRoleLock("magazine", "Magazine");
+                enforceRoleLock("admin", "Magazine Admin");
             }
         });
     </script>
