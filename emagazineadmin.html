@@ -77,7 +77,7 @@
             pointer-events: none;
             touch-action: none;
             margin: 0 !important;
-            transform-origin: center center;
+            transform-origin: top center;
             border-color: rgba(96, 165, 250, 0.9) !important;
             box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(96, 165, 250, 0.45);
             transition: none !important;
@@ -385,14 +385,14 @@
         let isCreatingFolder = false;
         let editingItemId = null;
         let addingToFolderDate = null;
-        let deleteActionMode = null; // "folder" | "single_item" | "all_folder_items" | "permanent_single" | "permanent_all"
+        let deleteActionMode = null;
         let pendingDeleteFolderKey = null;
         let pendingDeleteItemId = null;
         let pendingPermanentId = null;
         let scrollSaveTimer = null;
         let isSyncingFolderOrder = false;
 
-        // Touch-and-hold floating drag state for folder sorting (zero offset from finger touch area)
+        // Touch-and-hold floating drag state for folder sorting
         let holdTimer = null;
         let isDraggingFolder = false;
         let draggedFolderKey = null;
@@ -404,6 +404,7 @@
         let floatingCardEl = null;
         let sourceCardEl = null;
         let suppressNextFolderClick = false;
+        let docDragListenersAttached = false;
 
         function formatDateDDMMYYYY(rawDate = "") {
             const clean = String(rawDate || "").trim();
@@ -516,9 +517,6 @@
             } catch {}
         }
 
-        // Canonical folder ordering:
-        // 1. Folders with valid positive numeric `order` sort ascending (1, 2, 3...)
-        // 2. Unordered folders sort oldest first (ascending date key, then createdAtMs) so oldest is #1 and new folders go below old ones
         function getAllSortedFoldersUnfiltered() {
             const map = new Map();
 
@@ -569,7 +567,6 @@
                 if (aHas !== bHas) {
                     return aHas ? -1 : 1;
                 }
-                // Default: oldest folder first, newer folder below
                 const dateCmp = a.key.localeCompare(b.key);
                 if (dateCmp !== 0) return dateCmp;
                 return a.createdAtMs - b.createdAtMs;
@@ -590,7 +587,6 @@
             });
         }
 
-        // Persist contiguous 1..N ordering to Firebase so duplicates never exist and viewer sees exact Admin order
         async function persistOrderedFolderKeys(orderedKeys, customMetadataMap = {}) {
             const updates = {};
             const now = Date.now();
@@ -623,7 +619,6 @@
             }
         }
 
-        // Ensure any folders missing explicit contiguous 1..N order in Firebase get normalized once
         async function ensureFirebaseFolderNumbersNormalized() {
             if (isSyncingFolderOrder) return;
             const allFolders = getAllSortedFoldersUnfiltered();
@@ -644,9 +639,7 @@
             if (needsSync) {
                 try {
                     await persistOrderedFolderKeys(allFolders.map(f => f.key));
-                } catch {
-                    // Ignore background normalization failure if offline/read-only
-                }
+                } catch {}
             }
         }
 
@@ -765,7 +758,6 @@
             editModal.classList.remove("hidden");
         }
 
-        // Folder Edit edits folder details AND folder number (1..N) with automatic re-sorting and no duplicates
         function openEditFolderModal(event, folderKey) {
             event.stopPropagation();
             const allFolders = getAllSortedFoldersUnfiltered();
@@ -831,7 +823,6 @@
                     updatedAtMs: Date.now()
                 };
 
-                // Reorder keys so targetKey sits at (desiredPos - 1) and all folders have unique 1..N numbers
                 const orderedKeys = allFolders.map(f => f.key).filter(k => k !== targetKey);
                 orderedKeys.splice(desiredPos - 1, 0, targetKey);
 
@@ -861,7 +852,6 @@
             const existingMeta = rtdbFolders[targetDate] || {};
             const now = Date.now();
 
-            // New folder is placed at the bottom (below all existing folders) by default
             const orderedKeys = alreadyExists
                 ? allFolders.map(f => f.key)
                 : [...allFolders.map(f => f.key), targetDate];
@@ -927,7 +917,6 @@
             const targetFolderKey = (entry.originalFolderKey || entry.item.date || new Date().toISOString().slice(0, 10)).trim();
             const existingFolderItems = getOrderedItemsInFolder(targetFolderKey);
 
-            // Preserve original position within the folder by adjusting createdAtMs relative to neighbors
             let restoredCreatedAtMs = Number(entry.item.createdAtMs || Date.now());
             if (existingFolderItems.length > 0) {
                 const desiredIdx = Math.max(0, Math.min(Number(entry.originalIndex || 0), existingFolderItems.length));
@@ -1177,7 +1166,6 @@
                     if (rtdbFolders[keyToDelete]) {
                         await remove(ref(rtdb, `magazineFolders/${keyToDelete}`));
                     }
-                    // Re-number remaining folders cleanly 1..N
                     const remainingKeys = getAllSortedFoldersUnfiltered()
                         .map(f => f.key)
                         .filter(k => k !== keyToDelete);
@@ -1510,8 +1498,6 @@
             }
         }
 
-        // Touch-and-hold floating folder drag-and-drop handlers:
-        // Centered directly on finger touch area via translate3d, suppresses Chrome download menu, floats while held, fits on release
         function clearHoldTimer() {
             if (holdTimer) {
                 clearTimeout(holdTimer);
@@ -1533,11 +1519,12 @@
             });
         }
 
+        // Places the top edge of the card right at the finger touch area so it follows where the finger goes
         function positionFloatingCardOnFinger(clientX, clientY) {
             if (!floatingCardEl) return;
             const x = clientX - cardWidth / 2;
-            const y = clientY - cardHeight / 2;
-            floatingCardEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.02)`;
+            const y = clientY - 18;
+            floatingCardEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(0.98)`;
         }
 
         function startFloatingFolder(card, touch) {
@@ -1575,10 +1562,96 @@
             if (navigator.vibrate) {
                 try { navigator.vibrate(25); } catch {}
             }
-            setDbStatus("Floating under finger — release to fit into position", "ok");
+            setDbStatus("Floating at finger — move to target & release", "ok");
+        }
+
+        async function finalizeFolderDrop() {
+            clearHoldTimer();
+            if (!isDraggingFolder) return;
+
+            const fromKey = draggedFolderKey;
+            const toKey = dragTargetFolderKey;
+            isDraggingFolder = false;
+            draggedFolderKey = null;
+            dragTargetFolderKey = null;
+            destroyFloatingFolder();
+
+            if (fromKey && toKey && fromKey !== toKey) {
+                const allFolders = getAllSortedFoldersUnfiltered();
+                const keys = allFolders.map(f => f.key);
+                const fromIdx = keys.indexOf(fromKey);
+                const toIdx = keys.indexOf(toKey);
+                if (fromIdx >= 0 && toIdx >= 0) {
+                    keys.splice(fromIdx, 1);
+                    keys.splice(toIdx, 0, fromKey);
+                    try {
+                        await persistOrderedFolderKeys(keys);
+                        setDbStatus(`Fitted folder at #${toIdx + 1}`, "ok");
+                    } catch (err) {
+                        setDbStatus(formatFirebaseError(err, "Failed to save folder order."), "error");
+                    }
+                }
+            } else {
+                setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
+            }
+
+            setTimeout(() => {
+                suppressNextFolderClick = false;
+            }, 120);
+        }
+
+        function attachDocumentDragListeners() {
+            if (docDragListenersAttached) return;
+            docDragListenersAttached = true;
+
+            document.addEventListener("touchmove", (e) => {
+                if (!e.touches || !e.touches.length) return;
+                const touch = e.touches[0];
+
+                if (!isDraggingFolder) {
+                    if (holdTimer && Math.hypot(touch.clientX - dragStartX, touch.clientY - dragStartY) > 10) {
+                        clearHoldTimer();
+                    }
+                    return;
+                }
+
+                e.preventDefault();
+                positionFloatingCardOnFinger(touch.clientX, touch.clientY);
+
+                if (floatingCardEl) floatingCardEl.style.visibility = "hidden";
+                const hoveredEl = document.elementFromPoint(touch.clientX, touch.clientY);
+                if (floatingCardEl) floatingCardEl.style.visibility = "visible";
+
+                const targetCard = hoveredEl ? hoveredEl.closest("[data-folder-card]") : null;
+                const targetKey = targetCard ? targetCard.getAttribute("data-folder-key") : null;
+
+                document.querySelectorAll("[data-folder-card]").forEach(el => {
+                    if (el.getAttribute("data-folder-key") !== draggedFolderKey) {
+                        el.classList.remove("folder-drop-target");
+                    }
+                });
+
+                if (targetCard && targetKey && targetKey !== draggedFolderKey) {
+                    dragTargetFolderKey = targetKey;
+                    targetCard.classList.add("folder-drop-target");
+                } else if (targetKey === draggedFolderKey) {
+                    dragTargetFolderKey = draggedFolderKey;
+                }
+            }, { passive: false });
+
+            document.addEventListener("touchend", finalizeFolderDrop);
+            document.addEventListener("touchcancel", () => {
+                clearHoldTimer();
+                isDraggingFolder = false;
+                draggedFolderKey = null;
+                dragTargetFolderKey = null;
+                suppressNextFolderClick = false;
+                destroyFloatingFolder();
+            });
         }
 
         function attachFolderDragListeners() {
+            attachDocumentDragListeners();
             if (activeFolderKey || searchInput.value.trim()) return;
             const cards = feedEl.querySelectorAll("[data-folder-card]");
             cards.forEach(card => {
@@ -1602,86 +1675,6 @@
                         startFloatingFolder(card, touch);
                     }, 420);
                 }, { passive: true });
-
-                card.addEventListener("touchmove", (e) => {
-                    if (!e.touches || !e.touches.length) return;
-                    const touch = e.touches[0];
-
-                    if (!isDraggingFolder) {
-                        if (Math.hypot(touch.clientX - dragStartX, touch.clientY - dragStartY) > 10) {
-                            clearHoldTimer();
-                        }
-                        return;
-                    }
-
-                    e.preventDefault();
-                    positionFloatingCardOnFinger(touch.clientX, touch.clientY);
-
-                    if (floatingCardEl) floatingCardEl.style.visibility = "hidden";
-                    const hoveredEl = document.elementFromPoint(touch.clientX, touch.clientY);
-                    if (floatingCardEl) floatingCardEl.style.visibility = "visible";
-
-                    const targetCard = hoveredEl ? hoveredEl.closest("[data-folder-card]") : null;
-                    const targetKey = targetCard ? targetCard.getAttribute("data-folder-key") : null;
-
-                    document.querySelectorAll("[data-folder-card]").forEach(el => {
-                        if (el.getAttribute("data-folder-key") !== draggedFolderKey) {
-                            el.classList.remove("folder-drop-target");
-                        }
-                    });
-
-                    if (targetCard && targetKey && targetKey !== draggedFolderKey) {
-                        dragTargetFolderKey = targetKey;
-                        targetCard.classList.add("folder-drop-target");
-                    } else if (targetKey === draggedFolderKey) {
-                        dragTargetFolderKey = draggedFolderKey;
-                    }
-                }, { passive: false });
-
-                const finishTouchDrag = async () => {
-                    clearHoldTimer();
-                    if (!isDraggingFolder) return;
-
-                    const fromKey = draggedFolderKey;
-                    const toKey = dragTargetFolderKey;
-                    isDraggingFolder = false;
-                    draggedFolderKey = null;
-                    dragTargetFolderKey = null;
-                    destroyFloatingFolder();
-
-                    if (fromKey && toKey && fromKey !== toKey) {
-                        const allFolders = getAllSortedFoldersUnfiltered();
-                        const keys = allFolders.map(f => f.key);
-                        const fromIdx = keys.indexOf(fromKey);
-                        const toIdx = keys.indexOf(toKey);
-                        if (fromIdx >= 0 && toIdx >= 0) {
-                            keys.splice(fromIdx, 1);
-                            keys.splice(toIdx, 0, fromKey);
-                            try {
-                                await persistOrderedFolderKeys(keys);
-                                setDbStatus(`Fitted folder at #${toIdx + 1}`, "ok");
-                            } catch (err) {
-                                setDbStatus(formatFirebaseError(err, "Failed to save folder order."), "error");
-                            }
-                        }
-                    } else {
-                        setDbStatus(`Connected (${firebaseConfig.databaseURL})`, "ok");
-                    }
-
-                    setTimeout(() => {
-                        suppressNextFolderClick = false;
-                    }, 120);
-                };
-
-                card.addEventListener("touchend", finishTouchDrag);
-                card.addEventListener("touchcancel", () => {
-                    clearHoldTimer();
-                    isDraggingFolder = false;
-                    draggedFolderKey = null;
-                    dragTargetFolderKey = null;
-                    suppressNextFolderClick = false;
-                    destroyFloatingFolder();
-                });
             });
         }
 
