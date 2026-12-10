@@ -143,7 +143,7 @@
                         <h2 id="hero-headline" class="text-2xl font-extrabold text-white leading-snug"></h2>
                         <p id="hero-subheadline" class="text-xs text-white/75 mt-1.5 line-clamp-2"></p>
                         <div class="mt-4 flex items-center justify-between gap-2">
-                            <a id="hero-cta" href="emagazine.html" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition"></a>
+                            <a id="hero-cta" href="emagazine.html" data-osd-magazine-link class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition"></a>
                             <span id="hero-location" class="text-[11px] text-white/55 truncate"></span>
                         </div>
                     </div>
@@ -207,7 +207,7 @@
                             <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">E-Magazine</span>
                             <h3 id="mag-heading" class="text-lg font-bold text-white"></h3>
                         </div>
-                        <a href="emagazine.html" class="text-xs font-semibold text-blue-400">Read all →</a>
+                        <a href="emagazine.html" data-osd-magazine-link class="text-xs font-semibold text-blue-400">Read all →</a>
                     </div>
                     <p id="mag-desc" class="text-xs text-white/60 mb-3"></p>
                     <div id="home-magazine-rail" class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"></div>
@@ -348,7 +348,7 @@
                 <button id="tab-home" type="button" onclick="handleNavTab('home')" class="text-blue-400 flex flex-col items-center gap-0.5">
                     <span>⌂</span><span>Home</span>
                 </button>
-                <a href="emagazine.html" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                <a href="emagazine.html" data-osd-magazine-link class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
                     <span>📖</span><span>Magazine</span>
                 </a>
                 <button id="tab-stats" type="button" onclick="handleNavTab('stats')" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
@@ -444,6 +444,7 @@
         const VALID_MODES = ['home', 'stats', 'vault'];
         const TOGETHER_START_MS = new Date(2025, 5, 18, 0, 0, 0, 0).getTime();
         const OSD_STORY_PERSIST_KEY = 'osd_story_reader_open';
+        const OSD_FROM_INDEX_KEY = 'osd_came_from_index';
         let currentActiveMode = 'home';
         let backExitArmed = false;
         let backExitTimer = null;
@@ -457,6 +458,22 @@
         let isStoryOverlayOpen = false;
         let storyHistoryPushed = false;
         let ignoreStoryPopstate = false;
+
+        function grantMagazineAccessFromIndex() {
+            try {
+                sessionStorage.setItem(OSD_FROM_INDEX_KEY, '1');
+            } catch {}
+        }
+
+        function bindMagazineAccessLinks() {
+            document.querySelectorAll('a[href="emagazine.html"], [data-osd-magazine-link]').forEach(el => {
+                if (el.dataset.osdMagGateBound) return;
+                el.dataset.osdMagGateBound = '1';
+                el.addEventListener('click', () => {
+                    grantMagazineAccessFromIndex();
+                });
+            });
+        }
 
         function escapeStoryHtml(str = '') {
             return String(str || '')
@@ -975,7 +992,27 @@
             if (isoMatch) {
                 return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
             }
+            const dmyMatch = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dmyMatch) {
+                return `${dmyMatch[1]}/${dmyMatch[2]}/${dmyMatch[3]}`;
+            }
             return clean;
+        }
+
+        function sortMagazineFoldersLikeEmagazine(list) {
+            return [...list].sort((a, b) => {
+                const aHas = a.order !== null && a.order !== undefined;
+                const bHas = b.order !== null && b.order !== undefined;
+                if (aHas && bHas && a.order !== b.order) {
+                    return a.order - b.order;
+                }
+                if (aHas !== bHas) {
+                    return aHas ? -1 : 1;
+                }
+                const dateCmp = a.key.localeCompare(b.key);
+                if (dateCmp !== 0) return dateCmp;
+                return (a.createdAtMs || 0) - (b.createdAtMs || 0);
+            });
         }
 
         function extractDriveFileId(rawUrl = '') {
@@ -1102,13 +1139,14 @@
         function renderMagazineRail() {
             const railEl = document.getElementById('home-magazine-rail');
             if (!railEl) return;
-            railEl.innerHTML = rtdbMagazineFolders.map(folder => {
+            const sortedFolders = sortMagazineFoldersLikeEmagazine(rtdbMagazineFolders);
+            railEl.innerHTML = sortedFolders.map(folder => {
                 const media = resolveFolderCoverSrc(folder.coverUrl);
                 const visual = media
                     ? `<img src="${media}" alt="${folder.title || folder.dateDisplay}" class="w-full h-full object-cover" />`
                     : `<div class="w-full h-full bg-[#121417] flex items-center justify-center text-[10px] text-white/40">No Cover</div>`;
                 return `
-                <a href="emagazine.html" class="snap-start shrink-0 w-64 rounded-2xl bg-[#1E2126] border border-white/10 overflow-hidden block">
+                <a href="emagazine.html" data-osd-magazine-link class="snap-start shrink-0 w-64 rounded-2xl bg-[#1E2126] border border-white/10 overflow-hidden block">
                     <div class="h-36 bg-black">${visual}</div>
                     <div class="p-3.5">
                         <div class="flex justify-between text-[10px] font-bold uppercase text-blue-400">
@@ -1120,6 +1158,7 @@
                     </div>
                 </a>`;
             }).join('');
+            bindMagazineAccessLinks();
         }
 
         function renderIndexPage() {
@@ -1237,9 +1276,11 @@
             document.getElementById('capsule-destination').textContent = data.sections.capsule.nextDestination || '';
 
             restoreStoryOverlayIfPersisted();
+            bindMagazineAccessLinks();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            bindMagazineAccessLinks();
             switchIndexMode(getSavedMode(), false);
             startTogetherTicker();
             try {
@@ -1321,17 +1362,19 @@
                 .map(([key, data]) => {
                     const cleanKey = ((data && data.date) || key || "").trim();
                     if (!cleanKey) return null;
+                    const parsedOrder = Number(data && data.order);
                     return {
                         key: cleanKey,
                         dateDisplay: formatFolderDateDDMMYYYY(cleanKey),
                         title: ((data && data.title) || "").trim() || formatFolderDateDDMMYYYY(cleanKey),
                         coverUrl: ((data && data.coverUrl) || "").trim(),
-                        description: ((data && data.description) || "").trim()
+                        description: ((data && data.description) || "").trim(),
+                        order: Number.isFinite(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : null,
+                        createdAtMs: Number((data && data.createdAtMs) || 0)
                     };
                 })
-                .filter(Boolean)
-                .sort((a, b) => b.key.localeCompare(a.key));
-            rtdbMagazineFolders = list;
+                .filter(Boolean);
+            rtdbMagazineFolders = sortMagazineFoldersLikeEmagazine(list);
             renderMagazineRail();
         });
     </script>
