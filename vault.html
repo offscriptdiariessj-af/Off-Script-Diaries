@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Milestone Vault — Off Script Diaries</title>
+    <title>Vault — Off Script Diaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -17,178 +17,68 @@
             -webkit-user-select: text;
             user-select: text;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        @keyframes osdOrbitSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        @keyframes osdSpin {
+            to { transform: rotate(360deg); }
         }
-        @keyframes osdOrbitReverse {
-            0% { transform: rotate(360deg); }
-            100% { transform: rotate(0deg); }
+        @keyframes osdGentleLock {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
         }
-        @keyframes osdCorePulse {
-            0%, 100% { transform: scale(0.94); opacity: 0.75; }
-            50% { transform: scale(1.06); opacity: 1; }
+        .osd-spinner {
+            animation: osdSpin 1.4s linear infinite;
         }
-        @keyframes osdShimmerSlide {
-            0% { transform: translateX(-110%); }
-            100% { transform: translateX(260%); }
-        }
-        @keyframes osdFloatUp {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        @keyframes osdVaultCelebrate {
-            0%, 100% {
-                transform: translateY(0) scale(1) rotate(0deg);
-                filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.65));
-            }
-            25% {
-                transform: translateY(-3px) scale(1.16) rotate(-8deg);
-                filter: drop-shadow(0 0 13px rgba(125, 211, 252, 0.95));
-            }
-            50% {
-                transform: translateY(-1px) scale(1.22) rotate(8deg);
-                filter: drop-shadow(0 0 16px rgba(186, 230, 253, 1));
-            }
-            75% {
-                transform: translateY(-3px) scale(1.14) rotate(-5deg);
-                filter: drop-shadow(0 0 12px rgba(96, 165, 250, 0.85));
-            }
-        }
-        @keyframes osdVaultRingPulse {
-            0% { transform: scale(0.75); opacity: 0.95; }
-            100% { transform: scale(1.75); opacity: 0; }
-        }
-        @keyframes osdUltraAura {
-            0%, 100% {
-                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35), 0 0 28px rgba(56, 189, 248, 0.22);
-                border-color: rgba(96, 165, 250, 0.75);
-            }
-            50% {
-                box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.08), 0 0 42px rgba(125, 211, 252, 0.42);
-                border-color: rgba(186, 230, 253, 0.95);
-            }
-        }
-        @keyframes osdUltraSweep {
-            0% { transform: translateX(-120%) skewX(-18deg); }
-            100% { transform: translateX(280%) skewX(-18deg); }
-        }
-
-        .osd-ring-outer {
-            animation: osdOrbitSpin 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .osd-ring-inner {
-            animation: osdOrbitReverse 1.9s linear infinite;
-        }
-        .osd-core-glow {
-            animation: osdCorePulse 2.2s ease-in-out infinite;
-        }
-        .osd-shimmer-bar {
-            animation: osdShimmerSlide 1.55s ease-in-out infinite;
-        }
-        .osd-float {
-            animation: osdFloatUp 3s ease-in-out infinite;
-        }
-        .osd-vault-celebrate-icon {
+        .osd-today-lock {
             display: inline-block;
-            animation: osdVaultCelebrate 1.4s ease-in-out infinite;
+            animation: osdGentleLock 2.4s ease-in-out infinite;
         }
-        .osd-vault-celebrate-ring {
-            position: absolute;
-            inset: -4px;
-            border-radius: 9999px;
-            border: 1.5px solid rgba(125, 211, 252, 0.85);
-            animation: osdVaultRingPulse 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-            pointer-events: none;
-        }
-        .osd-ultra-card {
-            animation: osdUltraAura 2.4s ease-in-out infinite;
-            background: linear-gradient(145deg, rgba(30, 33, 38, 0.98) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(23, 37, 84, 0.92) 100%);
-        }
-        .osd-ultra-sweep {
-            animation: osdUltraSweep 2.6s ease-in-out infinite;
-        }
-
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
     </style>
 </head>
-<body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
+<body class="font-sans antialiased pb-24 md:pb-10 overflow-hidden">
 
     <!-- PRELOADER -->
-    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-500">
-        <div class="pointer-events-none absolute inset-0 overflow-hidden">
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl osd-core-glow"></div>
+    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-300">
+        <div class="relative w-16 h-16 flex items-center justify-center mb-4">
+            <div class="absolute inset-0 rounded-full border-2 border-white/10 border-t-blue-400 osd-spinner"></div>
+            <img src="OSD.jpg" alt="Off Script Diaries" class="w-11 h-11 rounded-full object-cover aspect-square" />
         </div>
-
-        <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full osd-float">
-            <div class="relative w-24 h-24 flex items-center justify-center mb-6">
-                <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-400 border-r-blue-500/40 osd-ring-outer"></div>
-                <div class="absolute inset-2.5 rounded-full border border-dashed border-sky-300/35 osd-ring-inner"></div>
-                <div class="w-16 h-16 rounded-full bg-[#1E2126] border border-blue-400/40 shadow-2xl shadow-blue-950/60 overflow-hidden flex items-center justify-center">
-                    <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" />
-                </div>
-            </div>
-
-            <p class="text-[11px] font-bold uppercase tracking-[0.26em] text-blue-400">Off Script Diaries</p>
-            <h2 class="text-base font-bold text-white mt-1.5">Unlocking Milestone Vault...</h2>
-            <p class="text-xs text-white/50 mt-1">Birthdays & Anniversary • Syncing clocks</p>
-
-            <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-6 relative">
-                <div class="w-20 h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-300 to-blue-500 osd-shimmer-bar"></div>
-            </div>
-        </div>
+        <p class="text-xs font-medium text-white/70">Off Script Diaries</p>
     </div>
 
-    <!-- DIRECT-LINK ACCESS GUARD BLOCK -->
+    <!-- DIRECT-LINK ACCESS GUARD -->
     <div id="osd-direct-access-block" class="hidden fixed inset-0 z-[9998] bg-[#121417] flex items-center justify-center px-5">
-        <div class="w-full max-w-sm rounded-3xl bg-[#1E2126] border border-white/15 p-6 text-center shadow-2xl space-y-4">
-            <div class="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-400 mx-auto flex items-center justify-center text-lg font-bold">
-                🔐
-            </div>
-            <div class="space-y-1.5">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-400">
-                    Navigation Required
-                </span>
-                <h1 class="text-lg font-extrabold text-white">Direct Link Access Restricted</h1>
-                <p class="text-xs text-white/70 leading-relaxed">
-                    This page can only be opened through the main application flow. Please return to home and navigate to the Vault from there.
-                </p>
-            </div>
-            <a href="index.html#home" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center transition">
-                Return to Home
+        <div class="w-full max-w-sm rounded-2xl bg-[#1E2126] border border-white/10 p-6 text-center space-y-4">
+            <div class="text-xl">🔐</div>
+            <h1 class="text-base font-bold text-white">Open From Home</h1>
+            <p class="text-xs text-white/60">Please navigate to Vault from the main page.</p>
+            <a href="index.html#home" class="w-full h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center transition">
+                Home
             </a>
         </div>
     </div>
 
     <!-- APP SHELL -->
-    <div id="app-shell" class="opacity-0 pointer-events-none transition-opacity duration-500">
+    <div id="app-shell" class="opacity-0 pointer-events-none transition-opacity duration-300">
 
-        <!-- TOP HEADER -->
+        <!-- HEADER -->
         <header class="sticky top-0 z-40 bg-[#121417]/95 backdrop-blur-md border-b border-white/10">
-            <div class="max-w-md md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <a href="index.html#home" aria-label="Back to Home" class="w-9 h-9 rounded-xl bg-[#1E2126] border border-white/10 flex items-center justify-center text-white/80 hover:text-blue-400 active:scale-95 transition shrink-0">
+            <div class="max-w-md md:max-w-4xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <a href="index.html#home" aria-label="Back to Home" class="w-9 h-9 rounded-xl bg-[#1E2126] border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition shrink-0">
                         ←
                     </a>
-                    <img src="OSD.jpg" alt="Off Script Diaries" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0 hidden sm:block" />
-                    <div class="min-w-0">
-                        <h1 class="text-sm md:text-base font-bold text-white truncate">Milestone Vault</h1>
-                        <p class="text-[10px] md:text-[11px] text-blue-400 truncate">Off Script Diaries • Upcoming Dates</p>
-                    </div>
+                    <h1 class="text-sm md:text-base font-bold text-white truncate">Vault</h1>
                 </div>
 
-                <!-- DESKTOP / PC NAVIGATION -->
-                <nav aria-label="Primary Desktop Navigation" class="hidden md:flex items-center gap-1 bg-[#1E2126] p-1 rounded-xl border border-white/10">
-                    <a href="index.html#home" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/5 transition">Home</a>
-                    <a href="emagazine.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/5 transition">Magazine</a>
-                    <a href="index.html#stats" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/5 transition">Stats</a>
-                    <span id="desktop-vault-nav-pill" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-400 bg-blue-500/15 border border-blue-400/30 inline-flex items-center gap-1.5 relative transition">
-                        <span id="desktop-vault-nav-icon" class="relative inline-flex items-center justify-center">🔐</span>
+                <!-- DESKTOP NAV -->
+                <nav aria-label="Desktop Navigation" class="hidden md:flex items-center gap-1 bg-[#1E2126] p-1 rounded-xl border border-white/10">
+                    <a href="index.html#home" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white/65 hover:text-white transition">Home</a>
+                    <a href="emagazine.html" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white/65 hover:text-white transition">Magazine</a>
+                    <a href="index.html#stats" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white/65 hover:text-white transition">Stats</a>
+                    <span id="desktop-vault-nav-pill" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-400 bg-blue-500/15 inline-flex items-center gap-1.5">
+                        <span id="desktop-vault-nav-icon">🔐</span>
                         <span>Vault</span>
                     </span>
                 </nav>
@@ -196,67 +86,30 @@
                 <button
                     type="button"
                     onclick="openDateModal()"
-                    class="h-8 md:h-9 px-3 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/85 hover:text-blue-300 transition flex items-center gap-1.5 shrink-0"
+                    class="h-8 md:h-9 px-3 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-xs font-medium text-white/80 transition shrink-0"
                 >
-                    <span>⚙</span>
-                    <span>Dates</span>
+                    Dates
                 </button>
             </div>
         </header>
 
-        <!-- MAIN CONTENT -->
-        <main class="max-w-md md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-7 space-y-5 md:space-y-7">
+        <!-- MAIN -->
+        <main class="max-w-md md:max-w-4xl mx-auto px-4 md:px-6 pt-5 md:pt-8 space-y-5 md:space-y-6">
 
-            <!-- SPECIAL DAY NOTIFICATION BANNER (SHOWN ONLY WHEN TODAY MATCHES A MILESTONE) -->
-            <section id="ultra-special-banner" class="hidden relative overflow-hidden rounded-3xl osd-ultra-card border border-blue-400/70 p-4 md:p-5 shadow-2xl">
-                <div class="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div class="w-28 h-full bg-gradient-to-r from-transparent via-sky-300/20 to-transparent osd-ultra-sweep"></div>
-                </div>
-                <div class="relative z-10 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-blue-500/20 border border-sky-300/45 flex items-center justify-center text-lg md:text-xl shrink-0 osd-vault-celebrate-icon">
-                            🔐
-                        </div>
-                        <div class="min-w-0">
-                            <span class="inline-block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em] px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">
-                                Special Day Alert
-                            </span>
-                            <h2 id="ultra-banner-heading" class="text-sm md:text-lg font-extrabold text-white mt-0.5 truncate">
-                                Today is the day!
-                            </h2>
-                            <p id="ultra-banner-detail" class="text-[11px] md:text-xs text-sky-200/85 truncate"></p>
-                        </div>
-                    </div>
-                    <span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-blue-500/25 border border-sky-300/40 text-[11px] font-bold text-sky-200 shrink-0">
-                        Celebrating Today
-                    </span>
-                </div>
-            </section>
+            <!-- TOP BAR: TITLE + TWO TABS -->
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="text-lg md:text-xl font-bold text-white">Milestones</h2>
 
-            <!-- PAGE INTRO & TWO INDUSTRY-STANDARD TABS -->
-            <section class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-                <div class="space-y-1">
-                    <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/25">
-                        Countdown Tracker
-                    </span>
-                    <h2 class="text-lg md:text-2xl font-extrabold tracking-tight text-white">
-                        Upcoming Milestones
-                    </h2>
-                    <p class="text-xs md:text-sm text-white/60">
-                        Two small birthday cards up top, with a wider anniversary card below.
-                    </p>
-                </div>
-
-                <div role="tablist" aria-label="Countdown format tabs" class="grid grid-cols-2 md:inline-grid md:grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#1E2126] border border-white/10 shrink-0">
+                <div role="tablist" aria-label="Countdown view" class="inline-grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1E2126] border border-white/10 shrink-0">
                     <button
                         id="tab-calendar"
                         role="tab"
                         aria-selected="true"
                         type="button"
                         onclick="switchVaultTab('calendar')"
-                        class="px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-lg shadow-blue-950/50"
+                        class="px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white"
                     >
-                        <span>Calendar Horizon</span>
+                        Calendar
                     </button>
                     <button
                         id="tab-precision"
@@ -264,53 +117,44 @@
                         aria-selected="false"
                         type="button"
                         onclick="switchVaultTab('precision')"
-                        class="px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-white/65 hover:text-white"
+                        class="px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white/60 hover:text-white"
                     >
-                        <span>Live Precision</span>
+                        Live Clock
                     </button>
                 </div>
+            </div>
+
+            <!-- MOBILE LAYOUT (< md): TWO COMPACT SIDE-BY-SIDE CARDS + WIDER ANNIVERSARY BELOW -->
+            <section id="mobile-vault-layout" class="md:hidden">
+                <div id="mobile-panel-calendar"></div>
+                <div id="mobile-panel-precision" class="hidden"></div>
             </section>
 
-            <!-- ========================================================== -->
-            <!-- MOBILE VIEW (< md): 2 SMALL SIDE-BY-SIDE + WIDE ANNIV BELOW -->
-            <!-- ========================================================== -->
-            <section id="mobile-vault-layout" class="md:hidden space-y-3.5">
-                <div id="mobile-panel-calendar" class="space-y-3.5"></div>
-                <div id="mobile-panel-precision" class="hidden space-y-3.5"></div>
-            </section>
-
-            <!-- ========================================================== -->
-            <!-- PC / DESKTOP VIEW (>= md): 2 SMALL CARDS + WIDE ANNIV BELOW -->
-            <!-- ========================================================== -->
+            <!-- DESKTOP LAYOUT (>= md): TWO COMPACT SIDE-BY-SIDE CARDS + WIDER ANNIVERSARY BELOW -->
             <section id="desktop-vault-layout" class="hidden md:block">
                 <div id="desktop-panel-calendar" class="grid md:grid-cols-2 gap-5"></div>
                 <div id="desktop-panel-precision" class="hidden grid md:grid-cols-2 gap-5"></div>
             </section>
 
-            <!-- FOOTER STATUS BAR -->
-            <footer class="pt-2 pb-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/45 border-t border-white/10">
-                <span>Off Script Diaries • Annual Auto-Repeat Cycle</span>
-                <span id="vault-live-clock" class="font-mono tabular-nums text-blue-400/80"></span>
-            </footer>
         </main>
 
-        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <!-- MOBILE BOTTOM NAV -->
         <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
             <div class="max-w-md mx-auto h-16 grid grid-cols-4 items-center text-center text-[11px] font-medium">
-                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                <a href="index.html#home" class="text-white/60 hover:text-white flex flex-col items-center gap-0.5 transition">
                     <span>⌂</span>
                     <span>Home</span>
                 </a>
-                <a href="emagazine.html" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                <a href="emagazine.html" class="text-white/60 hover:text-white flex flex-col items-center gap-0.5 transition">
                     <span>📖</span>
                     <span>Magazine</span>
                 </a>
-                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5 transition">
+                <a href="index.html#stats" class="text-white/60 hover:text-white flex flex-col items-center gap-0.5 transition">
                     <span>◈</span>
                     <span>Stats</span>
                 </a>
-                <span id="mobile-vault-nav-item" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold relative transition">
-                    <span id="mobile-vault-nav-icon" class="relative inline-flex items-center justify-center">🔐</span>
+                <span id="mobile-vault-nav-item" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold">
+                    <span id="mobile-vault-nav-icon">🔐</span>
                     <span>Vault</span>
                 </span>
             </div>
@@ -318,45 +162,42 @@
 
     </div>
 
-    <!-- MILESTONE DATE CONFIGURATION MODAL -->
-    <div id="date-config-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-3xl bg-[#1E2126] border border-white/15 p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                <div>
-                    <h3 class="text-sm font-extrabold text-white">Configure Milestone Dates</h3>
-                    <p class="text-[11px] text-white/55">Celebrates on the day & resets next day for next year.</p>
-                </div>
-                <button type="button" onclick="closeDateModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white/80 hover:text-white text-xs flex items-center justify-center">
+    <!-- DATE CONFIGURATION MODAL -->
+    <div id="date-config-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-[#1E2126] border border-white/15 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Dates</h3>
+                <button type="button" onclick="closeDateModal()" aria-label="Close" class="w-7 h-7 rounded-lg bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">
                     ✕
                 </button>
             </div>
 
-            <form id="date-config-form" onsubmit="saveMilestoneConfig(event)" class="space-y-3.5 text-xs">
-                <div class="p-3 rounded-2xl bg-[#121417] border border-white/10 space-y-2">
-                    <label class="block font-bold text-blue-400 uppercase tracking-wider text-[10px]">Sharan's Birthday (10/12/2003)</label>
-                    <input id="cfg-sharan-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+            <form id="date-config-form" onsubmit="saveMilestoneConfig(event)" class="space-y-3 text-xs">
+                <div class="space-y-1">
+                    <label class="block text-white/65 text-[11px]">Sharan's Birthday</label>
+                    <input id="cfg-sharan-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
                 </div>
 
-                <div class="p-3 rounded-2xl bg-[#121417] border border-white/10 space-y-2">
-                    <label class="block font-bold text-sky-300 uppercase tracking-wider text-[10px]">Her Birthday (06/08/2001)</label>
-                    <input id="cfg-her-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+                <div class="space-y-1">
+                    <label class="block text-white/65 text-[11px]">Her Birthday</label>
+                    <input id="cfg-her-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
                 </div>
 
-                <div class="p-3 rounded-2xl bg-[#121417] border border-white/10 space-y-2">
-                    <label class="block font-bold text-indigo-300 uppercase tracking-wider text-[10px]">Our Anniversary (18/06/2025)</label>
-                    <input id="cfg-anniv-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+                <div class="space-y-1">
+                    <label class="block text-white/65 text-[11px]">Our Anniversary</label>
+                    <input id="cfg-anniv-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <button type="button" onclick="resetMilestoneDefaults()" class="h-10 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 text-xs font-semibold transition">
-                        Reset Defaults
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="resetMilestoneDefaults()" class="h-9 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/65 text-xs font-medium transition">
+                        Reset
                     </button>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeDateModal()" class="h-10 px-4 rounded-xl bg-white/10 text-white text-xs font-semibold">
+                        <button type="button" onclick="closeDateModal()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">
                             Cancel
                         </button>
-                        <button type="submit" class="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
-                            Save Dates
+                        <button type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+                            Save
                         </button>
                     </div>
                 </div>
@@ -370,15 +211,10 @@
         const VAULT_DATES_KEY = "osd_vault_milestone_dates_v1";
         const VAULT_TAB_KEY = "osd_vault_active_tab_v1";
 
-        // DD,MM,YYYY origin dates:
-        // Sharan's birthday: 10,12,2003
-        // Her birthday: 06,08,2001
-        // Our anniversary: 18,06,2025
         const DEFAULT_MILESTONES = {
             sharan: {
                 id: "sharan",
                 title: "Sharan's Birthday",
-                tag: "Birthday",
                 originYear: 2003,
                 month: 12,
                 day: 10
@@ -386,7 +222,6 @@
             her: {
                 id: "her",
                 title: "Her Birthday",
-                tag: "Birthday",
                 originYear: 2001,
                 month: 8,
                 day: 6
@@ -394,7 +229,6 @@
             anniversary: {
                 id: "anniversary",
                 title: "Our Anniversary",
-                tag: "Anniversary",
                 originYear: 2025,
                 month: 6,
                 day: 18
@@ -433,7 +267,6 @@
             });
         }
 
-        // Singular / Plural detectors
         function pluralize(count, singular, plural) {
             return Math.abs(Number(count)) === 1 ? singular : plural;
         }
@@ -449,9 +282,6 @@
         let lastAnnouncedSpecialKey = "";
 
         const domRefs = {
-            banner: document.getElementById("ultra-special-banner"),
-            bannerHeading: document.getElementById("ultra-banner-heading"),
-            bannerDetail: document.getElementById("ultra-banner-detail"),
             mobileIcon: document.getElementById("mobile-vault-nav-icon"),
             mobileItem: document.getElementById("mobile-vault-nav-item"),
             desktopIcon: document.getElementById("desktop-vault-nav-icon"),
@@ -460,7 +290,6 @@
             mPre: document.getElementById("mobile-panel-precision"),
             dCal: document.getElementById("desktop-panel-calendar"),
             dPre: document.getElementById("desktop-panel-precision"),
-            clock: document.getElementById("vault-live-clock"),
             tabCal: document.getElementById("tab-calendar"),
             tabPre: document.getElementById("tab-precision")
         };
@@ -527,21 +356,6 @@
             return new Date(nextYear, month - 1, clampedNextYear, 0, 0, 0, 0);
         }
 
-        function getCycleTargetYear(milestone, now = new Date()) {
-            return getNextOccurrence(milestone.month, milestone.day, now).getFullYear();
-        }
-
-        function getElapsedYearsSinceOrigin(milestone, now = new Date()) {
-            const originYear = Number(milestone.originYear) || now.getFullYear();
-            let years = now.getFullYear() - originYear;
-            const clampedCurrentYear = clampDayToMonth(now.getFullYear(), milestone.month, milestone.day);
-            const occurrenceThisYear = new Date(now.getFullYear(), milestone.month - 1, clampedCurrentYear, 0, 0, 0, 0);
-            if (now.getTime() < occurrenceThisYear.getTime()) {
-                years -= 1;
-            }
-            return Math.max(0, years);
-        }
-
         function computeCalendarBreakdown(now, target) {
             if (isSameCalendarDay(now, target) || target.getTime() <= now.getTime()) {
                 return { months: 0, weeks: 0, days: 0 };
@@ -597,396 +411,299 @@
             };
         }
 
-        function formatTargetDateLabel(dateObj) {
+        function formatShortDate(dateObj) {
             return dateObj.toLocaleDateString("en-GB", {
                 day: "2-digit",
-                month: "short",
-                year: "numeric"
+                month: "short"
             });
         }
 
-        function triggerBrowserSpecialDayNotification(activeMilestones, now) {
+        function notifyTodayIfNeeded(activeMilestones, now) {
             if (!activeMilestones.length) return;
-            const dayStamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-            const key = `${dayStamp}:${activeMilestones.map((m) => m.id).join(",")}`;
-            if (key === lastAnnouncedSpecialKey) return;
-            lastAnnouncedSpecialKey = key;
+            const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}:${activeMilestones.map((m) => m.id).join(",")}`;
+            if (dayKey === lastAnnouncedSpecialKey) return;
+            lastAnnouncedSpecialKey = dayKey;
 
             const names = activeMilestones.map((m) => m.title).join(" & ");
             if ("Notification" in window && Notification.permission === "granted") {
                 try {
-                    new Notification("Today is the day!", {
-                        body: `${names} — Off Script Diaries`,
-                        icon: "OSD.jpg"
-                    });
+                    new Notification("Today is the day", { body: names, icon: "OSD.jpg" });
                 } catch {}
             } else if ("Notification" in window && Notification.permission === "default") {
-                Notification.requestPermission().then((perm) => {
-                    if (perm === "granted") {
+                Notification.requestPermission().then((p) => {
+                    if (p === "granted") {
                         try {
-                            new Notification("Today is the day!", {
-                                body: `${names} — Off Script Diaries`,
-                                icon: "OSD.jpg"
-                            });
+                            new Notification("Today is the day", { body: names, icon: "OSD.jpg" });
                         } catch {}
                     }
                 }).catch(() => {});
             }
         }
 
-        function syncSpecialDayBannerAndNav(activeMilestones, now) {
-            const isSpecialToday = activeMilestones.length > 0;
+        function syncVaultIcon(activeMilestones, now) {
+            const isToday = activeMilestones.length > 0;
+            if (isToday) notifyTodayIfNeeded(activeMilestones, now);
 
-            if (domRefs.banner) {
-                domRefs.banner.classList.toggle("hidden", !isSpecialToday);
-            }
-
-            if (isSpecialToday) {
-                const labels = activeMilestones.map((m) => m.title).join(" & ");
-                if (domRefs.bannerHeading) {
-                    domRefs.bannerHeading.textContent = `Today is the day — ${labels}!`;
-                }
-                if (domRefs.bannerDetail) {
-                    const detailParts = activeMilestones.map((m) => {
-                        const yrs = getElapsedYearsSinceOrigin(m, now);
-                        return `${m.title} (${formatUnit(yrs, "year", "years")})`;
-                    });
-                    domRefs.bannerDetail.textContent = `${detailParts.join(" • ")} • Resets tomorrow for next year`;
-                }
-                triggerBrowserSpecialDayNotification(activeMilestones, now);
-            }
-
-            const vaultIconHtml = isSpecialToday
-                ? `<span class="osd-vault-celebrate-ring"></span><span class="osd-vault-celebrate-icon text-sky-300">🔐</span>`
-                : `🔐`;
-
-            if (domRefs.mobileIcon) domRefs.mobileIcon.innerHTML = vaultIconHtml;
-            if (domRefs.desktopIcon) domRefs.desktopIcon.innerHTML = vaultIconHtml;
+            const iconHtml = isToday ? `<span class="osd-today-lock">🔐</span>` : `🔐`;
+            if (domRefs.mobileIcon) domRefs.mobileIcon.innerHTML = iconHtml;
+            if (domRefs.desktopIcon) domRefs.desktopIcon.innerHTML = iconHtml;
 
             if (domRefs.mobileItem) {
-                domRefs.mobileItem.classList.toggle("text-sky-300", isSpecialToday);
-                domRefs.mobileItem.classList.toggle("text-blue-400", !isSpecialToday);
+                domRefs.mobileItem.classList.toggle("text-sky-300", isToday);
+                domRefs.mobileItem.classList.toggle("text-blue-400", !isToday);
             }
             if (domRefs.desktopPill) {
-                domRefs.desktopPill.classList.toggle("border-sky-300/70", isSpecialToday);
-                domRefs.desktopPill.classList.toggle("bg-sky-400/20", isSpecialToday);
-                domRefs.desktopPill.classList.toggle("text-sky-200", isSpecialToday);
+                domRefs.desktopPill.classList.toggle("border", isToday);
+                domRefs.desktopPill.classList.toggle("border-blue-400/50", isToday);
             }
         }
 
-        function renderCalendarPanels(now) {
-            const twinList = [milestones.sharan, milestones.her];
+        function renderCalendar(now) {
+            const twins = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
-            // MOBILE: Two compact side-by-side small cards, with Anniversary wider below them
-            const mobileTwinHtml = twinList.map((m) => {
+            // Mobile: 2 compact cards side-by-side + wider anniversary card below
+            const mTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const cycleYear = getCycleTargetYear(m, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const summary = isToday
-                    ? "Today is the day!"
+                const line = isToday
+                    ? "Today is the day"
                     : `${formatUnit(months, "month", "months")}, ${formatUnit(weeks, "week", "weeks")}, ${formatUnit(days, "day", "days")}`;
-                const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3 space-y-2 min-w-0">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[9px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"} truncate">${m.tag}</span>
-                            <span class="text-[9px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/50"} truncate">${dateLabel}</span>
+                    <div class="rounded-2xl bg-[#1E2126] border ${isToday ? "border-blue-400/60" : "border-white/10"} p-3 space-y-1.5 min-w-0">
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-white/50">
+                            <span class="truncate">${m.title}</span>
+                            <span class="font-mono shrink-0">${formatShortDate(target)}</span>
                         </div>
-                        <h3 class="text-xs font-extrabold text-white truncate">${m.title}</h3>
-                        <p class="text-[11px] font-bold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums leading-snug">
-                            ${summary}
-                        </p>
-                        <div class="grid grid-cols-3 gap-1 text-center pt-0.5">
-                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
-                                <div class="text-xs font-extrabold text-white tabular-nums">${months}</div>
-                                <div class="text-[8px] uppercase text-white/45">${pluralize(months, "Mo", "Mos")}</div>
-                            </div>
-                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
-                                <div class="text-xs font-extrabold text-white tabular-nums">${weeks}</div>
-                                <div class="text-[8px] uppercase text-white/45">${pluralize(weeks, "Wk", "Wks")}</div>
-                            </div>
-                            <div class="py-1 px-0.5 rounded-lg bg-[#121417]/85 border border-white/5">
-                                <div class="text-xs font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
-                                <div class="text-[8px] uppercase text-white/45">${pluralize(days, "Day", "Days")}</div>
-                            </div>
+                        <div class="text-xs font-semibold ${isToday ? "text-blue-300" : "text-white"} tabular-nums leading-snug">
+                            ${line}
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join("");
 
-            const annivToday = isMilestoneToday(anniv, now);
-            const annivTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const annivYear = getCycleTargetYear(anniv, now);
-            const annivCal = computeCalendarBreakdown(now, annivTarget);
-            const annivSummary = annivToday
-                ? "Today is the day!"
-                : `${formatUnit(annivCal.months, "month", "months")}, ${formatUnit(annivCal.weeks, "week", "weeks")}, ${formatUnit(annivCal.days, "day", "days")}`;
-            const annivDateLabel = annivToday ? `TODAY • ${formatTargetDateLabel(annivTarget)}` : `${formatTargetDateLabel(annivTarget)} (${annivYear})`;
+            const aToday = isMilestoneToday(anniv, now);
+            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
+            const aCal = computeCalendarBreakdown(now, aTarget);
+            const aLine = aToday
+                ? "Today is the day"
+                : `${formatUnit(aCal.months, "month", "months")}, ${formatUnit(aCal.weeks, "week", "weeks")}, ${formatUnit(aCal.days, "day", "days")}`;
 
-            const mobileAnnivHtml = `
-                <article class="w-full rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
+            const mAnniv = `
+                <div class="w-full rounded-2xl bg-[#1E2126] border ${aToday ? "border-blue-400/60" : "border-blue-400/25"} p-4.5 space-y-3 mt-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">${anniv.tag} • Featured</span>
-                        <span class="text-[10px] font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
+                        <h3 class="text-sm font-bold text-white">${anniv.title}</h3>
+                        <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                     </div>
-                    <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-white">${anniv.title}</h3>
-                        <p class="text-xs font-bold ${annivToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${annivSummary}</p>
-                    </div>
+                    <p class="text-sm font-semibold ${aToday ? "text-blue-300" : "text-blue-400"} tabular-nums">${aLine}</p>
                     <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="py-2.5 px-2 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-base font-extrabold text-white tabular-nums">${annivCal.months}</div>
-                            <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(annivCal.months, "Month", "Months")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-base font-bold text-white tabular-nums">${aCal.months}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.months, "Month", "Months")}</div>
                         </div>
-                        <div class="py-2.5 px-2 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-base font-extrabold text-white tabular-nums">${annivCal.weeks}</div>
-                            <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(annivCal.weeks, "Week", "Weeks")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-base font-bold text-white tabular-nums">${aCal.weeks}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.weeks, "Week", "Weeks")}</div>
                         </div>
-                        <div class="py-2.5 px-2 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-base font-extrabold ${annivToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${annivCal.days}</div>
-                            <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(annivCal.days, "Day", "Days")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-base font-bold text-blue-400 tabular-nums">${aCal.days}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.days, "Day", "Days")}</div>
                         </div>
                     </div>
-                </article>
+                </div>
             `;
 
             if (domRefs.mCal) {
-                domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
+                domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
             }
 
-            // DESKTOP: Two compact cards in row 1 (cols 1 & 2), wider full-span anniversary card below (md:col-span-2)
-            const desktopTwinHtml = twinList.map((m) => {
+            // Desktop: 2 compact cards in row 1 + wider anniversary card spanning row 2
+            const dTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const cycleYear = getCycleTargetYear(m, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const summary = isToday
-                    ? "Today is the day!"
+                const line = isToday
+                    ? "Today is the day"
                     : `${formatUnit(months, "month", "months")}, ${formatUnit(weeks, "week", "weeks")}, ${formatUnit(days, "day", "days")}`;
-                const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-4 flex flex-col justify-between gap-3 transition">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
-                                <span class="text-[11px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
-                            </div>
-                            <h3 class="text-base font-extrabold text-white">${m.title}</h3>
-                            <p class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${summary}</p>
+                    <div class="rounded-2xl bg-[#1E2126] border ${isToday ? "border-blue-400/60" : "border-white/10"} p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-white">${m.title}</h3>
+                            <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
                         </div>
-
-                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
-                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
-                                <div class="text-base font-extrabold text-white tabular-nums">${months}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(months, "Month", "Months")}</div>
+                        <p class="text-xs font-semibold ${isToday ? "text-blue-300" : "text-blue-400"} tabular-nums">${line}</p>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="py-2 rounded-xl bg-[#121417]">
+                                <div class="text-base font-bold text-white tabular-nums">${months}</div>
+                                <div class="text-[10px] text-white/50">${pluralize(months, "Month", "Months")}</div>
                             </div>
-                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
-                                <div class="text-base font-extrabold text-white tabular-nums">${weeks}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(weeks, "Week", "Weeks")}</div>
+                            <div class="py-2 rounded-xl bg-[#121417]">
+                                <div class="text-base font-bold text-white tabular-nums">${weeks}</div>
+                                <div class="text-[10px] text-white/50">${pluralize(weeks, "Week", "Weeks")}</div>
                             </div>
-                            <div class="p-2 rounded-xl bg-[#121417] border border-white/5">
-                                <div class="text-base font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${days}</div>
-                                <div class="text-[9px] uppercase tracking-wider text-white/50">${pluralize(days, "Day", "Days")}</div>
+                            <div class="py-2 rounded-xl bg-[#121417]">
+                                <div class="text-base font-bold text-blue-400 tabular-nums">${days}</div>
+                                <div class="text-[10px] text-white/50">${pluralize(days, "Day", "Days")}</div>
                             </div>
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join("");
 
-            const desktopAnnivHtml = `
-                <article class="md:col-span-2 rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-r from-[#1E2126] via-[#1B212C] to-[#1E2126] border border-blue-400/30 hover:border-blue-400/50"} p-6 md:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition shadow-xl">
-                    <div class="space-y-2 max-w-lg">
+            const dAnniv = `
+                <div class="md:col-span-2 rounded-2xl bg-[#1E2126] border ${aToday ? "border-blue-400/60" : "border-blue-400/25"} p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+                    <div class="space-y-1">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${annivToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-300 border border-blue-400/25"}">${anniv.tag} • Featured Milestone</span>
-                            <span class="text-xs font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
+                            <h3 class="text-lg font-bold text-white">${anniv.title}</h3>
+                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                         </div>
-                        <h3 class="text-2xl font-extrabold text-white pt-1">${anniv.title}</h3>
-                        <p class="text-sm font-semibold ${annivToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${annivSummary}</p>
+                        <p class="text-sm font-semibold ${aToday ? "text-blue-300" : "text-blue-400"} tabular-nums">${aLine}</p>
                     </div>
-
-                    <div class="grid grid-cols-3 gap-3 lg:w-[26rem] shrink-0 text-center">
-                        <div class="p-4 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-2xl font-extrabold text-white tabular-nums">${annivCal.months}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-white/50 mt-1">${pluralize(annivCal.months, "Month", "Months")}</div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:w-80 shrink-0 text-center">
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-xl font-bold text-white tabular-nums">${aCal.months}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.months, "Month", "Months")}</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-2xl font-extrabold text-white tabular-nums">${annivCal.weeks}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-white/50 mt-1">${pluralize(annivCal.weeks, "Week", "Weeks")}</div>
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-xl font-bold text-white tabular-nums">${aCal.weeks}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.weeks, "Week", "Weeks")}</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-2xl font-extrabold ${annivToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${annivCal.days}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-white/50 mt-1">${pluralize(annivCal.days, "Day", "Days")}</div>
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-xl font-bold text-blue-400 tabular-nums">${aCal.days}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aCal.days, "Day", "Days")}</div>
                         </div>
                     </div>
-                </article>
+                </div>
             `;
 
             if (domRefs.dCal) {
-                domRefs.dCal.innerHTML = `${desktopTwinHtml}${desktopAnnivHtml}`;
+                domRefs.dCal.innerHTML = `${dTwins}${dAnniv}`;
             }
         }
 
-        function renderPrecisionPanels(now) {
-            const twinList = [milestones.sharan, milestones.her];
+        function renderPrecision(now) {
+            const twins = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
-            // MOBILE: Two compact side-by-side small cards, with Anniversary wider below them
-            const mobileTwinHtml = twinList.map((m) => {
+            const mTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const cycleYear = getCycleTargetYear(m, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const summary = isToday
-                    ? "Today is the day!"
+                const line = isToday
+                    ? "Today is the day"
                     : `${formatUnit(days, "day", "days")}, ${hours}h:${minutes}m:${seconds}s`;
-                const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10"} p-3 space-y-2 min-w-0">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[9px] font-bold uppercase tracking-wider ${isToday ? "text-sky-300" : "text-blue-400"} truncate">${m.tag}</span>
-                            <span class="text-[9px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/50"} truncate">${dateLabel}</span>
+                    <div class="rounded-2xl bg-[#1E2126] border ${isToday ? "border-blue-400/60" : "border-white/10"} p-3 space-y-1.5 min-w-0">
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-white/50">
+                            <span class="truncate">${m.title}</span>
+                            <span class="font-mono shrink-0">${formatShortDate(target)}</span>
                         </div>
-                        <h3 class="text-xs font-extrabold text-white truncate">${m.title}</h3>
-                        <div class="px-2 py-1.5 rounded-xl bg-[#121417] border ${isToday ? "border-sky-300/45 text-sky-200" : "border-blue-400/25 text-blue-300"} font-mono text-[10px] font-bold tabular-nums leading-snug">
-                            ${summary}
+                        <div class="font-mono text-[11px] font-semibold ${isToday ? "text-blue-300" : "text-white"} tabular-nums">
+                            ${line}
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join("");
 
-            const annivToday = isMilestoneToday(anniv, now);
-            const annivTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const annivYear = getCycleTargetYear(anniv, now);
-            const annivPre = computePrecisionBreakdown(now, annivTarget);
-            const hNum = parseInt(annivPre.hours, 10);
-            const mNum = parseInt(annivPre.minutes, 10);
-            const sNum = parseInt(annivPre.seconds, 10);
-            const annivSummary = annivToday
-                ? "Today is the day!"
-                : `${formatUnit(annivPre.days, "day", "days")}, ${annivPre.hours}h:${annivPre.minutes}m:${annivPre.seconds}s`;
-            const annivDateLabel = annivToday ? `TODAY • ${formatTargetDateLabel(annivTarget)}` : `${formatTargetDateLabel(annivTarget)} (${annivYear})`;
+            const aToday = isMilestoneToday(anniv, now);
+            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
+            const aPre = computePrecisionBreakdown(now, aTarget);
+            const hNum = parseInt(aPre.hours, 10);
+            const mNum = parseInt(aPre.minutes, 10);
+            const sNum = parseInt(aPre.seconds, 10);
+            const aLine = aToday
+                ? "Today is the day"
+                : `${formatUnit(aPre.days, "day", "days")}, ${aPre.hours}h:${aPre.minutes}m:${aPre.seconds}s`;
 
-            const mobileAnnivHtml = `
-                <article class="w-full rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-br from-[#1E2126] to-[#171C26] border border-blue-400/25"} p-4.5 space-y-3.5 shadow-xl">
+            const mAnniv = `
+                <div class="w-full rounded-2xl bg-[#1E2126] border ${aToday ? "border-blue-400/60" : "border-blue-400/25"} p-4.5 space-y-3 mt-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">${anniv.tag} • Featured</span>
-                        <span class="text-[10px] font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
+                        <h3 class="text-sm font-bold text-white">${anniv.title}</h3>
+                        <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                     </div>
-                    <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-white">${anniv.title}</h3>
-                        <p class="font-mono text-xs font-bold ${annivToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${annivSummary}</p>
-                    </div>
+                    <p class="font-mono text-sm font-semibold ${aToday ? "text-blue-300" : "text-blue-400"} tabular-nums">${aLine}</p>
                     <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
-                        <div class="py-2 rounded-xl bg-[#121417] border border-white/10">
-                            <div class="text-sm font-extrabold text-white tabular-nums">${annivPre.days}</div>
-                            <div class="text-[9px] uppercase text-white/45">${pluralize(annivPre.days, "Day", "Days")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-sm font-bold text-white tabular-nums">${aPre.days}</div>
+                            <div class="text-[9px] text-white/50">${pluralize(aPre.days, "Day", "Days")}</div>
                         </div>
-                        <div class="py-2 rounded-xl bg-[#121417] border border-white/10">
-                            <div class="text-sm font-extrabold text-white tabular-nums">${annivPre.hours}</div>
-                            <div class="text-[9px] uppercase text-white/45">${pluralize(hNum, "Hr", "Hrs")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-sm font-bold text-white tabular-nums">${aPre.hours}</div>
+                            <div class="text-[9px] text-white/50">${pluralize(hNum, "Hr", "Hrs")}</div>
                         </div>
-                        <div class="py-2 rounded-xl bg-[#121417] border border-white/10">
-                            <div class="text-sm font-extrabold text-white tabular-nums">${annivPre.minutes}</div>
-                            <div class="text-[9px] uppercase text-white/45">${pluralize(mNum, "Min", "Mins")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-sm font-bold text-white tabular-nums">${aPre.minutes}</div>
+                            <div class="text-[9px] text-white/50">${pluralize(mNum, "Min", "Mins")}</div>
                         </div>
-                        <div class="py-2 rounded-xl bg-[#121417] border border-white/10">
-                            <div class="text-sm font-extrabold ${annivToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${annivPre.seconds}</div>
-                            <div class="text-[9px] uppercase text-white/45">${pluralize(sNum, "Sec", "Secs")}</div>
+                        <div class="py-2 rounded-xl bg-[#121417]">
+                            <div class="text-sm font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
+                            <div class="text-[9px] text-white/50">${pluralize(sNum, "Sec", "Secs")}</div>
                         </div>
                     </div>
-                </article>
+                </div>
             `;
 
             if (domRefs.mPre) {
-                domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mobileTwinHtml}</div>${mobileAnnivHtml}`;
+                domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
             }
 
-            const desktopTwinHtml = twinList.map((m) => {
+            const dTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const cycleYear = getCycleTargetYear(m, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const summary = isToday
-                    ? "Today is the day!"
+                const line = isToday
+                    ? "Today is the day"
                     : `${formatUnit(days, "day", "days")}, ${hours}h:${minutes}m:${seconds}s`;
-                const dateLabel = isToday ? `TODAY • ${formatTargetDateLabel(target)}` : `${formatTargetDateLabel(target)} (${cycleYear})`;
 
                 return `
-                    <article class="rounded-2xl ${isToday ? "osd-ultra-card border" : "bg-[#1E2126] border border-white/10 hover:border-blue-400/35"} p-4 flex flex-col justify-between gap-3 transition">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-400"}">${m.tag}</span>
-                                <span class="text-[11px] font-mono ${isToday ? "text-sky-200 font-bold" : "text-white/55"}">${dateLabel}</span>
-                            </div>
-                            <h3 class="text-base font-extrabold text-white">${m.title}</h3>
+                    <div class="rounded-2xl bg-[#1E2126] border ${isToday ? "border-blue-400/60" : "border-white/10"} p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-white">${m.title}</h3>
+                            <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
                         </div>
-
-                        <div class="p-3 rounded-xl bg-[#121417] border border-white/10 space-y-2">
-                            <div class="font-mono text-xs font-bold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums text-center">
-                                ${summary}
-                            </div>
-                            <div class="grid grid-cols-4 gap-1 text-center font-mono">
-                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
-                                    <div class="text-xs font-extrabold text-white tabular-nums">${days}</div>
-                                    <div class="text-[8px] uppercase text-white/45">${pluralize(days, "Day", "Days")}</div>
-                                </div>
-                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
-                                    <div class="text-xs font-extrabold text-white tabular-nums">${hours}</div>
-                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(hours, 10), "Hr", "Hrs")}</div>
-                                </div>
-                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
-                                    <div class="text-xs font-extrabold text-white tabular-nums">${minutes}</div>
-                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(minutes, 10), "Min", "Mins")}</div>
-                                </div>
-                                <div class="py-1.5 rounded-lg bg-[#1E2126]">
-                                    <div class="text-xs font-extrabold ${isToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${seconds}</div>
-                                    <div class="text-[8px] uppercase text-white/45">${pluralize(parseInt(seconds, 10), "Sec", "Secs")}</div>
-                                </div>
-                            </div>
+                        <div class="font-mono text-xs font-semibold ${isToday ? "text-blue-300" : "text-blue-400"} tabular-nums">
+                            ${line}
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join("");
 
-            const desktopAnnivHtml = `
-                <article class="md:col-span-2 rounded-3xl ${annivToday ? "osd-ultra-card border" : "bg-gradient-to-r from-[#1E2126] via-[#1B212C] to-[#1E2126] border border-blue-400/30 hover:border-blue-400/50"} p-6 md:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition shadow-xl">
-                    <div class="space-y-2 max-w-lg">
+            const dAnniv = `
+                <div class="md:col-span-2 rounded-2xl bg-[#1E2126] border ${aToday ? "border-blue-400/60" : "border-blue-400/25"} p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+                    <div class="space-y-1">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${annivToday ? "bg-sky-400/20 text-sky-200 border border-sky-300/40" : "bg-blue-500/15 text-blue-300 border border-blue-400/25"}">${anniv.tag} • Featured Milestone</span>
-                            <span class="text-xs font-mono ${annivToday ? "text-sky-200 font-bold" : "text-white/60"}">${annivDateLabel}</span>
+                            <h3 class="text-lg font-bold text-white">${anniv.title}</h3>
+                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                         </div>
-                        <h3 class="text-2xl font-extrabold text-white pt-1">${anniv.title}</h3>
-                        <p class="font-mono text-sm font-bold ${annivToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${annivSummary}</p>
+                        <p class="font-mono text-sm font-semibold ${aToday ? "text-blue-300" : "text-blue-400"} tabular-nums">${aLine}</p>
                     </div>
-
-                    <div class="grid grid-cols-4 gap-2.5 lg:w-[28rem] shrink-0 text-center font-mono">
-                        <div class="p-3.5 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-xl font-extrabold text-white tabular-nums">${annivPre.days}</div>
-                            <div class="text-[10px] uppercase text-white/50 mt-0.5">${pluralize(annivPre.days, "Day", "Days")}</div>
+                    <div class="grid grid-cols-4 gap-2 sm:w-96 shrink-0 text-center font-mono">
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-lg font-bold text-white tabular-nums">${aPre.days}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(aPre.days, "Day", "Days")}</div>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-xl font-extrabold text-white tabular-nums">${annivPre.hours}</div>
-                            <div class="text-[10px] uppercase text-white/50 mt-0.5">${pluralize(hNum, "Hour", "Hours")}</div>
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-lg font-bold text-white tabular-nums">${aPre.hours}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(hNum, "Hour", "Hours")}</div>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-xl font-extrabold text-white tabular-nums">${annivPre.minutes}</div>
-                            <div class="text-[10px] uppercase text-white/50 mt-0.5">${pluralize(mNum, "Minute", "Minutes")}</div>
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-lg font-bold text-white tabular-nums">${aPre.minutes}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(mNum, "Minute", "Minutes")}</div>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-[#121417] border border-white/10">
-                            <div class="text-xl font-extrabold ${annivToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${annivPre.seconds}</div>
-                            <div class="text-[10px] uppercase text-white/50 mt-0.5">${pluralize(sNum, "Second", "Seconds")}</div>
+                        <div class="p-3 rounded-xl bg-[#121417]">
+                            <div class="text-lg font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
+                            <div class="text-[10px] text-white/50">${pluralize(sNum, "Second", "Seconds")}</div>
                         </div>
                     </div>
-                </article>
+                </div>
             `;
 
             if (domRefs.dPre) {
-                domRefs.dPre.innerHTML = `${desktopTwinHtml}${desktopAnnivHtml}`;
+                domRefs.dPre.innerHTML = `${dTwins}${dAnniv}`;
             }
         }
 
@@ -995,13 +712,9 @@
             const order = [milestones.sharan, milestones.her, milestones.anniversary];
             const activeSpecials = order.filter((m) => isMilestoneToday(m, now));
 
-            syncSpecialDayBannerAndNav(activeSpecials, now);
-            renderCalendarPanels(now);
-            renderPrecisionPanels(now);
-
-            if (domRefs.clock) {
-                domRefs.clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            }
+            syncVaultIcon(activeSpecials, now);
+            renderCalendar(now);
+            renderPrecision(now);
         }
 
         function applyTabVisuals() {
@@ -1010,14 +723,14 @@
             if (domRefs.tabCal) {
                 domRefs.tabCal.setAttribute("aria-selected", String(isCal));
                 domRefs.tabCal.className = isCal
-                    ? "px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-lg shadow-blue-950/50"
-                    : "px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-white/65 hover:text-white";
+                    ? "px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white"
+                    : "px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white/60 hover:text-white";
             }
             if (domRefs.tabPre) {
                 domRefs.tabPre.setAttribute("aria-selected", String(!isCal));
                 domRefs.tabPre.className = !isCal
-                    ? "px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-lg shadow-blue-950/50"
-                    : "px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-white/65 hover:text-white";
+                    ? "px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white"
+                    : "px-3 md:px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white/60 hover:text-white";
             }
 
             if (domRefs.mCal) domRefs.mCal.classList.toggle("hidden", !isCal);
@@ -1035,7 +748,7 @@
             renderCountdowns();
         }
 
-        function toSampleDateInputValue(month, day) {
+        function toDateInputValue(month, day) {
             const yr = new Date().getFullYear();
             const clamped = clampDayToMonth(yr, month, day);
             return `${yr}-${String(month).padStart(2, "0")}-${String(clamped).padStart(2, "0")}`;
@@ -1043,9 +756,9 @@
 
         function openDateModal() {
             const modal = document.getElementById("date-config-modal");
-            document.getElementById("cfg-sharan-date").value = toSampleDateInputValue(milestones.sharan.month, milestones.sharan.day);
-            document.getElementById("cfg-her-date").value = toSampleDateInputValue(milestones.her.month, milestones.her.day);
-            document.getElementById("cfg-anniv-date").value = toSampleDateInputValue(milestones.anniversary.month, milestones.anniversary.day);
+            document.getElementById("cfg-sharan-date").value = toDateInputValue(milestones.sharan.month, milestones.sharan.day);
+            document.getElementById("cfg-her-date").value = toDateInputValue(milestones.her.month, milestones.her.day);
+            document.getElementById("cfg-anniv-date").value = toDateInputValue(milestones.anniversary.month, milestones.anniversary.day);
             if (modal) modal.classList.remove("hidden");
         }
 
@@ -1110,7 +823,7 @@
             }
             if (loader) {
                 loader.classList.add("opacity-0", "pointer-events-none");
-                setTimeout(() => loader.remove(), 520);
+                setTimeout(() => loader.remove(), 320);
             }
         }
 
@@ -1125,7 +838,7 @@
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
-                requestAnimationFrame(() => setTimeout(revealVaultShell, 240));
+                requestAnimationFrame(() => setTimeout(revealVaultShell, 180));
             });
         }
     </script>
