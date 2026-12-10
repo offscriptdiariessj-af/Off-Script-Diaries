@@ -85,6 +85,27 @@
         </div>
     </div>
 
+    <!-- DIRECT-LINK ACCESS GUARD BLOCK -->
+    <div id="osd-direct-access-block" class="hidden fixed inset-0 z-[9998] bg-[#121417] flex items-center justify-center px-5">
+        <div class="w-full max-w-sm rounded-3xl bg-[#1E2126] border border-white/15 p-6 text-center shadow-2xl space-y-4">
+            <div class="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-400 mx-auto flex items-center justify-center text-lg font-bold">
+                ⊘
+            </div>
+            <div class="space-y-1.5">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-400">
+                    Navigation Required
+                </span>
+                <h1 class="text-lg font-extrabold text-white">Direct Link Access Restricted</h1>
+                <p class="text-xs text-white/70 leading-relaxed">
+                    This page can only be opened through the main application flow. Please return to home and navigate from there.
+                </p>
+            </div>
+            <a href="index.html#home" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center transition">
+                Return to Home
+            </a>
+        </div>
+    </div>
+
     <!-- APP SHELL (REVEALED ONCE READY) -->
     <div id="app-shell" class="opacity-0 pointer-events-none transition-opacity duration-500">
 
@@ -171,9 +192,48 @@
     </div>
 
     <script src="js/store.js"></script>
+    <script>
+        const OSD_FROM_INDEX_KEY = "osd_came_from_index";
+
+        function hasCameFromIndex() {
+            if (sessionStorage.getItem(OSD_FROM_INDEX_KEY) === "1") {
+                return true;
+            }
+            try {
+                if (document.referrer) {
+                    const refUrl = new URL(document.referrer);
+                    const sameOrigin = refUrl.origin === window.location.origin;
+                    const path = refUrl.pathname.toLowerCase();
+                    if (sameOrigin && (path.endsWith("/index.html") || path.endsWith("/") || path === "")) {
+                        sessionStorage.setItem(OSD_FROM_INDEX_KEY, "1");
+                        return true;
+                    }
+                }
+            } catch {}
+            return false;
+        }
+
+        const isAllowedFromIndex = hasCameFromIndex();
+
+        if (!isAllowedFromIndex) {
+            document.addEventListener("DOMContentLoaded", () => {
+                const preloader = document.getElementById("osd-preloader");
+                const shell = document.getElementById("app-shell");
+                const blockEl = document.getElementById("osd-direct-access-block");
+                if (preloader) preloader.remove();
+                if (shell) shell.remove();
+                document.body.classList.remove("overflow-hidden");
+                if (blockEl) blockEl.classList.remove("hidden");
+            });
+        }
+    </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        if (!isAllowedFromIndex) {
+            throw new Error("Blocked direct access to citiesexplored.html");
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
