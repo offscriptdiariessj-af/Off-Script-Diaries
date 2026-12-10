@@ -49,6 +49,14 @@
             transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .compact-card img {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
         .compact-card:active {
@@ -382,15 +390,15 @@
         let scrollSaveTimer = null;
         let isSyncingFolderOrder = false;
 
-        // Touch-and-hold floating drag state for folder sorting
+        // Touch-and-hold floating drag state for folder sorting (zero offset from finger tip)
         let holdTimer = null;
         let isDraggingFolder = false;
         let draggedFolderKey = null;
         let dragTargetFolderKey = null;
         let dragStartX = 0;
         let dragStartY = 0;
-        let fingerOffsetX = 0;
-        let fingerOffsetY = 0;
+        let cardWidth = 0;
+        let cardHeight = 0;
         let floatingCardEl = null;
         let sourceCardEl = null;
         let suppressNextFolderClick = false;
@@ -1501,7 +1509,7 @@
         }
 
         // Touch-and-hold floating folder drag-and-drop handlers:
-        // Folder floats under finger while held and only fits/saves on release
+        // Exact fingertip centering (zero offset), suppresses Chrome image download/context menu, floats while held, fits on release
         function clearHoldTimer() {
             if (holdTimer) {
                 clearTimeout(holdTimer);
@@ -1523,10 +1531,10 @@
             });
         }
 
-        function positionFloatingCard(clientX, clientY) {
+        function positionFloatingCardExactTip(clientX, clientY) {
             if (!floatingCardEl) return;
-            floatingCardEl.style.left = `${clientX - fingerOffsetX}px`;
-            floatingCardEl.style.top = `${clientY - fingerOffsetY}px`;
+            floatingCardEl.style.left = `${clientX - cardWidth / 2}px`;
+            floatingCardEl.style.top = `${clientY - cardHeight / 2}px`;
         }
 
         function startFloatingFolder(card, touch) {
@@ -1534,8 +1542,8 @@
             if (!folderKey) return;
 
             const rect = card.getBoundingClientRect();
-            fingerOffsetX = touch.clientX - rect.left;
-            fingerOffsetY = touch.clientY - rect.top;
+            cardWidth = rect.width;
+            cardHeight = rect.height;
 
             isDraggingFolder = true;
             draggedFolderKey = folderKey;
@@ -1543,24 +1551,21 @@
             suppressNextFolderClick = true;
             sourceCardEl = card;
 
-            // Create floating clone that follows finger smoothly while leaving a dimmed slot behind
             const clone = card.cloneNode(true);
             clone.removeAttribute("onclick");
             clone.classList.add("floating-finger-folder");
-            clone.style.width = `${rect.width}px`;
-            clone.style.height = `${rect.height}px`;
-            clone.style.left = `${rect.left}px`;
-            clone.style.top = `${rect.top}px`;
+            clone.style.width = `${cardWidth}px`;
+            clone.style.height = `${cardHeight}px`;
             document.body.appendChild(clone);
             floatingCardEl = clone;
 
             card.classList.add("folder-placeholder-slot");
-            positionFloatingCard(touch.clientX, touch.clientY);
+            positionFloatingCardExactTip(touch.clientX, touch.clientY);
 
             if (navigator.vibrate) {
                 try { navigator.vibrate(25); } catch {}
             }
-            setDbStatus("Holding folder — release finger to fit into position", "ok");
+            setDbStatus("Floating on fingertip — release to fit into position", "ok");
         }
 
         function attachFolderDragListeners() {
@@ -1569,6 +1574,11 @@
             cards.forEach(card => {
                 const folderKey = card.getAttribute("data-folder-key");
                 if (!folderKey) return;
+
+                card.addEventListener("contextmenu", (e) => {
+                    if (e.target.closest("button")) return;
+                    e.preventDefault();
+                });
 
                 card.addEventListener("touchstart", (e) => {
                     if (e.target.closest("button")) return;
@@ -1580,7 +1590,7 @@
 
                     holdTimer = setTimeout(() => {
                         startFloatingFolder(card, touch);
-                    }, 480);
+                    }, 420);
                 }, { passive: true });
 
                 card.addEventListener("touchmove", (e) => {
@@ -1595,7 +1605,7 @@
                     }
 
                     e.preventDefault();
-                    positionFloatingCard(touch.clientX, touch.clientY);
+                    positionFloatingCardExactTip(touch.clientX, touch.clientY);
 
                     if (floatingCardEl) floatingCardEl.style.visibility = "hidden";
                     const hoveredEl = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -1778,7 +1788,7 @@
             }
             return `
                 <div class="${heightClass} w-full bg-black overflow-hidden flex items-center justify-center">
-                    <img src="${escapeHtml(coverSrc)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover" />
+                    <img src="${escapeHtml(coverSrc)}" data-raw-src="${escapeHtml(rawUrl)}" onerror="handleImgFallback(this, this.dataset.rawSrc)" alt="${safeTitle}" draggable="false" loading="lazy" class="w-full h-full object-cover" />
                 </div>`;
         }
 
