@@ -26,6 +26,23 @@
         @keyframes osdRingSpin {
             to { transform: rotate(360deg); }
         }
+        @keyframes osdBottleTilt {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(-14deg); }
+        }
+        @keyframes osdSprayOut {
+            0% {
+                transform: translate3d(0, 0, 0) scale(0.45);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translate3d(var(--spray-x, 14px), var(--spray-y, -92px), 0) scale(1.1);
+                opacity: 0;
+            }
+        }
         @keyframes osdSidePaperStream {
             0% {
                 transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
@@ -39,22 +56,6 @@
             }
             100% {
                 transform: translate3d(var(--stream-x, 56vw), var(--stream-y, 20vh), 0) rotate(var(--spin-deg, 220deg)) scale(1);
-                opacity: 0;
-            }
-        }
-        @keyframes osdLightEmojiToss {
-            0% {
-                transform: translate3d(0, 12px, 0) rotate(-18deg) scale(0.85);
-                opacity: 0;
-            }
-            20% {
-                opacity: 0.52;
-            }
-            85% {
-                opacity: 0.36;
-            }
-            100% {
-                transform: translate3d(var(--toss-x, 18px), -54vh, 0) rotate(22deg) scale(1);
                 opacity: 0;
             }
         }
@@ -73,13 +74,38 @@
             transition: color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
         }
 
-        #osd-cgi-canvas {
+        /* Grounded champagne bottle along bottom edge with spray coming out of the mouth */
+        .osd-bottle-station {
             position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            bottom: 66px;
+            left: var(--bottle-left, 18%);
             pointer-events: none;
             z-index: 25;
+        }
+        @media (min-width: 768px) {
+            .osd-bottle-station {
+                bottom: 14px;
+            }
+        }
+        .osd-bottle-body {
+            display: block;
+            font-size: 1.25rem;
+            line-height: 1;
+            opacity: 0.72;
+            transform-origin: 65% 80%;
+            animation: osdBottleTilt 3.2s var(--silk) var(--bottle-delay, 0s) infinite;
+        }
+        .osd-mouth-spray {
+            position: absolute;
+            top: -2px;
+            left: 68%;
+            width: var(--drop-size, 4px);
+            height: var(--drop-size, 4px);
+            border-radius: 9999px;
+            background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 60%, #60A5FA 100%);
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: osdSprayOut var(--spray-dur, 1.35s) var(--spring) var(--spray-delay, 0s) infinite;
         }
         .osd-horn-paper {
             position: fixed;
@@ -90,25 +116,8 @@
             border-radius: 9999px;
             background-color: var(--paper-color, #38BDF8);
             pointer-events: none;
-            z-index: 26;
             will-change: transform, opacity;
             animation: osdSidePaperStream var(--dur, 3.8s) var(--silk) var(--delay, 0s) infinite;
-        }
-        .osd-light-champagne-emoji {
-            position: fixed;
-            bottom: 56px;
-            left: var(--emoji-left, 50%);
-            font-size: 1rem;
-            line-height: 1;
-            pointer-events: none;
-            z-index: 26;
-            will-change: transform, opacity;
-            animation: osdLightEmojiToss var(--toss-dur, 6.4s) var(--silk) var(--toss-delay, 0s) infinite;
-        }
-        @media (min-width: 768px) {
-            .osd-light-champagne-emoji {
-                bottom: 8px;
-            }
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -117,10 +126,8 @@
 </head>
 <body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
 
-    <!-- CGI CANVAS + SUBTLE SIDE CONFETTI & LIGHT EMOJIS (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
-    <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-25 overflow-hidden" aria-hidden="true">
-        <canvas id="osd-cgi-canvas"></canvas>
-    </div>
+    <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
+    <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-25 overflow-hidden" aria-hidden="true"></div>
 
     <!-- PRELOADER -->
     <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-300">
@@ -401,12 +408,9 @@
         let lastAnnouncedSpecialKey = "";
         let celebrationBuilt = false;
         let cardsMounted = false;
-        let cgiAnimId = null;
-        let cgiRunning = false;
 
         const domRefs = {
             celebrationLayer: document.getElementById("osd-celebration-layer"),
-            cgiCanvas: document.getElementById("osd-cgi-canvas"),
             mobileTab: document.getElementById("mobile-vault-tab"),
             mobileIndicator: document.getElementById("mobile-vault-indicator"),
             desktopTab: document.getElementById("desktop-vault-tab"),
@@ -544,287 +548,41 @@
             });
         }
 
-        // High-budget CGI-style glossy champagne bottle & upward pressurized champagne spray on Canvas
-        function startCgiBottleSimulation() {
-            const canvas = domRefs.cgiCanvas;
-            if (!canvas) return;
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return;
-
-            let viewW = 0;
-            let viewH = 0;
-            let dpr = 1;
-
-            function resizeCanvas() {
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
-                viewW = window.innerWidth;
-                viewH = window.innerHeight;
-                canvas.width = Math.floor(viewW * dpr);
-                canvas.height = Math.floor(viewH * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            resizeCanvas();
-            window.addEventListener("resize", resizeCanvas);
-
-            const droplets = [];
-            const MAX_DROPLETS = 72;
-
-            function spawnSprayDroplet(emitterX, emitterY, tiltAngle, dirSign) {
-                const nozzleAngle = tiltAngle - Math.PI / 2 + dirSign * (0.08 + Math.random() * 0.24);
-                const speed = 240 + Math.random() * 210;
-                droplets.push({
-                    x: emitterX + (Math.random() - 0.5) * 5,
-                    y: emitterY,
-                    vx: Math.cos(nozzleAngle) * speed * 0.45 + dirSign * (18 + Math.random() * 26),
-                    vy: Math.sin(nozzleAngle) * speed,
-                    radius: 1.4 + Math.random() * 3.1,
-                    alpha: 0.78 + Math.random() * 0.2,
-                    life: 0,
-                    maxLife: 0.75 + Math.random() * 0.55,
-                    isFoam: Math.random() > 0.45
-                });
-            }
-
-            function drawPhotorealBottle(x, y, scale, tiltRad, pulse) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(tiltRad);
-                ctx.scale(scale, scale);
-
-                // Subtle ground contact shadow
-                ctx.save();
-                ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-                ctx.beginPath();
-                ctx.ellipse(0, 2, 24, 6, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // Bottle silhouette path (base at y = 0, neck nozzle near y = -76)
-                const buildBottlePath = () => {
-                    ctx.beginPath();
-                    ctx.moveTo(-17, -2);
-                    ctx.quadraticCurveTo(-19, -2, -19, -7);
-                    ctx.lineTo(-19, -40);
-                    ctx.bezierCurveTo(-19, -50, -9, -54, -7, -63);
-                    ctx.lineTo(-6.5, -75);
-                    ctx.lineTo(6.5, -75);
-                    ctx.lineTo(7, -63);
-                    ctx.bezierCurveTo(9, -54, 19, -50, 19, -40);
-                    ctx.lineTo(19, -7);
-                    ctx.quadraticCurveTo(19, -2, 17, -2);
-                    ctx.closePath();
-                };
-
-                ctx.save();
-                buildBottlePath();
-                ctx.clip();
-
-                // Deep emerald glass gradient with cylindrical lighting
-                const glassGrad = ctx.createLinearGradient(-20, 0, 20, 0);
-                glassGrad.addColorStop(0.0, "#052E16");
-                glassGrad.addColorStop(0.22, "#14532D");
-                glassGrad.addColorStop(0.42, "#22C55E");
-                glassGrad.addColorStop(0.56, "#15803D");
-                glassGrad.addColorStop(0.84, "#064E3B");
-                glassGrad.addColorStop(1.0, "#022C22");
-                ctx.fillStyle = glassGrad;
-                ctx.fillRect(-24, -80, 48, 84);
-
-                // Champagne liquid glow inside lower body
-                const liquidGrad = ctx.createLinearGradient(0, -10, 0, -44);
-                liquidGrad.addColorStop(0, "rgba(253, 224, 71, 0.34)");
-                liquidGrad.addColorStop(1, "rgba(253, 224, 71, 0.04)");
-                ctx.fillStyle = liquidGrad;
-                ctx.fillRect(-19, -44, 38, 36);
-
-                // Satin ivory front label with gold border
-                ctx.fillStyle = "#F8FAFC";
-                ctx.fillRect(-13.5, -39, 27, 21);
-                ctx.strokeStyle = "#D97706";
-                ctx.lineWidth = 1;
-                ctx.strokeRect(-12, -37.5, 24, 18);
-
-                // Gold foil neck collar
-                const foilGrad = ctx.createLinearGradient(-10, -76, 10, -76);
-                foilGrad.addColorStop(0, "#B45309");
-                foilGrad.addColorStop(0.35, "#FDE68A");
-                foilGrad.addColorStop(0.65, "#F59E0B");
-                foilGrad.addColorStop(1, "#92400E");
-                ctx.fillStyle = foilGrad;
-                ctx.fillRect(-10, -76, 20, 15);
-
-                // Crisp specular glass highlight streak
-                const specGrad = ctx.createLinearGradient(-13, 0, -6, 0);
-                specGrad.addColorStop(0, "rgba(255,255,255,0)");
-                specGrad.addColorStop(0.5, "rgba(255,255,255,0.52)");
-                specGrad.addColorStop(1, "rgba(255,255,255,0)");
-                ctx.fillStyle = specGrad;
-                ctx.fillRect(-13.5, -75, 7, 72);
-
-                ctx.restore();
-
-                // Glass rim outline
-                buildBottlePath();
-                ctx.strokeStyle = "rgba(187, 247, 208, 0.35)";
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                // Nozzle exit point in local coordinates (0, -76)
-                ctx.restore();
-
-                // Compute exact world nozzle coordinate for spray stream
-                const cosA = Math.cos(tiltRad);
-                const sinA = Math.sin(tiltRad);
-                const localTopY = -76 * scale;
-                const worldNozzleX = x - localTopY * sinA;
-                const worldNozzleY = y + localTopY * cosA;
-
-                // Upward pressurized champagne spray cone / jet plume
-                ctx.save();
-                ctx.globalCompositeOperation = "screen";
-                const plumeLen = (118 + pulse * 14) * scale;
-                const plumeAngle = tiltRad - Math.PI / 2;
-
-                ctx.translate(worldNozzleX, worldNozzleY);
-                ctx.rotate(plumeAngle);
-
-                const jetGrad = ctx.createLinearGradient(0, 0, plumeLen, 0);
-                jetGrad.addColorStop(0.0, "rgba(255, 255, 255, 0.85)");
-                jetGrad.addColorStop(0.25, "rgba(224, 242, 254, 0.45)");
-                jetGrad.addColorStop(0.65, "rgba(125, 211, 252, 0.16)");
-                jetGrad.addColorStop(1.0, "rgba(96, 165, 250, 0)");
-
-                ctx.fillStyle = jetGrad;
-                ctx.beginPath();
-                ctx.moveTo(0, -3.5 * scale);
-                ctx.quadraticCurveTo(plumeLen * 0.45, -14 * scale, plumeLen, -28 * scale);
-                ctx.lineTo(plumeLen, 28 * scale);
-                ctx.quadraticCurveTo(plumeLen * 0.45, 14 * scale, 0, 3.5 * scale);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-
-                return { nozzleX: worldNozzleX, nozzleY: worldNozzleY };
-            }
-
-            let lastTime = performance.now();
-            let spawnAccum = 0;
-
-            function tick(now) {
-                if (!cgiRunning) {
-                    cgiAnimId = null;
-                    return;
-                }
-
-                const dt = Math.min(0.05, (now - lastTime) / 1000);
-                lastTime = now;
-                spawnAccum += dt;
-
-                ctx.clearRect(0, 0, viewW, viewH);
-
-                const isMobile = viewW < 768;
-                const bottomAnchorY = isMobile ? viewH - 68 : viewH - 16;
-                const scale = isMobile ? 0.72 : 0.88;
-                const breath = Math.sin(now * 0.0042);
-
-                const bottles = [
-                    {
-                        x: viewW * (isMobile ? 0.15 : 0.12),
-                        y: bottomAnchorY,
-                        tilt: -0.34 + breath * 0.04,
-                        dir: 1
-                    },
-                    {
-                        x: viewW * (isMobile ? 0.85 : 0.88),
-                        y: bottomAnchorY,
-                        tilt: 0.34 - breath * 0.04,
-                        dir: -1
-                    }
-                ];
-
-                const nozzles = bottles.map((b, i) =>
-                    drawPhotorealBottle(b.x, b.y, scale, b.tilt, Math.sin(now * 0.006 + i))
-                );
-
-                // Emit continuous pressurized champagne droplets from each bottle mouth
-                const spawnInterval = 0.035;
-                while (spawnAccum >= spawnInterval) {
-                    spawnAccum -= spawnInterval;
-                    nozzles.forEach((nz, idx) => {
-                        if (droplets.length < MAX_DROPLETS) {
-                            spawnSprayDroplet(nz.nozzleX, nz.nozzleY, bottles[idx].tilt, bottles[idx].dir);
-                        }
-                    });
-                }
-
-                // Update and render upward champagne spray droplets
-                ctx.save();
-                ctx.globalCompositeOperation = "screen";
-                for (let i = droplets.length - 1; i >= 0; i--) {
-                    const p = droplets[i];
-                    p.life += dt;
-                    if (p.life >= p.maxLife) {
-                        droplets.splice(i, 1);
-                        continue;
-                    }
-
-                    p.vy += 310 * dt;
-                    p.vx *= 0.985;
-                    p.x += p.vx * dt;
-                    p.y += p.vy * dt;
-
-                    const progress = p.life / p.maxLife;
-                    const fade = progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8;
-                    const alpha = Math.max(0, p.alpha * fade * 0.75);
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius * (0.8 + progress * 0.5), 0, Math.PI * 2);
-                    ctx.fillStyle = p.isFoam
-                        ? `rgba(255, 255, 255, ${alpha})`
-                        : `rgba(186, 230, 253, ${alpha * 0.85})`;
-                    ctx.fill();
-                }
-                ctx.restore();
-
-                cgiAnimId = requestAnimationFrame(tick);
-            }
-
-            cgiRunning = true;
-            if (!cgiAnimId) {
-                lastTime = performance.now();
-                cgiAnimId = requestAnimationFrame(tick);
-            }
-        }
-
-        function stopCgiBottleSimulation() {
-            cgiRunning = false;
-            if (cgiAnimId) {
-                cancelAnimationFrame(cgiAnimId);
-                cgiAnimId = null;
-            }
-        }
-
-        // Light touch of champagne emojis + party-horn paper confetti streaming from the side
+        // Grounded champagne bottles along the bottom with spray coming out of the mouth + side confetti
         function ensureCelebrationParticles() {
             if (celebrationBuilt || !domRefs.celebrationLayer) return;
             celebrationBuilt = true;
 
             const frag = document.createDocumentFragment();
-
-            const lightEmojis = [
-                { left: 27, tossX: "-12px", dur: "6.6s", delay: "0.3s" },
-                { left: 73, tossX: "12px", dur: "7.2s", delay: "2.9s" }
+            const stations = [
+                { left: 14, delay: "0s" },
+                { left: 82, delay: "1.5s" }
             ];
-            lightEmojis.forEach((em) => {
-                const span = document.createElement("span");
-                span.className = "osd-light-champagne-emoji";
-                span.textContent = "🍾";
-                span.style.setProperty("--emoji-left", `${em.left}%`);
-                span.style.setProperty("--toss-x", em.tossX);
-                span.style.setProperty("--toss-dur", em.dur);
-                span.style.setProperty("--toss-delay", em.delay);
-                frag.appendChild(span);
+
+            stations.forEach((st, idx) => {
+                const station = document.createElement("div");
+                station.className = "osd-bottle-station";
+                station.style.setProperty("--bottle-left", `${st.left}%`);
+                station.style.setProperty("--bottle-delay", st.delay);
+
+                const bottle = document.createElement("span");
+                bottle.className = "osd-bottle-body";
+                bottle.textContent = "🍾";
+                station.appendChild(bottle);
+
+                for (let s = 0; s < 5; s++) {
+                    const drop = document.createElement("span");
+                    drop.className = "osd-mouth-spray";
+                    const spreadX = (s - 2) * 10 + (idx === 0 ? 6 : -6);
+                    drop.style.setProperty("--spray-x", `${spreadX}px`);
+                    drop.style.setProperty("--spray-y", `${-76 - (s % 3) * 16}px`);
+                    drop.style.setProperty("--drop-size", `${3.5 + ((s + idx) % 2) * 2}px`);
+                    drop.style.setProperty("--spray-dur", `${1.15 + (s % 3) * 0.25}s`);
+                    drop.style.setProperty("--spray-delay", `${s * 0.24}s`);
+                    station.appendChild(drop);
+                }
+
+                frag.appendChild(station);
             });
 
             const paperColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
@@ -873,10 +631,7 @@
             const isCelebrating = activeMilestones.length > 0;
             if (isCelebrating) {
                 ensureCelebrationParticles();
-                startCgiBottleSimulation();
                 announceSpecialDay(activeMilestones, now);
-            } else {
-                stopCgiBottleSimulation();
             }
 
             if (domRefs.celebrationLayer) {
@@ -905,6 +660,7 @@
             }
         }
 
+        // Mount card skeletons once so 1s updates only update text nodes without re-mounting or flickering
         function mountCardStructureOnce() {
             if (cardsMounted) return;
             cardsMounted = true;
