@@ -63,7 +63,7 @@
     <header class="sticky top-0 z-40 bg-[#121417]/92 backdrop-blur-md border-b border-white/10">
         <div class="max-w-md mx-auto px-3.5 h-14 flex items-center justify-between">
             <a href="index.html#home" class="flex items-center gap-2 min-w-0">
-                <img id="mag-logo" src="" alt="Brand Logo" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" />
+                <img id="mag-logo" src="OSD.jpg" alt="Brand Logo" class="w-8 h-8 rounded-full object-cover aspect-square border border-blue-400/50 shrink-0" />
                 <span id="mag-brand" class="text-sm font-bold truncate">Off Script Diaries</span>
             </a>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -75,6 +75,10 @@
     </header>
 
     <main class="max-w-md mx-auto px-3.5 pt-3 space-y-3">
+        <div class="flex items-center justify-between px-1 text-[11px] text-white/65">
+            <span>Magazines</span>
+            <span id="magazine-folder-count" class="font-mono font-semibold text-blue-400">0</span>
+        </div>
         <input id="search-posts" type="search" placeholder="Search date (dd/mm/yyyy), title, description..." class="w-full h-10 px-3.5 rounded-xl bg-[#1E2126] border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
         <div id="magazine-feed" class="space-y-3"></div>
     </main>
@@ -148,6 +152,7 @@
         const feedEl = document.getElementById("magazine-feed");
         const logoEl = document.getElementById("mag-logo");
         const brandEl = document.getElementById("mag-brand");
+        const magazineCountEl = document.getElementById("magazine-folder-count");
 
         const fsViewer = document.getElementById("fullscreen-viewer");
         const fsStage = document.getElementById("fullscreen-stage");
@@ -273,12 +278,15 @@
             Object.entries(rtdbFolders).forEach(([dateKey, meta]) => {
                 const cleanKey = (meta?.date || dateKey || "").trim();
                 if (!cleanKey) return;
+                const parsedOrder = Number(meta?.order);
                 map.set(cleanKey, {
                     key: cleanKey,
                     dateDisplay: formatDateDDMMYYYY(cleanKey),
                     folderTitle: (meta?.title || "").trim() || formatDateDDMMYYYY(cleanKey),
                     folderDescription: (meta?.description || "").trim(),
                     coverUrl: (meta?.coverUrl || "").trim(),
+                    order: Number.isFinite(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : null,
+                    createdAtMs: Number(meta?.createdAtMs || 0),
                     items: []
                 });
             });
@@ -289,32 +297,48 @@
                 const dateDisplay = rawDate ? formatDateDDMMYYYY(rawDate) : "Undated";
                 if (!map.has(dateKey)) {
                     const meta = rtdbFolders[dateKey] || {};
+                    const parsedOrder = Number(meta?.order);
                     map.set(dateKey, {
                         key: dateKey,
                         dateDisplay,
                         folderTitle: (meta.title || "").trim() || dateDisplay,
                         folderDescription: (meta.description || "").trim(),
                         coverUrl: (meta.coverUrl || "").trim(),
+                        order: Number.isFinite(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : null,
+                        createdAtMs: Number(meta?.createdAtMs || 0),
                         items: []
                     });
                 }
                 map.get(dateKey).items.push(item);
             });
 
-            const allFolders = Array.from(map.values())
-                .sort((a, b) => b.key.localeCompare(a.key))
-                .map(folder => {
-                    const fallbackMedia = folder.items[0] ? folder.items[0].mediaUrl : "";
-                    const resolvedCover = folder.coverUrl || fallbackMedia;
-                    const resolvedTitle = folder.folderTitle || (folder.items[0] && folder.items[0].title) || folder.dateDisplay;
-                    const resolvedDesc = folder.folderDescription || "";
-                    return {
-                        ...folder,
-                        resolvedCover,
-                        resolvedTitle,
-                        resolvedDesc
-                    };
-                });
+            const list = Array.from(map.values());
+            list.sort((a, b) => {
+                const aHas = a.order !== null;
+                const bHas = b.order !== null;
+                if (aHas && bHas && a.order !== b.order) {
+                    return a.order - b.order;
+                }
+                if (aHas !== bHas) {
+                    return aHas ? -1 : 1;
+                }
+                const dateCmp = a.key.localeCompare(b.key);
+                if (dateCmp !== 0) return dateCmp;
+                return a.createdAtMs - b.createdAtMs;
+            });
+
+            const allFolders = list.map(folder => {
+                const fallbackMedia = folder.items[0] ? folder.items[0].mediaUrl : "";
+                const resolvedCover = folder.coverUrl || fallbackMedia;
+                const resolvedTitle = folder.folderTitle || (folder.items[0] && folder.items[0].title) || folder.dateDisplay;
+                const resolvedDesc = folder.folderDescription || "";
+                return {
+                    ...folder,
+                    resolvedCover,
+                    resolvedTitle,
+                    resolvedDesc
+                };
+            });
 
             if (!term) return allFolders;
 
@@ -679,10 +703,11 @@
 
         function renderMagazine(q = "") {
             const brandFallback = typeof getOSDData === "function" ? getOSDData().brand : null;
-            logoEl.src = resolveMediaSrc(brandFallback?.logoUrl || "", "image");
+            logoEl.src = "OSD.jpg";
             brandEl.textContent = brandFallback?.siteName || "Off Script Diaries";
 
             const folders = buildDateFolders(q);
+            magazineCountEl.textContent = String(folders.length);
 
             if (!folders.length) {
                 feedEl.innerHTML = `<div class="p-6 rounded-2xl bg-[#1E2126] text-center text-xs text-white/50">No matching date folders found.</div>`;
@@ -725,7 +750,9 @@
                         date: cleanKey,
                         title: (data && data.title) || "",
                         coverUrl: (data && data.coverUrl) || "",
-                        description: (data && data.description) || ""
+                        description: (data && data.description) || "",
+                        order: data && data.order !== undefined ? Number(data.order) : null,
+                        createdAtMs: Number((data && data.createdAtMs) || 0)
                     };
                 }
             });
