@@ -8,6 +8,31 @@
     <style>
         body { background-color: #121417; color: #F8FAFC; }
 
+        html, body, main, section, article, div, p, h1, h2, h3, h4, span, a, button, label, nav, header {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        input, textarea, [contenteditable="true"] {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+
+        img, video, iframe {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+            -webkit-touch-callout: none;
+        }
+
         @keyframes osdOrbitSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
@@ -210,6 +235,42 @@
 
     <script src="js/store.js"></script>
     <script>
+        (function () {
+            const isEditableField = (el) =>
+                Boolean(el && el.closest && el.closest('input, textarea, [contenteditable="true"]'));
+
+            document.addEventListener("contextmenu", (e) => {
+                if (isEditableField(e.target)) return;
+                e.preventDefault();
+            }, { capture: true });
+
+            ["selectstart", "copy", "cut", "dragstart"].forEach((evtName) => {
+                document.addEventListener(evtName, (e) => {
+                    if (isEditableField(e.target) && evtName !== "dragstart") return;
+                    e.preventDefault();
+                }, { capture: true });
+            });
+
+            document.addEventListener("click", (e) => {
+                const link = e.target && e.target.closest ? e.target.closest("a[download]") : null;
+                if (link) {
+                    e.preventDefault();
+                }
+            }, { capture: true });
+
+            document.addEventListener("keydown", (e) => {
+                const key = String(e.key || "").toLowerCase();
+                const mod = e.ctrlKey || e.metaKey;
+                if (mod && ["c", "x", "s", "u", "p"].includes(key)) {
+                    if (isEditableField(e.target) && (key === "c" || key === "x")) return;
+                    e.preventDefault();
+                }
+                if (key === "f12" || (mod && e.shiftKey && ["i", "j", "c"].includes(key))) {
+                    e.preventDefault();
+                }
+            }, { capture: true });
+        })();
+
         const OSD_FROM_INDEX_KEY = "osd_came_from_index";
 
         function hasCameFromIndex() {
