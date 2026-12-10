@@ -73,14 +73,15 @@
             position: fixed;
             left: 0;
             top: 0;
-            z-index: 60;
+            z-index: 9999;
             pointer-events: none;
             touch-action: none;
             margin: 0 !important;
             transform-origin: center center;
-            border-color: rgba(96, 165, 250, 0.9) !important;
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(96, 165, 250, 0.45);
+            border: 2px solid #60a5fa !important;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(96, 165, 250, 0.45);
             transition: none !important;
+            animation: none !important;
             will-change: transform;
         }
 
@@ -392,9 +393,10 @@
         let scrollSaveTimer = null;
         let isSyncingFolderOrder = false;
 
-        // Touch-and-hold floating drag state for folder sorting
+        // Pointer hold-and-drag state for folder sorting
         let holdTimer = null;
         let isDraggingFolder = false;
+        let activePointerId = null;
         let draggedFolderKey = null;
         let dragTargetFolderKey = null;
         let dragStartX = 0;
@@ -1514,28 +1516,30 @@
                 sourceCardEl.classList.remove("folder-placeholder-slot", "is-drag-locked");
             }
             sourceCardEl = null;
+            activePointerId = null;
             document.querySelectorAll("[data-folder-card]").forEach(el => {
                 el.classList.remove("folder-drop-target", "is-drag-locked");
             });
         }
 
-        // Exact middle of the floating folder sits directly on clientX, clientY
+        // Exact middle of the floating folder sits right at clientX, clientY
         function positionFloatingCardOnFinger(clientX, clientY) {
             if (!floatingCardEl) return;
             const x = clientX - cardWidth / 2;
             const y = clientY - cardHeight / 2;
-            floatingCardEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1)`;
+            floatingCardEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         }
 
-        function startFloatingFolder(card, touch) {
+        function startFloatingFolder(card, clientX, clientY, pointerId) {
             const folderKey = card.getAttribute("data-folder-key");
             if (!folderKey) return;
 
             const rect = card.getBoundingClientRect();
-            cardWidth = rect.width;
-            cardHeight = rect.height;
+            cardWidth = rect.width || 340;
+            cardHeight = rect.height || 240;
 
             isDraggingFolder = true;
+            activePointerId = pointerId;
             draggedFolderKey = folderKey;
             dragTargetFolderKey = folderKey;
             suppressNextFolderClick = true;
@@ -1557,12 +1561,12 @@
             floatingCardEl = clone;
 
             card.classList.add("folder-placeholder-slot");
-            positionFloatingCardOnFinger(touch.clientX, touch.clientY);
+            positionFloatingCardOnFinger(clientX, clientY);
 
             if (navigator.vibrate) {
                 try { navigator.vibrate(25); } catch {}
             }
-            setDbStatus("Centered on finger — move to target & release", "ok");
+            setDbStatus("Centered on finger — drag & release", "ok");
         }
 
         async function finalizeFolderDrop() {
@@ -1604,22 +1608,21 @@
             if (docDragListenersAttached) return;
             docDragListenersAttached = true;
 
-            document.addEventListener("touchmove", (e) => {
-                if (!e.touches || !e.touches.length) return;
-                const touch = e.touches[0];
+            document.addEventListener("pointermove", (e) => {
+                if (activePointerId !== null && e.pointerId !== activePointerId) return;
 
                 if (!isDraggingFolder) {
-                    if (holdTimer && Math.hypot(touch.clientX - dragStartX, touch.clientY - dragStartY) > 10) {
+                    if (holdTimer && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) {
                         clearHoldTimer();
                     }
                     return;
                 }
 
                 e.preventDefault();
-                positionFloatingCardOnFinger(touch.clientX, touch.clientY);
+                positionFloatingCardOnFinger(e.clientX, e.clientY);
 
                 if (floatingCardEl) floatingCardEl.style.visibility = "hidden";
-                const hoveredEl = document.elementFromPoint(touch.clientX, touch.clientY);
+                const hoveredEl = document.elementFromPoint(e.clientX, e.clientY);
                 if (floatingCardEl) floatingCardEl.style.visibility = "visible";
 
                 const targetCard = hoveredEl ? hoveredEl.closest("[data-folder-card]") : null;
@@ -1639,8 +1642,13 @@
                 }
             }, { passive: false });
 
-            document.addEventListener("touchend", finalizeFolderDrop);
-            document.addEventListener("touchcancel", () => {
+            document.addEventListener("pointerup", (e) => {
+                if (activePointerId !== null && e.pointerId !== activePointerId) return;
+                finalizeFolderDrop();
+            });
+
+            document.addEventListener("pointercancel", (e) => {
+                if (activePointerId !== null && e.pointerId !== activePointerId) return;
                 clearHoldTimer();
                 isDraggingFolder = false;
                 draggedFolderKey = null;
@@ -1663,18 +1671,19 @@
                     e.preventDefault();
                 });
 
-                card.addEventListener("touchstart", (e) => {
+                card.addEventListener("pointerdown", (e) => {
                     if (e.target.closest("button")) return;
-                    if (!e.touches || e.touches.length !== 1) return;
-                    const touch = e.touches[0];
-                    dragStartX = touch.clientX;
-                    dragStartY = touch.clientY;
+                    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+                    dragStartX = e.clientX;
+                    dragStartY = e.clientY;
+                    const pId = e.pointerId;
                     clearHoldTimer();
 
                     holdTimer = setTimeout(() => {
-                        startFloatingFolder(card, touch);
-                    }, 420);
-                }, { passive: true });
+                        startFloatingFolder(card, e.clientX, e.clientY, pId);
+                    }, 400);
+                });
             });
         }
 
