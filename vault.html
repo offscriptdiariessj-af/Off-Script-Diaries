@@ -57,14 +57,14 @@
                 transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
                 opacity: 0;
             }
-            10% {
-                opacity: 0.95;
-            }
-            88% {
+            15% {
                 opacity: 0.9;
             }
+            80% {
+                opacity: 0.75;
+            }
             100% {
-                transform: translate3d(var(--stream-x, 115vw), var(--stream-y, 26vh), 0) rotate(var(--spin-deg, 260deg)) scale(1.05);
+                transform: translate3d(var(--stream-x, 58vw), var(--stream-y, 26vh), 0) rotate(var(--spin-deg, 260deg)) scale(1.05);
                 opacity: 0;
             }
         }
@@ -77,15 +77,14 @@
                 transform: translate3d(-165%, -15%, 0) rotate(-18deg);
                 opacity: 0;
             }
-            14% {
+            10% {
                 opacity: 0.88;
             }
-            46% {
-                transform: translate3d(235%, 15%, 0) rotate(-18deg);
-                opacity: 0;
+            78% {
+                opacity: 0.88;
             }
-            100% {
-                transform: translate3d(235%, 15%, 0) rotate(-18deg);
+            92%, 100% {
+                transform: translate3d(420%, 15%, 0) rotate(-18deg);
                 opacity: 0;
             }
         }
@@ -652,8 +651,8 @@
                 const paper = document.createElement("span");
                 paper.className = "osd-horn-paper";
                 paper.style.setProperty("--start-y", `${18 + ((i * 5) % 52)}%`);
-                paper.style.setProperty("--start-x", "-24px");
-                paper.style.setProperty("--stream-x", `${112 + ((i * 3) % 14)}vw`);
+                paper.style.setProperty("--start-x", "-16px");
+                paper.style.setProperty("--stream-x", `${42 + ((i * 7) % 45)}vw`);
                 paper.style.setProperty("--stream-y", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5)}vh`);
                 paper.style.setProperty("--spin-deg", `${180 + (i * 45)}deg`);
                 paper.style.setProperty("--w", `${8 + (i % 3) * 3}px`);
