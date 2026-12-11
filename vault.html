@@ -10,13 +10,17 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* Explicit Sheen Timing Config (edit these directly to tune speed & fade) */
-            --sheen-total-duration: 5.2s;   /* Full cycle length */
-            --sheen-in-duration: 1.6s;      /* How long the sheen takes to fade/rise in */
-            --sheen-hold-duration: 1.2s;    /* How long it stays at full sheen */
-            --sheen-out-duration: 2.4s;     /* Exact fade-out / settle time */
-            --sheen-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
-            --sheen-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            /* 2027 Streamer Sheen Timing Controls (in seconds) */
+            --sheen-in: 0.95s;
+            --sheen-hold: 0.45s;
+            --sheen-out: 1.55s;
+            --sheen-cycle: 2.95s;
+            --sheen-in-pos: 32.2%;
+            --sheen-hold-pos: 47.46%;
+            --sheen-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --sheen-out-ease: cubic-bezier(0.32, 0, 0.24, 1);
+            --sheen-peak-opacity: 0.92;
+            --sheen-rest-opacity: 0.16;
         }
 
         body {
@@ -40,21 +44,13 @@
         @keyframes osdRingSpin {
             to { transform: rotate(360deg); }
         }
-        @keyframes osdCardIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
         @keyframes osdChampagneUp {
             0% {
                 transform: translate3d(0, 18px, 0) rotate(-14deg) scale(0.92);
                 opacity: 0;
             }
-            18% {
-                opacity: 0.92;
-            }
-            75% {
-                opacity: 0.78;
-            }
+            18% { opacity: 0.92; }
+            75% { opacity: 0.78; }
             100% {
                 transform: translate3d(var(--drift-x, 18px), -82vh, 0) rotate(18deg) scale(1);
                 opacity: 0;
@@ -65,12 +61,8 @@
                 transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
                 opacity: 0;
             }
-            10% {
-                opacity: 0.95;
-            }
-            88% {
-                opacity: 0.9;
-            }
+            10% { opacity: 0.95; }
+            88% { opacity: 0.9; }
             100% {
                 transform: translate3d(var(--stream-x, 115vw), var(--stream-y, 26vh), 0) rotate(var(--spin-deg, 260deg)) scale(1.05);
                 opacity: 0;
@@ -81,36 +73,31 @@
             100% { --osd-shine-angle: 360deg; }
         }
 
-        /* Explicit staged sheen:
-           1. --sheen-in-stop: sheen rises to peak
-           2. --sheen-hold-stop: brief hold at peak
-           3. 100%: controlled fade-out (--sheen-out-duration) */
-        @keyframes osdCardSheenStaged {
+        /* Compositor-safe glow envelope: opacity & transform only (no animating box-shadow or filter) */
+        @keyframes osdStreamerGlowEnvelope {
             0% {
-                opacity: 0;
-                transform: scale(0.99);
+                opacity: var(--sheen-rest-opacity);
+                transform: translate3d(-6%, 0, 0) scale(0.992);
                 animation-timing-function: var(--sheen-in-ease);
             }
-            var(--sheen-in-stop, 30.77%) {
-                opacity: 0.95;
-                transform: scale(1);
+            var(--sheen-in-pos, 32.2%) {
+                opacity: var(--sheen-peak-opacity);
+                transform: translate3d(0, 0, 0) scale(1);
                 animation-timing-function: linear;
             }
-            var(--sheen-hold-stop, 53.85%) {
-                opacity: 0.95;
-                transform: scale(1);
+            var(--sheen-hold-pos, 47.46%) {
+                opacity: var(--sheen-peak-opacity);
+                transform: translate3d(0, 0, 0) scale(1);
                 animation-timing-function: var(--sheen-out-ease);
             }
             100% {
-                opacity: 0;
-                transform: scale(1.01);
+                opacity: var(--sheen-rest-opacity);
+                transform: translate3d(4%, 0, 0) scale(1.004);
             }
         }
 
         .osd-loader-ring {
             animation: osdRingSpin 1.4s linear infinite;
-        }
-        .osd-card-enter {
         }
         .osd-bento {
             background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
@@ -120,15 +107,19 @@
             transform: translateY(-1px);
             border-color: rgba(96, 165, 250, 0.35);
         }
+
+        /* 2027 Streamer Glow Card:
+           - ::before runs the angled prismatic rim beam
+           - ::after runs the smooth GPU-composited streamer aura & directional sweep (in -> hold -> controlled out) */
         .osd-today-shine {
             position: relative;
             isolation: isolate;
             overflow: hidden;
-            background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
-            border-color: rgba(125, 211, 252, 0.55) !important;
+            background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
+            border-color: rgba(125, 211, 252, 0.58) !important;
             box-shadow:
                 0 0 24px rgba(56, 189, 248, 0.22),
-                inset 0 1px 0 0 rgba(224, 242, 254, 0.28);
+                inset 0 1px 0 0 rgba(224, 242, 254, 0.3);
         }
         .osd-today-shine::before {
             content: "";
@@ -138,12 +129,12 @@
             padding: 1.5px;
             background: conic-gradient(
                 from var(--osd-shine-angle),
-                rgba(56, 189, 248, 0.14),
+                rgba(56, 189, 248, 0.16),
                 rgba(125, 211, 252, 0.95) 14%,
                 rgba(224, 242, 254, 1) 20%,
-                rgba(167, 139, 250, 0.85) 32%,
-                rgba(56, 189, 248, 0.14) 48%,
-                rgba(56, 189, 248, 0.14) 100%
+                rgba(167, 139, 250, 0.88) 32%,
+                rgba(56, 189, 248, 0.16) 48%,
+                rgba(56, 189, 248, 0.16) 100%
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -160,27 +151,40 @@
         .osd-today-shine::after {
             content: "";
             position: absolute;
-            inset: 0;
+            inset: -8%;
             border-radius: inherit;
-            background: radial-gradient(
-                ellipse at 50% 35%,
-                rgba(255, 255, 255, 0.3) 0%,
-                rgba(186, 230, 253, 0.18) 50%,
-                rgba(56, 189, 248, 0.08) 100%
-            );
+            background:
+                radial-gradient(ellipse 75% 65% at 50% 35%, rgba(224, 242, 254, 0.34) 0%, rgba(56, 189, 248, 0.16) 52%, rgba(167, 139, 250, 0.08) 100%),
+                linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.22) 48%, rgba(125, 211, 252, 0.14) 55%, transparent 78%);
             box-shadow:
-                0 0 0 1px rgba(224, 242, 254, 0.6),
-                0 0 28px rgba(125, 211, 252, 0.38),
-                inset 0 0 24px rgba(255, 255, 255, 0.18);
+                inset 0 0 28px rgba(186, 230, 253, 0.22),
+                0 0 28px rgba(125, 211, 252, 0.25);
             pointer-events: none;
             z-index: 3;
+            backface-visibility: hidden;
+            transform: translateZ(0);
             will-change: transform, opacity;
-            animation: osdCardSheenStaged var(--sheen-total-duration) linear infinite;
+            animation: osdStreamerGlowEnvelope var(--sheen-cycle) linear infinite;
         }
         .osd-today-shine > * {
             position: relative;
             z-index: 4;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .osd-today-shine::before,
+            .osd-today-shine::after,
+            .osd-loader-ring,
+            .osd-champagne-piece,
+            .osd-horn-paper {
+                animation: none !important;
+            }
+            .osd-today-shine::after {
+                opacity: 0.45;
+                transform: none;
+            }
+        }
+
         .osd-nav-item {
             transition: transform 0.18s var(--spring), color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
         }
@@ -439,24 +443,34 @@
             }
         };
 
-        // Helper to set exact sheen-in, hold, and fade-out speeds in seconds
-        function setCardSheenTiming({ inSec = 1.6, holdSec = 1.2, outSec = 2.4, inEase, outEase } = {}) {
-            const safeIn = Math.max(0.05, Number(inSec) || 0.05);
+        // Configures exact sheen-in, hold, and fade-out durations in seconds without layout thrashing
+        function configureStreamerGlow({
+            inSec = 0.95,
+            holdSec = 0.45,
+            outSec = 1.55,
+            inEase = "cubic-bezier(0.22, 1, 0.36, 1)",
+            outEase = "cubic-bezier(0.32, 0, 0.24, 1)",
+            peakOpacity = 0.92,
+            restOpacity = 0.16
+        } = {}) {
+            const safeIn = Math.max(0.08, Number(inSec) || 0.08);
             const safeHold = Math.max(0, Number(holdSec) || 0);
-            const safeOut = Math.max(0.05, Number(outSec) || 0.05);
+            const safeOut = Math.max(0.08, Number(outSec) || 0.08);
             const total = safeIn + safeHold + safeOut;
-            const inPct = ((safeIn / total) * 100).toFixed(2) + "%";
-            const holdPct = (((safeIn + safeHold) / total) * 100).toFixed(2) + "%";
+            const inPct = ((safeIn / total) * 100).toFixed(4) + "%";
+            const holdPct = (((safeIn + safeHold) / total) * 100).toFixed(4) + "%";
 
-            const rootStyle = document.documentElement.style;
-            rootStyle.setProperty("--sheen-total-duration", `${total.toFixed(2)}s`);
-            rootStyle.setProperty("--sheen-in-duration", `${safeIn.toFixed(2)}s`);
-            rootStyle.setProperty("--sheen-hold-duration", `${safeHold.toFixed(2)}s`);
-            rootStyle.setProperty("--sheen-out-duration", `${safeOut.toFixed(2)}s`);
-            rootStyle.setProperty("--sheen-in-stop", inPct);
-            rootStyle.setProperty("--sheen-hold-stop", holdPct);
-            if (inEase) rootStyle.setProperty("--sheen-in-ease", inEase);
-            if (outEase) rootStyle.setProperty("--sheen-out-ease", outEase);
+            const root = document.documentElement.style;
+            root.setProperty("--sheen-in", `${safeIn}s`);
+            root.setProperty("--sheen-hold", `${safeHold}s`);
+            root.setProperty("--sheen-out", `${safeOut}s`);
+            root.setProperty("--sheen-cycle", `${total}s`);
+            root.setProperty("--sheen-in-pos", inPct);
+            root.setProperty("--sheen-hold-pos", holdPct);
+            root.setProperty("--sheen-in-ease", inEase);
+            root.setProperty("--sheen-out-ease", outEase);
+            root.setProperty("--sheen-peak-opacity", String(Math.min(1, Math.max(0.1, Number(peakOpacity) || 0.92))));
+            root.setProperty("--sheen-rest-opacity", String(Math.min(0.8, Math.max(0, Number(restOpacity) || 0.16))));
         }
 
         function hasCameFromIndex() {
@@ -495,13 +509,6 @@
             return Math.abs(Number(count)) === 1 ? singular : plural;
         }
 
-        // Compact short units with singular/plural awareness (e.g. "1month", "2months", "1w", "5w", "1d", "3d")
-        function shortUnit(count, shortSingular, shortPlural) {
-            const n = Number(count) || 0;
-            const unit = Math.abs(n) === 1 ? shortSingular : shortPlural;
-            return `${n}${unit}`;
-        }
-
         function formatCompactCalendar(months, weeks, days) {
             const parts = [];
             if (months > 0) parts.push(`${months} ${pluralize(months, "month", "months")}`);
@@ -524,6 +531,7 @@
         let vaultRevealed = false;
         let lastAnnouncedSpecialKey = "";
         let celebrationBuilt = false;
+        let lastRenderSnapshot = "";
 
         const domRefs = {
             celebrationLayer: document.getElementById("osd-celebration-layer"),
@@ -590,7 +598,6 @@
             return now.getMonth() === (milestone.month - 1) && now.getDate() === clampedDay;
         }
 
-        // Celebrates on the milestone day; from 00:00:00 the next day automatically targets next year.
         function getNextOccurrence(month, day, now = new Date()) {
             const year = now.getFullYear();
             const clampedThisYear = clampDayToMonth(year, month, day);
@@ -667,7 +674,6 @@
             });
         }
 
-        // Builds lightweight champagne showers from bottom + side party-horn paper confetti
         function ensureCelebrationParticles() {
             if (celebrationBuilt || !domRefs.celebrationLayer) return;
             celebrationBuilt = true;
@@ -768,8 +774,7 @@
             const twins = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
-            // Mobile: 2 compact cards side-by-side + wider anniversary card below
-            const mTwins = twins.map((m, idx) => {
+            const mTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
@@ -778,7 +783,7 @@
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
-                    <div class="osd-card-enter ${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
                         <div class="relative h-12 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
@@ -800,7 +805,7 @@
                 : formatCompactCalendar(aCal.months, aCal.weeks, aCal.days);
 
             const mAnniv = `
-                <div class="osd-card-enter ${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
+                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
                     <div class="relative h-24 w-full bg-[#121417]">
                         <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
@@ -833,8 +838,7 @@
                 domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
             }
 
-            // Desktop: 2 compact cards in row 1 + wider anniversary card spanning row 2
-            const dTwins = twins.map((m, idx) => {
+            const dTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
@@ -843,7 +847,7 @@
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
-                    <div class="osd-card-enter ${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
                         <div class="relative h-16 w-full bg-[#121417]">
                             <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
@@ -858,7 +862,7 @@
             }).join("");
 
             const dAnniv = `
-                <div class="osd-card-enter ${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
+                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
                     <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
                         <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
@@ -898,7 +902,7 @@
             const twins = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
-            const mTwins = twins.map((m, idx) => {
+            const mTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
@@ -907,7 +911,7 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div class="osd-card-enter ${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-3 space-y-1 min-w-0">
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-3 space-y-1 min-w-0">
                         <div class="flex items-center justify-between gap-1 text-[10px] text-white/55">
                             <span class="truncate font-semibold text-white">${m.title}</span>
                             <span class="font-mono shrink-0">${formatShortDate(target)}</span>
@@ -927,7 +931,7 @@
                 : formatCompactPrecision(aPre.days, aPre.hours, aPre.minutes, aPre.seconds);
 
             const mAnniv = `
-                <div class="osd-card-enter ${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
+                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
                     <div class="space-y-0.5 min-w-0">
                         <div class="flex items-center gap-2">
                             <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
@@ -945,7 +949,7 @@
                 domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
             }
 
-            const dTwins = twins.map((m, idx) => {
+            const dTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
@@ -954,7 +958,7 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div class="osd-card-enter ${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-2">
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
                             <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
@@ -967,7 +971,7 @@
             }).join("");
 
             const dAnniv = `
-                <div class="osd-card-enter ${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-5 flex items-center justify-between gap-4">
+                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-5 flex items-center justify-between gap-4">
                     <div class="space-y-0.5 min-w-0">
                         <div class="flex items-center gap-2">
                             <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
@@ -992,6 +996,11 @@
             const activeSpecials = order.filter((m) => isMilestoneToday(m, now));
 
             syncNavAndCelebration(activeSpecials, now);
+
+            const snapshot = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}|${JSON.stringify(milestones)}|${activeTab}`;
+            if (snapshot === lastRenderSnapshot) return;
+            lastRenderSnapshot = snapshot;
+
             renderCalendar(now);
             renderPrecision(now);
         }
@@ -1111,16 +1120,18 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.setCardSheenTiming = setCardSheenTiming;
+        window.configureStreamerGlow = configureStreamerGlow;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                setCardSheenTiming({
-                    inSec: 1.6,
-                    holdSec: 1.2,
-                    outSec: 2.4,
-                    inEase: "cubic-bezier(0.16, 1, 0.3, 1)",
-                    outEase: "cubic-bezier(0.22, 1, 0.36, 1)"
+                configureStreamerGlow({
+                    inSec: 0.95,
+                    holdSec: 0.45,
+                    outSec: 1.55,
+                    inEase: "cubic-bezier(0.22, 1, 0.36, 1)",
+                    outEase: "cubic-bezier(0.32, 0, 0.24, 1)",
+                    peakOpacity: 0.92,
+                    restOpacity: 0.16
                 });
                 applyTabVisuals();
                 renderCountdowns();
