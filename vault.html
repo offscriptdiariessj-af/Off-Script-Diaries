@@ -74,17 +74,18 @@
         }
         @keyframes osdTodayStreamerSweep {
             0% {
-                left: -35%;
+                transform: translate3d(-165%, -15%, 0) rotate(-18deg);
                 opacity: 0;
             }
-            12% {
-                opacity: 0.95;
+            14% {
+                opacity: 0.88;
             }
-            82% {
-                opacity: 0.9;
+            46% {
+                transform: translate3d(235%, 15%, 0) rotate(-18deg);
+                opacity: 0;
             }
-            96%, 100% {
-                left: 115%;
+            100% {
+                transform: translate3d(235%, 15%, 0) rotate(-18deg);
                 opacity: 0;
             }
         }
@@ -107,8 +108,8 @@
             isolation: isolate;
             overflow: hidden;
             background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
-            border-color: rgba(125, 211, 252, 0.48) !important;
-            box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.25);
+            border-color: rgba(125, 211, 252, 0.45) !important;
+            box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.24);
         }
         .osd-today-shine::before {
             content: "";
@@ -140,23 +141,23 @@
         .osd-today-shine::after {
             content: "";
             position: absolute;
-            top: -50%;
-            left: -35%;
-            width: 28%;
-            height: 200%;
-            transform: rotate(16deg);
+            top: -45%;
+            left: -25%;
+            width: 34%;
+            height: 190%;
             background: linear-gradient(
                 90deg,
                 rgba(56, 189, 248, 0) 0%,
-                rgba(125, 211, 252, 0.28) 32%,
-                rgba(224, 242, 254, 0.72) 50%,
-                rgba(196, 181, 253, 0.26) 68%,
+                rgba(125, 211, 252, 0.22) 34%,
+                rgba(224, 242, 254, 0.52) 50%,
+                rgba(196, 181, 253, 0.2) 66%,
                 rgba(56, 189, 248, 0) 100%
             );
+            filter: blur(5px);
             pointer-events: none;
             z-index: 3;
-            will-change: left, opacity;
-            animation: osdTodayStreamerSweep 4.2s var(--silk) infinite;
+            will-change: transform, opacity;
+            animation: osdTodayStreamerSweep 4.6s var(--silk) infinite;
         }
         .osd-today-shine > * {
             position: relative;
