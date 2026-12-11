@@ -72,27 +72,21 @@
             0% { --osd-shine-angle: 0deg; }
             100% { --osd-shine-angle: 360deg; }
         }
-        @keyframes osdTodaySpecularSweep {
-            0%, 18% {
-                transform: translate3d(-145%, -25%, 0) skewX(-22deg);
+        @keyframes osdTodayStreamerSweep {
+            0% {
+                transform: translate3d(-165%, -15%, 0) rotate(-18deg);
                 opacity: 0;
             }
-            34% {
-                opacity: 0.72;
-            }
-            56%, 100% {
-                transform: translate3d(245%, 25%, 0) skewX(-22deg);
-                opacity: 0;
-            }
-        }
-        @keyframes osdTodayAuraPulse {
-            0%, 100% {
-                opacity: 0.45;
-                transform: scale(0.99);
-            }
-            50% {
+            14% {
                 opacity: 0.88;
-                transform: scale(1.005);
+            }
+            46% {
+                transform: translate3d(235%, 15%, 0) rotate(-18deg);
+                opacity: 0;
+            }
+            100% {
+                transform: translate3d(235%, 15%, 0) rotate(-18deg);
+                opacity: 0;
             }
         }
 
@@ -112,16 +106,10 @@
         .osd-today-shine {
             position: relative;
             isolation: isolate;
-            background:
-                linear-gradient(155deg, rgba(34, 44, 62, 0.9) 0%, rgba(18, 23, 33, 0.96) 55%, rgba(24, 34, 52, 0.92) 100%);
-            border-color: rgba(125, 211, 252, 0.52) !important;
-            box-shadow:
-                0 0 0 1px rgba(56, 189, 248, 0.18),
-                0 12px 32px -8px rgba(14, 165, 233, 0.34),
-                0 0 28px -6px rgba(167, 139, 250, 0.22),
-                inset 0 1px 0 0 rgba(224, 242, 254, 0.38);
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            overflow: hidden;
+            background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
+            border-color: rgba(125, 211, 252, 0.45) !important;
+            box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.24);
         }
         .osd-today-shine::before {
             content: "";
@@ -131,12 +119,12 @@
             padding: 1.5px;
             background: conic-gradient(
                 from var(--osd-shine-angle),
-                rgba(56, 189, 248, 0.12),
+                rgba(56, 189, 248, 0.14),
                 rgba(125, 211, 252, 0.95) 14%,
                 rgba(224, 242, 254, 1) 20%,
                 rgba(167, 139, 250, 0.85) 32%,
                 rgba(56, 189, 248, 0.14) 48%,
-                rgba(56, 189, 248, 0.12) 100%
+                rgba(56, 189, 248, 0.14) 100%
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -148,26 +136,28 @@
             mask-composite: exclude;
             pointer-events: none;
             z-index: 2;
-            animation: osdTodayBeamOrbit 5.5s linear infinite, osdTodayAuraPulse 3.6s var(--silk) infinite;
+            animation: osdTodayBeamOrbit 5.5s linear infinite;
         }
         .osd-today-shine::after {
             content: "";
             position: absolute;
-            inset: 0;
-            width: 58%;
-            border-radius: inherit;
+            top: -45%;
+            left: -25%;
+            width: 34%;
+            height: 190%;
             background: linear-gradient(
                 90deg,
-                rgba(255, 255, 255, 0) 0%,
-                rgba(186, 230, 253, 0.14) 35%,
-                rgba(255, 255, 255, 0.34) 50%,
-                rgba(196, 181, 253, 0.14) 65%,
-                rgba(255, 255, 255, 0) 100%
+                rgba(56, 189, 248, 0) 0%,
+                rgba(125, 211, 252, 0.22) 34%,
+                rgba(224, 242, 254, 0.52) 50%,
+                rgba(196, 181, 253, 0.2) 66%,
+                rgba(56, 189, 248, 0) 100%
             );
+            filter: blur(5px);
             pointer-events: none;
             z-index: 3;
             will-change: transform, opacity;
-            animation: osdTodaySpecularSweep 4.4s var(--silk) infinite;
+            animation: osdTodayStreamerSweep 4.6s var(--silk) infinite;
         }
         .osd-today-shine > * {
             position: relative;
@@ -758,7 +748,7 @@
                         </div>
                         <div class="p-3 space-y-1">
                             <div class="text-xs font-bold text-white truncate">${m.title}</div>
-                            <div class="text-xs font-semibold ${isToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-300"} tabular-nums">${shortText}</div>
+                            <div class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${shortText}</div>
                         </div>
                     </div>
                 `;
@@ -782,7 +772,7 @@
                         </div>
                     </div>
                     <div class="p-4 flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold ${aToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-400"} tabular-nums">${aShort}</span>
+                        <span class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</span>
                         <div class="flex items-center gap-1.5 text-center">
                             <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-xs font-bold text-white tabular-nums">${aCal.months}</div>
@@ -823,7 +813,7 @@
                         </div>
                         <div class="p-4 flex items-center justify-between gap-2">
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-semibold ${isToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-300"} tabular-nums shrink-0">${shortText}</span>
+                            <span class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">${shortText}</span>
                         </div>
                     </div>
                 `;
@@ -841,7 +831,7 @@
                                 <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
                                 <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                             </div>
-                            <p class="text-sm font-semibold ${aToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-400"} tabular-nums">${aShort}</p>
+                            <p class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0 text-center">
                             <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
@@ -884,7 +874,7 @@
                             <span class="truncate font-semibold text-white">${m.title}</span>
                             <span class="font-mono shrink-0">${formatShortDate(target)}</span>
                         </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-300"} tabular-nums">
+                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">
                             ${shortClock}
                         </div>
                     </div>
@@ -905,7 +895,7 @@
                             <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
                             <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                         </div>
-                        <p class="font-mono text-sm font-semibold ${aToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-400"} tabular-nums">${aShortClock}</p>
+                        <p class="font-mono text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-[11px] text-white/75 tabular-nums shrink-0">
                         ${aPre.days} ${pluralize(aPre.days, "day", "days")}
@@ -931,7 +921,7 @@
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
                             <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
                         </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-300"} tabular-nums shrink-0">
+                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">
                             ${shortClock}
                         </div>
                     </div>
@@ -945,7 +935,7 @@
                             <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
                             <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                         </div>
-                        <p class="font-mono text-base font-semibold ${aToday ? "text-sky-200 drop-shadow-[0_0_10px_rgba(125,211,252,0.55)]" : "text-blue-400"} tabular-nums">${aShortClock}</p>
+                        <p class="font-mono text-base font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
                     </div>
                     <span class="px-3 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-xs text-white/75 tabular-nums shrink-0">
                         ${aPre.days} ${pluralize(aPre.days, "day", "days")}
