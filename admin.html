@@ -3,172 +3,24 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Vault — Off Script Diaries</title>
+    <title>Admin — Off Script Diaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        :root {
-            --spring: cubic-bezier(0.22, 1, 0.36, 1);
-            --silk: cubic-bezier(0.4, 0, 0.2, 1);
-
-            /* Infinite Reverse Streamer Outline Controls */
-            --streamer-orbit-duration: 3.2s;
-            --streamer-direction: normal; /* normal = counter-clockwise (your red arrows), reverse = clockwise */
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
         }
 
-        body {
-            background-color: #121417;
-            color: #F8FAFC;
-            -webkit-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
-        }
-        input, textarea, select {
-            -webkit-user-select: text;
-            user-select: text;
-        }
-
-        @property --osd-pass-angle {
-            syntax: "<angle>";
-            initial-value: 0deg;
-            inherits: false;
-        }
-
-        @keyframes osdRingSpin {
-            to { transform: rotate(360deg); }
-        }
-        @keyframes osdChampagneUp {
-            0% {
-                transform: translate3d(0, 18px, 0) rotate(-14deg) scale(0.92);
-                opacity: 0;
-            }
-            18% { opacity: 0.92; }
-            75% { opacity: 0.78; }
-            100% {
-                transform: translate3d(var(--drift-x, 18px), -82vh, 0) rotate(18deg) scale(1);
-                opacity: 0;
-            }
-        }
-        @keyframes osdSidePaperStream {
-            0% {
-                transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
-                opacity: 0;
-            }
-            10% { opacity: 0.95; }
-            88% { opacity: 0.9; }
-            100% {
-                transform: translate3d(var(--stream-x, 115vw), var(--stream-y, 26vh), 0) rotate(var(--spin-deg, 260deg)) scale(1.05);
-                opacity: 0;
+        @media (min-width: 1024px) {
+            html, body, #osd-admin-shell, #osd-admin-shell > header, #osd-admin-shell main {
+                width: 100% !important;
+                max-width: none !important;
             }
         }
 
-        /* Continuous, constant-intensity reverse orbit around the card edge */
-        @keyframes osdStreamerReverseOrbit {
-            0% {
-                --osd-pass-angle: 360deg;
-            }
-            100% {
-                --osd-pass-angle: 0deg;
-            }
-        }
-
-        .osd-loader-ring {
-            animation: osdRingSpin 1.4s linear infinite;
-        }
-        .osd-bento {
-            background: linear-gradient(160deg, rgba(30, 33, 38, 0.92) 0%, rgba(21, 24, 29, 0.96) 100%);
-            transition: transform 0.25s var(--spring), border-color 0.2s var(--silk);
-        }
-        .osd-bento:hover {
-            transform: translateY(-1px);
-            border-color: rgba(96, 165, 250, 0.35);
-        }
-
-        .osd-today-shine {
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
-            border-color: rgba(125, 211, 252, 0.35) !important;
-        }
-
-        /* Border-only infinite reverse glow line */
-        .osd-today-shine::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 2px;
-            background: conic-gradient(
-                from var(--osd-pass-angle),
-                rgba(56, 189, 248, 0.14) 0deg,
-                rgba(125, 211, 252, 0.72) 24deg,
-                rgba(224, 242, 254, 1) 40deg,
-                rgba(167, 139, 250, 0.88) 56deg,
-                rgba(56, 189, 248, 0.14) 84deg,
-                rgba(56, 189, 248, 0.14) 360deg
-            );
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 5;
-            opacity: 1;
-            animation: osdStreamerReverseOrbit var(--streamer-orbit-duration) linear infinite;
-            animation-delay: var(--osd-orbit-delay, 0s);
-            animation-direction: var(--streamer-direction, normal);
-        }
-
-        .osd-today-shine > * {
-            position: relative;
-            z-index: 2;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .osd-today-shine::before,
-            .osd-loader-ring,
-            .osd-champagne-piece,
-            .osd-horn-paper {
-                animation: none !important;
-            }
-        }
-
-        .osd-nav-item {
-            transition: transform 0.18s var(--spring), color 0.18s var(--silk), background-color 0.18s var(--silk), border-color 0.18s var(--silk);
-        }
-        .osd-nav-item:active {
-            transform: scale(0.96);
-        }
-        .osd-champagne-piece {
-            position: fixed;
-            bottom: -36px;
-            font-size: 1.25rem;
-            line-height: 1;
-            pointer-events: none;
-            will-change: transform, opacity;
-            animation: osdChampagneUp var(--dur, 4.8s) var(--silk) var(--delay, 0s) infinite;
-        }
-        .osd-horn-paper {
-            position: fixed;
-            top: var(--start-y, 28%);
-            left: var(--start-x, -18px);
-            width: var(--w, 10px);
-            height: var(--h, 5px);
-            border-radius: 9999px;
-            background-color: var(--paper-color, #38BDF8);
-            pointer-events: none;
-            will-change: transform, opacity;
-            animation: osdSidePaperStream var(--dur, 3.4s) var(--silk) var(--delay, 0s) infinite;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Preloader animations (same as index) */
         @keyframes osdOrbitSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
@@ -189,6 +41,7 @@
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-4px); }
         }
+
         .osd-ring-outer {
             animation: osdOrbitSpin 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
@@ -206,13 +59,10 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased pb-24 overflow-hidden">
+<body class="bg-[#121417] text-white font-sans antialiased pb-24 lg:pb-8 overflow-hidden">
 
-    <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
-    <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true"></div>
-
-    <!-- PRELOADER (same as index) -->
-    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-500">
+    <!-- HIGH-CRAFT LOADING SCREEN (SHOWN UNTIL FIREBASE DATA LOADS) -->
+    <div id="osd-admin-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-500">
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl osd-core-glow"></div>
         </div>
@@ -227,7 +77,7 @@
             </div>
 
             <p class="text-[11px] font-bold uppercase tracking-[0.26em] text-blue-400">Off Script Diaries</p>
-            <h2 id="preloader-status" class="text-base font-bold text-white mt-1.5">Preparing our little world...</h2>
+            <h2 id="admin-preloader-status" class="text-base font-bold text-white mt-1.5">Preparing our little world...</h2>
             <p class="text-xs text-white/50 mt-1">Our story is loading</p>
 
             <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-6 relative">
@@ -236,1041 +86,1183 @@
         </div>
     </div>
 
-    <!-- DIRECT-LINK ACCESS GUARD -->
-    <div id="osd-direct-access-block" class="hidden fixed inset-0 z-[9998] bg-[#121417] flex items-center justify-center px-5">
-        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/10 p-6 text-center space-y-4">
-            <div class="text-xl">🔐</div>
-            <h1 class="text-base font-bold text-white">Open From Home</h1>
-            <p class="text-xs text-white/60">Enter Vault through the main navigation.</p>
-            <a href="index.html#home" class="osd-nav-item w-full h-10 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center">
-                Home
-            </a>
-        </div>
-    </div>
+    <div id="osd-admin-shell" class="opacity-0 pointer-events-none lg:min-h-screen lg:w-full transition-opacity duration-500">
 
-    <!-- APP SHELL -->
-    <div id="app-shell" class="opacity-0 pointer-events-none transition-opacity duration-300">
-
-        <!-- TOP HEADER (same size as index) -->
-        <header class="sticky top-0 z-40 bg-[#121417]/90 backdrop-blur-md border-b border-white/10">
-            <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+        <header class="sticky top-0 z-40 w-full bg-[#121417]/95 backdrop-blur border-b border-white/10">
+            <div class="max-w-md lg:max-w-none lg:w-full mx-auto px-4 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <a href="index.html#home" aria-label="Back to Home" class="osd-nav-item w-10 h-10 rounded-full bg-[#1E2126] border border-blue-400/50 flex items-center justify-center text-white/85 hover:text-white shrink-0">
-                        ←
-                    </a>
-                    <div class="truncate">
-                        <h1 id="vault-secret-trigger" style="touch-action: manipulation;" class="text-base font-bold text-white truncate leading-tight">Vault</h1>
-                        <p class="text-[11px] text-blue-400 truncate">Off Script Diaries</p>
+                    <div class="hidden lg:flex w-10 h-10 rounded-xl bg-[#1E2126] border border-white/10 items-center justify-center text-blue-400 font-bold text-sm shrink-0">
+                        OSD
                     </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2.5">
+                            <h1 class="text-sm lg:text-lg font-bold text-white truncate">Admin Console</h1>
+                            <span class="hidden lg:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-400/25">Full-Width Studio</span>
+                        </div>
+                        <p id="admin-db-status" class="text-[10px] lg:text-xs text-blue-400 truncate">Connecting Firebase...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
+                    <a href="index.html" class="hidden lg:inline-flex items-center px-3.5 py-2 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/85 transition">Home Page</a>
+                    <a href="citiesexploredadmin.html" class="hidden xl:inline-flex items-center px-3.5 py-2 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/85 transition">Cities</a>
+                    <a href="countriesexploredadmin.html" class="hidden xl:inline-flex items-center px-3.5 py-2 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/85 transition">Countries</a>
+                    <a href="emagazineadmin.html?from=admin" onclick="sessionStorage.setItem('osd_admin_nav_bypass', '1')" class="px-2.5 lg:px-4 py-1.5 lg:py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">Posts</a>
+                    <button type="button" onclick="sessionStorage.removeItem('osd_admin_nav_bypass'); lockRoleSession('admin')" aria-label="Lock Admin" title="Lock Admin" class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-[#1E2126] border border-white/15 flex items-center justify-center text-white/80 hover:text-blue-400 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="openSettingsMenu()" aria-label="Settings" title="Settings" class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-[#1E2126] border border-white/15 flex items-center justify-center text-white/80 hover:text-blue-400 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
         </header>
 
-        <!-- MAIN CONTENT -->
-        <main class="max-w-md md:max-w-4xl mx-auto px-4 md:px-6 pt-5 md:pt-7 space-y-5">
-
-            <!-- HEADER + SEGMENTED MODE CONTROL -->
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <h1 class="text-lg md:text-2xl font-bold tracking-tight text-white truncate">Milestones</h1>
+        <!-- SETTINGS DRAWER / MENU (WITH PASSWORD MENU) -->
+        <div id="settings-drawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="w-full max-w-md lg:max-w-xl rounded-t-3xl sm:rounded-3xl bg-[#1E2126] border border-white/15 p-5 lg:p-6 max-h-[90vh] overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <span class="text-sm lg:text-base font-bold text-white">Settings</span>
+                    <button type="button" onclick="closeSettingsMenu()" class="text-xs text-white/60 hover:text-white px-2 py-1">Close ✕</button>
                 </div>
 
-                <div role="tablist" aria-label="Countdown mode" class="inline-grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#1E2126] border border-white/10 shrink-0">
-                    <button
-                        id="tab-calendar"
-                        role="tab"
-                        aria-selected="true"
-                        type="button"
-                        onclick="switchVaultTab('calendar')"
-                        class="osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white"
-                    >
-                        Calendar
+                <!-- Menu Item: Password -->
+                <button
+                    type="button"
+                    onclick="togglePasswordSubmenu()"
+                    class="w-full p-3.5 rounded-2xl bg-[#121417] border border-blue-500/30 flex items-center justify-between text-left"
+                >
+                    <div>
+                        <div class="text-xs font-bold text-blue-400">Password</div>
+                        <div class="text-[10px] text-white/55">Index & Magazine toggles + password change</div>
+                    </div>
+                    <span id="password-menu-chevron" class="text-xs text-blue-400 font-bold">▾</span>
+                </button>
+
+                <!-- All Password Controls Inside Password Menu -->
+                <div id="password-submenu" class="p-3.5 rounded-2xl bg-[#121417] border border-white/10 space-y-3">
+                    <!-- Index Password Toggle -->
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#1E2126] border border-white/10">
+                        <div>
+                            <div class="text-xs font-semibold text-white">Index Password</div>
+                            <div id="index-lock-label" class="text-[10px] text-blue-400">ON — Required for index</div>
+                        </div>
+                        <button
+                            id="toggle-index-lock-btn"
+                            type="button"
+                            role="switch"
+                            aria-checked="true"
+                            onclick="handleToggleLock('index')"
+                            class="relative w-12 h-7 rounded-full bg-blue-600 transition-colors p-0.5 shrink-0"
+                        >
+                            <span id="toggle-index-lock-knob" class="block w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                        </button>
+                    </div>
+
+                    <!-- Magazine Password Toggle -->
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#1E2126] border border-white/10">
+                        <div>
+                            <div class="text-xs font-semibold text-white">Magazine Password</div>
+                            <div id="magazine-lock-label" class="text-[10px] text-blue-400">ON — Required for magazine</div>
+                        </div>
+                        <button
+                            id="toggle-magazine-lock-btn"
+                            type="button"
+                            role="switch"
+                            aria-checked="true"
+                            onclick="handleToggleLock('magazine')"
+                            class="relative w-12 h-7 rounded-full bg-blue-600 transition-colors p-0.5 shrink-0"
+                        >
+                            <span id="toggle-magazine-lock-knob" class="block w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-white/60">Separate passwords for Index, Magazine, and Admin (default: 123).</p>
+
+                    <div>
+                        <label class="block text-[11px] text-white/70 mb-1">Current Password</label>
+                        <input id="auth-current-key" type="password" data-eye-toggle="true" autocomplete="off" placeholder="Current password" class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-blue-300 mb-1">New Index Password</label>
+                            <input id="auth-new-index" type="password" data-eye-toggle="true" autocomplete="off" placeholder="Index pass" class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-sky-300 mb-1">New Magazine Password</label>
+                            <input id="auth-new-magazine" type="password" data-eye-toggle="true" autocomplete="off" placeholder="Magazine pass" class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] text-emerald-300 mb-1">New Admin Password</label>
+                        <input id="auth-new-admin" type="password" data-eye-toggle="true" autocomplete="off" placeholder="Admin pass" class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs" />
+                    </div>
+
+                    <button type="button" onclick="applyPasswordChanges()" class="w-full h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+                        Update Passwords
                     </button>
-                    <button
-                        id="tab-precision"
-                        role="tab"
-                        aria-selected="false"
-                        type="button"
-                        onclick="switchVaultTab('precision')"
-                        class="osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold text-white/60 hover:text-white"
-                    >
-                        Live Clock
+                    <p id="auth-feedback" class="text-xs hidden"></p>
+
+                    <button type="button" onclick="sessionStorage.removeItem('osd_admin_nav_bypass'); lockRoleSession('admin')" class="w-full h-9 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white/80 transition">
+                        Lock Admin Now
                     </button>
                 </div>
             </div>
-
-            <!-- MOBILE VIEW (< md) -->
-            <section id="mobile-vault-layout" class="md:hidden">
-                <div id="mobile-panel-calendar"></div>
-                <div id="mobile-panel-precision" class="hidden"></div>
-            </section>
-
-            <!-- DESKTOP VIEW (>= md) -->
-            <section id="desktop-vault-layout" class="hidden md:block">
-                <div id="desktop-panel-calendar" class="grid md:grid-cols-2 gap-5"></div>
-                <div id="desktop-panel-precision" class="hidden grid md:grid-cols-2 gap-5"></div>
-            </section>
-
-            <!-- UNOBTRUSIVE CELEBRATION NOTICE (SHOWN ONLY ON MATCHING MILESTONE DATES) -->
-            <div id="today-celebration-banner" class="hidden rounded-2xl bg-[#1E2126]/80 border border-sky-300/25 px-3.5 py-2 text-xs text-sky-200/90 flex items-center justify-between gap-2">
-                <span id="today-celebration-text" class="min-w-0"></span>
-                <span class="text-[10px] font-mono text-sky-300/75 shrink-0">Celebration</span>
-            </div>
-
-        </main>
-
-        <!-- BOTTOM NAVIGATION (same as index) -->
-        <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
-            <div class="max-w-md mx-auto h-16 grid grid-cols-4 items-center text-center text-[11px] font-medium">
-                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
-                    <span>⌂</span><span>Home</span>
-                </a>
-                <a href="emagazine.html" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
-                    <span>📖</span><span>Magazine</span>
-                </a>
-                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
-                    <span>◈</span><span>Stats</span>
-                </a>
-                <span id="mobile-vault-tab" aria-current="page" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold">
-                    <span id="mobile-vault-icon">🔐</span><span>Vault</span>
-                </span>
-            </div>
-        </nav>
-
-    </div>
-
-    <!-- HIDDEN DATE SETTINGS: ADMIN PASSWORD CHECK -->
-    <div id="secret-pass-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">Admin Password</h2>
-                <button type="button" onclick="closeSecretPassword()" aria-label="Close" class="w-7 h-7 rounded-xl bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">✕</button>
-            </div>
-            <form onsubmit="submitSecretPassword(event)" class="space-y-3">
-                <input
-                    id="secret-pass-input"
-                    type="password"
-                    data-eye-toggle="true"
-                    autocomplete="off"
-                    placeholder="Enter admin password"
-                    class="w-full h-11 px-3.5 rounded-xl bg-[#121417] border border-white/15 text-white text-sm focus:outline-none focus:border-blue-500"
-                    required
-                />
-                <p id="secret-pass-err" class="hidden text-xs text-rose-400">Incorrect password. Please try again.</p>
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeSecretPassword()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">Cancel</button>
-                    <button type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">Unlock</button>
-                </div>
-            </form>
         </div>
-    </div>
 
-    <!-- HIDDEN DATE SETTINGS (tap "Vault" in the header 3 times, then admin password) -->
-    <div id="secret-dates-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">Dates</h2>
-                <button type="button" onclick="closeSecretDates()" aria-label="Close" class="w-7 h-7 rounded-xl bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">✕</button>
-            </div>
-
-            <form onsubmit="saveSecretDates(event)" class="space-y-3 text-xs">
-                <div class="space-y-1">
-                    <label for="secret-his-date" class="block text-white/65 text-[11px]">His Birthday</label>
-                    <input id="secret-his-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-                <div class="space-y-1">
-                    <label for="secret-her-date" class="block text-white/65 text-[11px]">Her Birthday</label>
-                    <input id="secret-her-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-                <div class="space-y-1">
-                    <label for="secret-anniv-date" class="block text-white/65 text-[11px]">Our Anniversary</label>
-                    <input id="secret-anniv-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-
-                <p id="secret-dates-status" class="min-h-[1rem] text-[11px] text-white/55"></p>
-
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeSecretDates()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">Cancel</button>
-                    <button id="secret-dates-save" type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">Save</button>
-                </div>
-            </form>
+        <div id="toast" class="hidden fixed top-20 inset-x-4 max-w-md mx-auto z-[60] bg-emerald-500 text-slate-950 text-xs font-bold py-3 px-4 rounded-xl shadow-xl text-center">
+            Saved!
         </div>
+
+        <div class="w-full lg:flex lg:items-start">
+            <!-- DESKTOP LEFT SIDEBAR -->
+            <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 xl:w-72 lg:shrink-0 lg:sticky lg:top-20 lg:min-h-[calc(100vh-5rem)] bg-[#171A1F] border-r border-white/10 p-6">
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-blue-400">Workspace</p>
+                        <p class="text-xs text-white/60 mt-1">Jump directly to any section of Off Script Diaries.</p>
+                    </div>
+                    <nav class="space-y-1.5 text-xs font-semibold">
+                        <a href="#sec-brand" class="block px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-blue-600/20 text-white hover:text-blue-300 transition">Brand & Circular Logo</a>
+                        <a href="#sec-hero" class="block px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-white/75 hover:text-white transition">Section 1 • Hero</a>
+                        <a href="#sec-origin" class="block px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-white/75 hover:text-white transition">Section 2 • Origin</a>
+                        <a href="#sec-stats" class="block px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-white/75 hover:text-white transition">Sections 3 & 4 • Stats & Magazine</a>
+                        <a href="#sec-bucket" class="block px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-white/75 hover:text-white transition">Sections 5 & 6 • Bucket & Notes</a>
+                        <a href="#sec-timeline" class="block px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-white/75 hover:text-white transition">Sections 7–10 • Story & Capsule</a>
+                    </nav>
+                </div>
+
+                <div class="pt-6 border-t border-white/10 space-y-2.5">
+                    <div class="p-3 rounded-xl bg-[#121417] border border-white/10">
+                        <div class="text-[10px] text-white/50">Count Started Date</div>
+                        <div class="text-xs font-bold text-blue-400 mt-0.5">18 June 2025</div>
+                    </div>
+                    <button type="button" onclick="openSettingsMenu()" class="w-full h-10 rounded-xl bg-[#1E2126] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/85 transition">
+                        Security & Passwords
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT AREA -->
+            <main id="sec-brand" class="max-w-md lg:max-w-none lg:flex-1 lg:w-full mx-auto px-4 lg:px-8 pt-4 lg:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+                <!-- BRAND & CIRCULAR LOGO -->
+                <section data-section-card data-section-key="card-brand" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Brand & Circular Logo</h2>
+                    <div data-section-body class="hidden space-y-3 mt-3">
+                        <div class="flex items-center gap-4">
+                            <img id="preview-logo" src="" alt="Preview" class="w-16 h-16 lg:w-20 lg:h-20 rounded-full object-cover aspect-square border-2 border-blue-400 bg-[#121417] shrink-0" />
+                            <div class="flex-1 space-y-2">
+                                <input id="inp-siteName" type="text" placeholder="Website Name" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                                <input id="inp-coupleNames" type="text" placeholder="Names" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-blue-400 mb-1">Google Drive Image Link (Circular Logo)</label>
+                            <input id="inp-logoUrl" type="text" oninput="updateLogoPreview()" placeholder="https://drive.google.com/file/d/..." class="w-full h-11 px-3.5 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <input id="inp-location" type="text" placeholder="Location" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <input id="inp-year" type="text" placeholder="Year" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 1: HERO -->
+                <section id="sec-hero" data-section-card data-section-key="sec-hero" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Section 1 • Hero</h2>
+                    <div data-section-body class="hidden space-y-2.5 mt-2.5">
+                        <input id="inp-hero-eyebrow" type="text" placeholder="Eyebrow" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        <input id="inp-hero-headline" type="text" placeholder="Headline" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        <textarea id="inp-hero-sub" rows="2" placeholder="Subheadline" class="w-full p-3 rounded-xl bg-[#121417] border border-white/10 text-xs"></textarea>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <input id="inp-hero-cta" type="text" placeholder="Button Text" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <input id="inp-hero-bg" type="text" placeholder="Hero Image / Drive Link" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: ORIGIN -->
+                <section id="sec-origin" data-section-card data-section-key="sec-origin" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Section 2 • Origin</h2>
+                    <div data-section-body class="hidden space-y-3 mt-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <input id="inp-origin-title" type="text" placeholder="Title" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <input id="inp-origin-date" type="text" placeholder="Date" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        </div>
+
+                        <!-- STORY BOXES WITH FIXED + BUTTON HEADER (EACH HAS HEADING/SUBHEADING TOGGLE & TALL DESCRIPTION) -->
+                        <div class="space-y-3 pt-1">
+                            <div class="sticky top-16 z-30 bg-[#1E2126]/95 backdrop-blur py-2 px-1 -mx-1 border-b border-white/10 flex items-center justify-between">
+                                <span class="text-xs font-bold text-blue-400">Story Boxes</span>
+                                <button
+                                    type="button"
+                                    onclick="addOriginStoryBox()"
+                                    aria-label="Add Story Box"
+                                    title="Add Story Box"
+                                    class="w-8 h-8 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-base font-bold flex items-center justify-center transition shrink-0"
+                                >
+                                    +
+                                </button>
+                            </div>
+                            <div id="admin-origin-story-boxes" class="space-y-3"></div>
+                        </div>
+
+                        <input id="inp-origin-quote" type="text" placeholder="Quote" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        <input id="inp-origin-img" type="text" placeholder="Photo / Drive Link" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                    </div>
+                </section>
+
+                <!-- SECTIONS 3 & 4 -->
+                <section id="sec-stats" data-section-card data-section-key="sec-stats" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Sections 3 & 4 • Stats & Magazine</h2>
+                    <div data-section-body class="hidden space-y-2.5 mt-2.5">
+                        <div class="p-2.5 rounded-xl bg-[#121417] border border-white/10 flex items-center justify-between gap-2">
+                            <div class="text-[11px] text-white/60">Count Started Date 🔒</div>
+                            <div class="text-xs font-bold text-blue-400">18 June 2025 (18, 6, 2025)</div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="p-2.5 rounded-xl bg-[#121417] border border-white/10">
+                                <span class="block text-[10px] text-white/50">Cities Auto</span>
+                                <span id="auto-stat-cities" class="text-sm font-bold text-blue-400 mt-0.5 block">0</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-[#121417] border border-white/10">
+                                <span class="block text-[10px] text-white/50">Countries Auto</span>
+                                <span id="auto-stat-countries" class="text-sm font-bold text-blue-400 mt-0.5 block">0</span>
+                            </div>
+                            <input id="inp-stat-calls" type="text" placeholder="Late Calls" class="h-full min-h-[46px] px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <a href="citiesexploredadmin.html" class="h-10 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-400/40 text-blue-300 text-xs font-semibold flex items-center justify-center transition">Cities Admin 🇮🇳</a>
+                            <a href="countriesexploredadmin.html" class="h-10 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-400/40 text-blue-300 text-xs font-semibold flex items-center justify-center transition">Countries Admin 🌍</a>
+                        </div>
+                        <input id="inp-mag-heading" type="text" placeholder="Magazine Heading" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                        <input id="inp-mag-desc" type="text" placeholder="Magazine Subtitle" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                    </div>
+                </section>
+
+                <!-- SECTIONS 5 & 6 -->
+                <section id="sec-bucket" data-section-card data-section-key="sec-bucket" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Sections 5 & 6 • Bucket List & Notes</h2>
+                    <div data-section-body class="hidden space-y-3 mt-3">
+                        <div id="admin-bucket-editor" class="space-y-2"></div>
+                        <button type="button" onclick="addBucketItem()" class="text-xs text-blue-400 font-semibold">+ Add Bucket Item</button>
+                        <div class="space-y-2 pt-2 border-t border-white/10">
+                            <input id="inp-pov1-name" type="text" placeholder="Note 1 Label" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <textarea id="inp-pov1-note" rows="2" class="w-full p-3 rounded-xl bg-[#121417] border border-white/10 text-xs"></textarea>
+                            <input id="inp-pov2-name" type="text" placeholder="Note 2 Label" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <textarea id="inp-pov2-note" rows="2" class="w-full p-3 rounded-xl bg-[#121417] border border-white/10 text-xs"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTIONS 7, 8, 9 & 10 -->
+                <section id="sec-timeline" data-section-card data-section-key="sec-timeline" class="lg:col-span-6 p-4 lg:p-6 rounded-2xl bg-[#1E2126] border border-white/10">
+                    <h2 onclick="openSectionAsPage(this.parentElement)" class="text-sm lg:text-base font-bold text-white cursor-pointer select-none">Sections 7–10 • Timeline, Music, Vault, Next Stop</h2>
+                    <div data-section-body class="hidden space-y-3 mt-3">
+                        <div id="admin-milestones-editor" class="space-y-2 lg:grid lg:grid-cols-2 lg:gap-2 lg:space-y-0"></div>
+                        <div class="pt-2 border-t border-white/10 space-y-2">
+                            <input id="inp-sound-title" type="text" placeholder="Playlist Title" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <input id="inp-sound-note" type="text" placeholder="Playlist Note" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <div id="admin-tracks-editor" class="space-y-2"></div>
+                        </div>
+                        <div class="pt-2 border-t border-white/10 space-y-2">
+                            <div id="admin-notes-editor" class="space-y-2 lg:grid lg:grid-cols-2 lg:gap-2 lg:space-y-0"></div>
+                        </div>
+                        <div class="pt-2 border-t border-white/10 space-y-2">
+                            <input id="inp-cap-head" type="text" placeholder="Next Stop Heading" class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                                <input id="inp-cap-dest" type="text" placeholder="Destination" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                                <input id="inp-cap-msg" type="text" placeholder="Footer Message" class="h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-xs" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
     </div>
 
-    <!-- FIREBASE (compat SDK) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- SEPARATE PAGE VIEW FOR SELECTED SECTION -->
+    <div id="section-page-overlay" class="hidden fixed inset-0 z-50 bg-[#121417] overflow-y-auto pb-24 lg:pb-10">
+        <header class="sticky top-0 z-40 w-full bg-[#121417]/95 backdrop-blur border-b border-white/10">
+            <div class="max-w-3xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <h2 id="section-page-title" class="text-sm lg:text-base font-bold text-white truncate"></h2>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="saveAllChanges()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg shadow-blue-950/40 transition">Save</button>
+                    <button type="button" onclick="closeSectionPage()" aria-label="Close Section" title="Close" class="w-9 h-9 rounded-xl bg-[#1E2126] border border-white/15 flex items-center justify-center text-white/85 hover:text-rose-400 text-xs font-bold transition shrink-0">
+                        ✕
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div id="section-page-content" class="max-w-3xl mx-auto px-4 lg:px-8 pt-6"></div>
+    </div>
+
+    <script>
+        const OSD_ACTIVE_SECTION_KEY = 'osd_admin_active_section_key';
+        let activeSectionCard = null;
+        let activeSectionBody = null;
+        let activeSectionHomeParent = null;
+        let activeSectionHomeNextSibling = null;
+        let sectionHistoryPushed = false;
+        let ignoreNextPopstate = false;
+        let restoredSectionOnLoad = false;
+
+        function getSectionKey(sectionEl) {
+            if (!sectionEl) return '';
+            return sectionEl.getAttribute('data-section-key') || sectionEl.id || '';
+        }
+
+        function openSectionAsPage(sectionEl, options = {}) {
+            if (!sectionEl) return;
+            const pushHist = options.pushHistory !== false;
+            const body = sectionEl.querySelector('[data-section-body]');
+            const heading = sectionEl.querySelector('h2');
+            const overlay = document.getElementById('section-page-overlay');
+            const titleEl = document.getElementById('section-page-title');
+            const contentEl = document.getElementById('section-page-content');
+            if (!body || !overlay || !contentEl) return;
+
+            if (activeSectionCard && activeSectionBody) {
+                closeSectionPage(false, { clearStorage: false });
+            }
+
+            activeSectionCard = sectionEl;
+            activeSectionBody = body;
+            activeSectionHomeParent = body.parentElement;
+            activeSectionHomeNextSibling = body.nextSibling;
+
+            const key = getSectionKey(sectionEl);
+            if (key) {
+                sessionStorage.setItem(OSD_ACTIVE_SECTION_KEY, key);
+            }
+
+            if (titleEl && heading) {
+                titleEl.textContent = heading.textContent;
+            }
+
+            body.classList.remove('hidden');
+            contentEl.innerHTML = '';
+            contentEl.appendChild(body);
+            overlay.classList.remove('hidden');
+            if (options.resetScroll !== false) {
+                overlay.scrollTop = 0;
+            }
+
+            if (pushHist && !sectionHistoryPushed) {
+                history.pushState({ osdSectionPage: true }, '');
+                sectionHistoryPushed = true;
+            }
+        }
+
+        function closeSectionPage(syncHistory = true, options = {}) {
+            const overlay = document.getElementById('section-page-overlay');
+            if (activeSectionBody && activeSectionHomeParent) {
+                activeSectionBody.classList.add('hidden');
+                if (activeSectionHomeNextSibling && activeSectionHomeNextSibling.parentNode === activeSectionHomeParent) {
+                    activeSectionHomeParent.insertBefore(activeSectionBody, activeSectionHomeNextSibling);
+                } else {
+                    activeSectionHomeParent.appendChild(activeSectionBody);
+                }
+            }
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+            activeSectionCard = null;
+            activeSectionBody = null;
+            activeSectionHomeParent = null;
+            activeSectionHomeNextSibling = null;
+
+            if (options.clearStorage !== false) {
+                sessionStorage.removeItem(OSD_ACTIVE_SECTION_KEY);
+            }
+
+            if (syncHistory && sectionHistoryPushed) {
+                sectionHistoryPushed = false;
+                ignoreNextPopstate = true;
+                history.back();
+            } else {
+                sectionHistoryPushed = false;
+            }
+        }
+
+        function restoreOpenedSectionAfterLoad() {
+            if (restoredSectionOnLoad) return;
+            restoredSectionOnLoad = true;
+            const savedKey = sessionStorage.getItem(OSD_ACTIVE_SECTION_KEY);
+            if (!savedKey) return;
+            const targetCard = document.querySelector(`[data-section-key="${savedKey}"]`) || document.getElementById(savedKey);
+            if (targetCard) {
+                openSectionAsPage(targetCard, { pushHistory: false, resetScroll: true });
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            if (ignoreNextPopstate) {
+                ignoreNextPopstate = false;
+                return;
+            }
+            if (activeSectionCard || sectionHistoryPushed) {
+                sectionHistoryPushed = false;
+                closeSectionPage(false);
+            }
+        });
+
+        window.openSectionAsPage = openSectionAsPage;
+        window.closeSectionPage = closeSectionPage;
+        window.restoreOpenedSectionAfterLoad = restoreOpenedSectionAfterLoad;
+    </script>
 
     <script src="js/store.js"></script>
-    <script>
-        const OSD_FROM_INDEX_KEY = "osd_came_from_index";
-        const VAULT_DATES_KEY = "osd_vault_milestone_dates_v1";
-        const VAULT_TAB_KEY = "osd_vault_active_tab_v1";
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        const DEFAULT_MILESTONES = {
-            sharan: {
-                id: "sharan",
-                title: "His Birthday",
-                originYear: 2003,
-                month: 12,
-                day: 12,
-                cover: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=75"
-            },
-            her: {
-                id: "her",
-                title: "Her Birthday",
-                originYear: 2001,
-                month: 8,
-                day: 6,
-                cover: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=75"
-            },
-            anniversary: {
-                id: "anniversary",
-                title: "Our Anniversary",
-                originYear: 2025,
-                month: 6,
-                day: 18,
-                cover: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80"
-            }
+        const firebaseConfig = {
+            apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
+            authDomain: "offscript-3cf92.firebaseapp.com",
+            databaseURL: "https://offscript-3cf92-default-rtdb.firebaseio.com",
+            projectId: "offscript-3cf92",
+            storageBucket: "offscript-3cf92.firebasestorage.app",
+            messagingSenderId: "887672343934",
+            appId: "1:887672343934:web:c457cea9a21b696b60f72f",
+            measurementId: "G-ZDWB2367X1"
         };
 
-        function configureReverseOrbit({ orbitSec = 3.2 } = {}) {
-            const safeSec = Math.max(0.2, Number(orbitSec) || 3.2);
-            document.documentElement.style.setProperty("--streamer-orbit-duration", `${safeSec}s`);
+        const app = initializeApp(firebaseConfig);
+        const rtdb = getDatabase(app, firebaseConfig.databaseURL);
+
+        // Fixed count start date: 18 June 2025 (18, 6, 2025) — locked, never stored or editable in Firebase
+        const FIXED_COUNT_START_YEAR = 2025;
+        const FIXED_COUNT_START_MONTH = 6;
+        const FIXED_COUNT_START_DAY = 18;
+        const FIXED_TOGETHER_START_MS = new Date(
+            FIXED_COUNT_START_YEAR,
+            FIXED_COUNT_START_MONTH - 1,
+            FIXED_COUNT_START_DAY,
+            0, 0, 0, 0
+        ).getTime();
+
+        // Isolated nodes in Firebase RTDB so existing magazineFolders, magazineItems, magazineRecentlyDeleted are never touched
+        const siteDataRef = ref(rtdb, "siteContent");
+        const authConfigRef = ref(rtdb, "siteAuthConfig");
+        const citiesDataRef = ref(rtdb, "citiesData");
+        const countriesDataRef = ref(rtdb, "countriesData");
+
+        let currentData = null;
+        let firebaseAuthConfig = null;
+        let autoCitiesCount = 0;
+        let autoCountriesCount = 0;
+        let hasLoadedAdminFromFirebase = false;
+        let lockEnforcedOnce = false;
+        const statusEl = document.getElementById('admin-db-status');
+
+        function countItemsInFoldersNode(raw) {
+            if (!raw || typeof raw !== "object") return 0;
+            const folderList = Array.isArray(raw) ? raw : Object.values(raw);
+            return folderList.reduce((sum, folder) => {
+                if (!folder || typeof folder !== "object" || !folder.items) return sum;
+                const itemsList = Array.isArray(folder.items)
+                    ? folder.items
+                    : (typeof folder.items === "object" ? Object.values(folder.items) : []);
+                return sum + itemsList.filter(Boolean).length;
+            }, 0);
         }
 
-        function hasCameFromIndex() {
-            if (sessionStorage.getItem(OSD_FROM_INDEX_KEY) === "1") {
-                return true;
-            }
-            try {
-                if (document.referrer) {
-                    const refUrl = new URL(document.referrer);
-                    const sameOrigin = refUrl.origin === window.location.origin;
-                    const path = refUrl.pathname.toLowerCase();
-                    if (sameOrigin && (path.endsWith("/index.html") || path.endsWith("/") || path === "")) {
-                        sessionStorage.setItem(OSD_FROM_INDEX_KEY, "1");
-                        return true;
-                    }
-                }
-            } catch {}
-            return false;
+        function syncAutoCountLabels() {
+            const cEl = document.getElementById('auto-stat-cities');
+            const nEl = document.getElementById('auto-stat-countries');
+            if (cEl) cEl.textContent = String(autoCitiesCount);
+            if (nEl) nEl.textContent = String(autoCountriesCount);
         }
 
-        const isAllowedFromIndex = hasCameFromIndex();
+        function revealAdminAfterFirebaseLoad() {
+            if (hasLoadedAdminFromFirebase) return;
+            hasLoadedAdminFromFirebase = true;
 
-        if (!isAllowedFromIndex) {
-            document.addEventListener("DOMContentLoaded", () => {
-                const preloader = document.getElementById("osd-preloader");
-                const shell = document.getElementById("app-shell");
-                const blockEl = document.getElementById("osd-direct-access-block");
-                if (preloader) preloader.remove();
-                if (shell) shell.remove();
-                document.body.classList.remove("overflow-hidden");
-                if (blockEl) blockEl.classList.remove("hidden");
-            });
-        }
+            const preloader = document.getElementById('osd-admin-preloader');
+            const shell = document.getElementById('osd-admin-shell');
 
-        function pluralize(count, singular, plural) {
-            return Math.abs(Number(count)) === 1 ? singular : plural;
-        }
-
-        function formatCompactCalendar(months, weeks, days) {
-            const parts = [];
-            if (months > 0) parts.push(`${months} ${pluralize(months, "month", "months")}`);
-            if (weeks > 0) parts.push(`${weeks} ${pluralize(weeks, "wk", "wks")}`);
-            if (days > 0 || parts.length === 0) parts.push(`${days} ${pluralize(days, "day", "days")}`);
-            return parts.join(" ");
-        }
-
-        function formatCompactPrecision(days, hours, minutes, seconds) {
-            const dPart = days > 0 ? `${days} ${pluralize(days, "day", "days")} ` : "";
-            return `${dPart}${hours}:${minutes}:${seconds}`;
-        }
-
-        function todayCardSurfaceClass(isToday) {
-            return isToday ? "osd-today-shine" : "osd-bento";
-        }
-
-        function todayMessage(milestone) {
-            if (milestone.id === "sharan") return "Many more happy returns of the day Sharan";
-            if (milestone.id === "her") return "Many more happy returns of the day Jemi";
-            return "Happy anniversary";
-        }
-
-        let milestones = loadMilestones();
-        let activeTab = loadActiveTab();
-        let vaultRevealed = false;
-        let lastAnnouncedSpecialKey = "";
-        let celebrationBuilt = false;
-        let lastRenderSnapshot = "";
-
-        const domRefs = {
-            celebrationLayer: document.getElementById("osd-celebration-layer"),
-            mobileIcon: document.getElementById("mobile-vault-icon"),
-            mobileTab: document.getElementById("mobile-vault-tab"),
-            mobileIndicator: document.getElementById("mobile-vault-indicator"),
-            desktopIcon: document.getElementById("desktop-vault-icon"),
-            desktopTab: document.getElementById("desktop-vault-tab"),
-            desktopDot: document.getElementById("desktop-today-dot"),
-            todayBanner: document.getElementById("today-celebration-banner"),
-            todayBannerText: document.getElementById("today-celebration-text"),
-            mCal: document.getElementById("mobile-panel-calendar"),
-            mPre: document.getElementById("mobile-panel-precision"),
-            dCal: document.getElementById("desktop-panel-calendar"),
-            dPre: document.getElementById("desktop-panel-precision"),
-            tabCal: document.getElementById("tab-calendar"),
-            tabPre: document.getElementById("tab-precision")
-        };
-
-        function loadMilestones() {
-            try {
-                localStorage.removeItem(VAULT_DATES_KEY);
-            } catch {}
-            return structuredClone(DEFAULT_MILESTONES);
-        }
-
-        function loadActiveTab() {
-            try {
-                const saved = sessionStorage.getItem(VAULT_TAB_KEY);
-                return saved === "precision" ? "precision" : "calendar";
-            } catch {
-                return "calendar";
-            }
-        }
-
-        function clampDayToMonth(year, month, day) {
-            const daysInMonth = new Date(year, month, 0).getDate();
-            return Math.min(day, daysInMonth);
-        }
-
-        function isSameCalendarDay(a, b) {
-            return a.getFullYear() === b.getFullYear()
-                && a.getMonth() === b.getMonth()
-                && a.getDate() === b.getDate();
-        }
-
-        function isMilestoneToday(milestone, now = new Date()) {
-            const year = now.getFullYear();
-            const clampedDay = clampDayToMonth(year, milestone.month, milestone.day);
-            return now.getMonth() === (milestone.month - 1) && now.getDate() === clampedDay;
-        }
-
-        function getNextOccurrence(month, day, now = new Date()) {
-            const year = now.getFullYear();
-            const clampedThisYear = clampDayToMonth(year, month, day);
-            const endOfThisYearDay = new Date(year, month - 1, clampedThisYear, 23, 59, 59, 999);
-
-            if (now.getTime() <= endOfThisYearDay.getTime()) {
-                return new Date(year, month - 1, clampedThisYear, 0, 0, 0, 0);
-            }
-
-            const nextYear = year + 1;
-            const clampedNextYear = clampDayToMonth(nextYear, month, day);
-            return new Date(nextYear, month - 1, clampedNextYear, 0, 0, 0, 0);
-        }
-
-        function computeCalendarBreakdown(now, target) {
-            if (isSameCalendarDay(now, target) || target.getTime() <= now.getTime()) {
-                return { months: 0, weeks: 0, days: 0 };
-            }
-
-            let months = 0;
-            let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
-
-            while (true) {
-                const nextMonthDate = new Date(
-                    cursor.getFullYear(),
-                    cursor.getMonth() + 1,
-                    clampDayToMonth(cursor.getFullYear(), cursor.getMonth() + 2, now.getDate()),
-                    now.getHours(),
-                    now.getMinutes(),
-                    now.getSeconds()
-                );
-                if (nextMonthDate.getTime() <= target.getTime()) {
-                    months += 1;
-                    cursor = nextMonthDate;
-                } else {
-                    break;
-                }
-            }
-
-            const remainingMs = Math.max(0, target.getTime() - cursor.getTime());
-            const totalRemainingDays = Math.floor(remainingMs / 86400000);
-            const weeks = Math.floor(totalRemainingDays / 7);
-            const days = totalRemainingDays % 7;
-
-            return { months, weeks, days };
-        }
-
-        function computePrecisionBreakdown(now, target) {
-            if (isSameCalendarDay(now, target) || target.getTime() <= now.getTime()) {
-                return { days: 0, hours: "00", minutes: "00", seconds: "00" };
-            }
-
-            const diffMs = Math.max(0, target.getTime() - now.getTime());
-            const totalSeconds = Math.floor(diffMs / 1000);
-            const days = Math.floor(totalSeconds / 86400);
-            const remAfterDays = totalSeconds % 86400;
-            const hours = Math.floor(remAfterDays / 3600);
-            const minutes = Math.floor((remAfterDays % 3600) / 60);
-            const seconds = remAfterDays % 60;
-
-            const pad2 = (n) => String(n).padStart(2, "0");
-            return {
-                days,
-                hours: pad2(hours),
-                minutes: pad2(minutes),
-                seconds: pad2(seconds)
-            };
-        }
-
-        function formatShortDate(dateObj) {
-            return dateObj.toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short"
-            });
-        }
-
-        function ensureCelebrationParticles() {
-            if (celebrationBuilt || !domRefs.celebrationLayer) return;
-            celebrationBuilt = true;
-
-            const frag = document.createDocumentFragment();
-            const bottlePositions = [12, 34, 66, 88];
-            bottlePositions.forEach((leftPct, i) => {
-                const bottle = document.createElement("span");
-                bottle.className = "osd-champagne-piece";
-                bottle.textContent = "🍾";
-                bottle.style.left = `${leftPct}%`;
-                bottle.style.setProperty("--drift-x", `${i % 2 === 0 ? 14 : -14}px`);
-                bottle.style.setProperty("--dur", `${5.2 + (i % 2) * 1.1}s`);
-                bottle.style.setProperty("--delay", `${i * 1.15}s`);
-                frag.appendChild(bottle);
-            });
-
-            const paperColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
-            for (let i = 0; i < 14; i++) {
-                const paper = document.createElement("span");
-                paper.className = "osd-horn-paper";
-                paper.style.setProperty("--start-y", `${18 + ((i * 5) % 52)}%`);
-                paper.style.setProperty("--start-x", "-24px");
-                paper.style.setProperty("--stream-x", `${112 + ((i * 3) % 14)}vw`);
-                paper.style.setProperty("--stream-y", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5)}vh`);
-                paper.style.setProperty("--spin-deg", `${180 + (i * 45)}deg`);
-                paper.style.setProperty("--w", `${8 + (i % 3) * 3}px`);
-                paper.style.setProperty("--h", `${4 + (i % 2) * 2}px`);
-                paper.style.setProperty("--paper-color", paperColors[i % paperColors.length]);
-                paper.style.setProperty("--dur", `${3.2 + (i % 4) * 0.55}s`);
-                paper.style.setProperty("--delay", `${(i * 0.35) % 3.2}s`);
-                frag.appendChild(paper);
-            }
-
-            domRefs.celebrationLayer.appendChild(frag);
-        }
-
-        function announceSpecialDay(activeMilestones, now) {
-            if (!activeMilestones.length) return;
-            const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}:${activeMilestones.map((m) => m.id).join(",")}`;
-            if (key === lastAnnouncedSpecialKey) return;
-            lastAnnouncedSpecialKey = key;
-
-            const names = activeMilestones.map((m) => todayMessage(m)).join(" & ");
-            if ("Notification" in window && Notification.permission === "granted") {
-                try {
-                    new Notification(names, { icon: "OSD.jpg" });
-                } catch {}
-            } else if ("Notification" in window && Notification.permission === "default") {
-                Notification.requestPermission().then((p) => {
-                    if (p === "granted") {
-                        try {
-                            new Notification(names, { icon: "OSD.jpg" });
-                        } catch {}
-                    }
-                }).catch(() => {});
-            }
-        }
-
-        function syncNavAndCelebration(activeMilestones, now) {
-            const isCelebrating = activeMilestones.length > 0;
-            if (isCelebrating) {
-                ensureCelebrationParticles();
-                announceSpecialDay(activeMilestones, now);
-            }
-
-            if (domRefs.celebrationLayer) {
-                domRefs.celebrationLayer.classList.toggle("hidden", !isCelebrating);
-            }
-            if (domRefs.todayBanner) {
-                domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
-                if (isCelebrating && domRefs.todayBannerText) {
-                    domRefs.todayBannerText.textContent = activeMilestones.map((m) => todayMessage(m)).join(" & ");
-                }
-            }
-            if (domRefs.desktopDot) {
-                domRefs.desktopDot.classList.toggle("hidden", !isCelebrating);
-            }
-            if (domRefs.mobileTab) {
-                domRefs.mobileTab.className = isCelebrating
-                    ? "text-sky-300 flex flex-col items-center gap-0.5 font-semibold"
-                    : "text-blue-400 flex flex-col items-center gap-0.5 font-semibold";
-            }
-            if (domRefs.mobileIndicator) {
-                domRefs.mobileIndicator.className = isCelebrating
-                    ? "w-6 h-0.5 rounded-full bg-sky-300 mt-0.5"
-                    : "w-5 h-0.5 rounded-full bg-blue-400 mt-0.5";
-            }
-            if (domRefs.desktopTab) {
-                domRefs.desktopTab.className = isCelebrating
-                    ? "osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-semibold text-sky-200 bg-blue-500/20 border border-sky-300/45 inline-flex items-center gap-1.5"
-                    : "osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-semibold text-blue-400 bg-blue-500/15 border border-blue-400/30 inline-flex items-center gap-1.5";
-            }
-        }
-
-        function renderCalendar(now) {
-            const twins = [milestones.sharan, milestones.her];
-            const anniv = milestones.anniversary;
-
-            const mTwins = twins.map((m) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const shortText = isToday
-                    ? todayMessage(m)
-                    : formatCompactCalendar(months, weeks, days);
-
-                return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
-                        <div class="relative h-12 w-full bg-[#121417]">
-                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="p-3 space-y-1">
-                            <div class="text-xs font-bold text-white truncate">${m.title}</div>
-                            <div class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${shortText}</div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            const aToday = isMilestoneToday(anniv, now);
-            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const aCal = computeCalendarBreakdown(now, aTarget);
-            const aShort = aToday
-                ? todayMessage(anniv)
-                : formatCompactCalendar(aCal.months, aCal.weeks, aCal.days);
-
-            const mAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
-                    <div class="relative h-24 w-full bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
-                        <div class="absolute inset-x-4 bottom-2 flex items-baseline justify-between gap-2">
-                            <h2 class="text-sm font-bold text-white">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/75">${formatShortDate(aTarget)}</span>
-                        </div>
-                    </div>
-                    <div class="p-4 flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</span>
-                        <div class="flex items-center gap-1.5 text-center">
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "month", "months")}</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aCal.weeks}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.weeks, "wk", "wks")}</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-blue-400 tabular-nums">${aCal.days}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            if (domRefs.mCal) {
-                domRefs.mCal.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
-            }
-
-            const dTwins = twins.map((m) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const { months, weeks, days } = computeCalendarBreakdown(now, target);
-                const shortText = isToday
-                    ? todayMessage(m)
-                    : formatCompactCalendar(months, weeks, days);
-
-                return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
-                        <div class="relative h-16 w-full bg-[#121417]">
-                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-2 right-3 text-xs font-mono text-white/75">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="p-4 flex items-center justify-between gap-2">
-                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">${shortText}</span>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            const dAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
-                    <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
-                    </div>
-                    <div class="sm:col-span-8 p-5 flex items-center justify-between gap-4">
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                                <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                            </div>
-                            <p class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0 text-center">
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "month", "months")}</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aCal.weeks}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.weeks, "wk", "wks")}</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-blue-400 tabular-nums">${aCal.days}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            if (domRefs.dCal) {
-                domRefs.dCal.innerHTML = `${dTwins}${dAnniv}`;
-            }
-        }
-
-        function renderPrecision(now) {
-            const twins = [milestones.sharan, milestones.her];
-            const anniv = milestones.anniversary;
-
-            // One box per unit: days / hrs / min / sec (seconds highlighted)
-            const clockBoxes = (pre, size) => {
-                const units = [
-                    { value: pre.days, label: pluralize(pre.days, "day", "days") },
-                    { value: pre.hours, label: "hrs" },
-                    { value: pre.minutes, label: "min" },
-                    { value: pre.seconds, label: "sec", accent: true }
-                ];
-                const box = {
-                    sm: { wrap: "grid grid-cols-4 gap-1 w-full", cell: "py-1 rounded-lg", num: "text-[11px]" },
-                    md: { wrap: "grid grid-cols-4 gap-1.5 w-full", cell: "py-1.5 rounded-xl", num: "text-sm" },
-                    lg: { wrap: "grid grid-cols-4 gap-2 w-full sm:w-auto", cell: "px-3 py-2 rounded-xl", num: "text-base" }
-                }[size];
-                return `
-                    <div class="${box.wrap} text-center">
-                        ${units.map((u) => `
-                            <div class="${box.cell} bg-[#121417]/90 border border-white/[0.06] min-w-0">
-                                <div class="${box.num} font-bold ${u.accent ? "text-blue-400" : "text-white"} tabular-nums">${u.value}</div>
-                                <div class="text-[9px] text-white/50">${u.label}</div>
-                            </div>
-                        `).join("")}
-                    </div>
-                `;
-            };
-
-            const mTwins = twins.map((m) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const pre = computePrecisionBreakdown(now, target);
-
-                return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
-                        <div class="relative h-12 w-full bg-[#121417]">
-                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="p-3 space-y-2">
-                            <div class="text-xs font-bold text-white truncate">${m.title}</div>
-                            ${isToday
-                                ? `<div class="text-xs font-semibold text-sky-200">${todayMessage(m)}</div>`
-                                : clockBoxes(pre, "sm")}
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            const aToday = isMilestoneToday(anniv, now);
-            const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
-            const aPre = computePrecisionBreakdown(now, aTarget);
-
-            const mAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
-                    <div class="relative h-24 w-full bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
-                        <div class="absolute inset-x-4 bottom-2 flex items-baseline justify-between gap-2">
-                            <h2 class="text-sm font-bold text-white">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/75">${formatShortDate(aTarget)}</span>
-                        </div>
-                    </div>
-                    <div class="p-4">
-                        ${aToday
-                            ? `<span class="text-sm font-semibold text-sky-200">${todayMessage(anniv)}</span>`
-                            : clockBoxes(aPre, "md")}
-                    </div>
-                </div>
-            `;
-
-            if (domRefs.mPre) {
-                domRefs.mPre.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${mTwins}</div>${mAnniv}`;
-            }
-
-            const dTwins = twins.map((m) => {
-                const isToday = isMilestoneToday(m, now);
-                const target = getNextOccurrence(m.month, m.day, now);
-                const pre = computePrecisionBreakdown(now, target);
-
-                return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
-                        <div class="relative h-16 w-full bg-[#121417]">
-                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
-                            <span class="absolute top-2 right-3 text-xs font-mono text-white/75">${formatShortDate(target)}</span>
-                        </div>
-                        <div class="p-4 space-y-3">
-                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            ${isToday
-                                ? `<div class="text-sm font-semibold text-sky-200">${todayMessage(m)}</div>`
-                                : clockBoxes(pre, "md")}
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            const dAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
-                    <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
-                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
-                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
-                    </div>
-                    <div class="sm:col-span-8 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                        </div>
-                        ${aToday
-                            ? `<p class="text-sm font-semibold text-sky-200">${todayMessage(anniv)}</p>`
-                            : clockBoxes(aPre, "lg")}
-                    </div>
-                </div>
-            `;
-
-            if (domRefs.dPre) {
-                domRefs.dPre.innerHTML = `${dTwins}${dAnniv}`;
-            }
-        }
-
-        function renderCountdowns() {
-            const now = new Date();
-            const order = [milestones.sharan, milestones.her, milestones.anniversary];
-            const activeSpecials = order.filter((m) => isMilestoneToday(m, now));
-
-            syncNavAndCelebration(activeSpecials, now);
-
-            const snapshot = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}|${JSON.stringify(milestones)}|${activeTab}`;
-            if (snapshot === lastRenderSnapshot) return;
-            lastRenderSnapshot = snapshot;
-
-            renderCalendar(now);
-            renderPrecision(now);
-        }
-
-        function applyTabVisuals() {
-            const isCal = activeTab === "calendar";
-
-            if (domRefs.tabCal) {
-                domRefs.tabCal.setAttribute("aria-selected", String(isCal));
-                domRefs.tabCal.className = isCal
-                    ? "osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white"
-                    : "osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold text-white/60 hover:text-white";
-            }
-            if (domRefs.tabPre) {
-                domRefs.tabPre.setAttribute("aria-selected", String(!isCal));
-                domRefs.tabPre.className = !isCal
-                    ? "osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white"
-                    : "osd-nav-item px-3.5 md:px-4 py-1.5 rounded-xl text-xs font-semibold text-white/60 hover:text-white";
-            }
-
-            if (domRefs.mCal) domRefs.mCal.classList.toggle("hidden", !isCal);
-            if (domRefs.dCal) domRefs.dCal.classList.toggle("hidden", !isCal);
-            if (domRefs.mPre) domRefs.mPre.classList.toggle("hidden", isCal);
-            if (domRefs.dPre) domRefs.dPre.classList.toggle("hidden", isCal);
-        }
-
-        function switchVaultTab(tabName) {
-            activeTab = tabName === "precision" ? "precision" : "calendar";
-            try {
-                sessionStorage.setItem(VAULT_TAB_KEY, activeTab);
-            } catch {}
-            applyTabVisuals();
-            renderCountdowns();
-        }
-
-        function revealVaultShell() {
-            if (vaultRevealed) return;
-            vaultRevealed = true;
-            const loader = document.getElementById("osd-preloader");
-            const shell = document.getElementById("app-shell");
-            document.body.classList.remove("overflow-hidden");
+            document.body.classList.remove('overflow-hidden');
             if (shell) {
-                shell.classList.remove("opacity-0", "pointer-events-none");
-                shell.classList.add("opacity-100");
+                shell.classList.remove('opacity-0', 'pointer-events-none');
+                shell.classList.add('opacity-100');
             }
-            if (loader) {
-                loader.classList.add("opacity-0", "pointer-events-none");
-                setTimeout(() => loader.remove(), 520);
+            if (preloader) {
+                preloader.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => preloader.remove(), 520);
             }
         }
 
-        window.switchVaultTab = switchVaultTab;
-        window.configureReverseOrbit = configureReverseOrbit;
-
-        if (isAllowedFromIndex) {
-            window.addEventListener("DOMContentLoaded", () => {
-                configureReverseOrbit({ orbitSec: 3.2 });
-                applyTabVisuals();
-                renderCountdowns();
-                setInterval(renderCountdowns, 1000);
-                requestAnimationFrame(() => setTimeout(revealVaultShell, 180));
-            });
+        function setAdminDbStatus(text, isError = false) {
+            if (!statusEl) return;
+            statusEl.textContent = text;
+            statusEl.className = isError
+                ? 'text-[10px] lg:text-xs text-rose-400 truncate'
+                : 'text-[10px] lg:text-xs text-blue-400 truncate';
         }
-    </script>
 
-    <!-- STREAMER GLOW PHASE-LOCK: keeps the orbit looping without restarting when cards re-render every second -->
-    <script>
-        (() => {
-            const getOrbitDuration = () =>
-                parseFloat(getComputedStyle(document.documentElement)
-                    .getPropertyValue("--streamer-orbit-duration")) || 3.2;
+        function showToast(msg = 'Saved to Firebase!') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2000);
+        }
 
-            const syncOrbit = (el) => {
-                const dur = getOrbitDuration();
-                const phase = ((performance.now() / 1000) % dur).toFixed(3);
-                el.style.setProperty("--osd-orbit-delay", `-${phase}s`);
-            };
-
-            const scanForShine = (node) => {
-                if (!node || node.nodeType !== 1) return;
-                if (node.classList.contains("osd-today-shine")) syncOrbit(node);
-                node.querySelectorAll(".osd-today-shine").forEach(syncOrbit);
-            };
-
-            new MutationObserver((mutations) => {
-                mutations.forEach((m) => {
-                    m.addedNodes.forEach(scanForShine);
-                    if (m.type === "attributes") scanForShine(m.target);
-                });
-            }).observe(document.documentElement, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ["class"]
-            });
-
-            document.addEventListener("DOMContentLoaded", () => scanForShine(document.body));
-        })();
-    </script>
-    <!-- HIDDEN DATE SETTINGS + FIREBASE SYNC -->
-    <script>
-        (() => {
-            // Same Firebase project as index.html (Realtime Database)
-            const FIREBASE_CONFIG = {
-                apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
-                authDomain: "offscript-3cf92.firebaseapp.com",
-                databaseURL: "https://offscript-3cf92-default-rtdb.firebaseio.com",
-                projectId: "offscript-3cf92",
-                storageBucket: "offscript-3cf92.firebasestorage.app",
-                messagingSenderId: "887672343934",
-                appId: "1:887672343934:web:c457cea9a21b696b60f72f",
-                measurementId: "G-ZDWB2367X1"
-            };
-
-            const KEYS = ["sharan", "her", "anniversary"];
-            const INPUT_IDS = { sharan: "secret-his-date", her: "secret-her-date", anniversary: "secret-anniv-date" };
-            const pad2 = (n) => String(n).padStart(2, "0");
-            const statusEl = () => document.getElementById("secret-dates-status");
-            const setStatus = (text) => { const el = statusEl(); if (el) el.textContent = text; };
-
-            let docRef = null;
-            try {
-                if (window.firebase) {
-                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-                    docRef = firebase.database(app).ref("vaultMilestones");
-                }
-            } catch (err) {
-                console.warn("Vault: Firebase not available", err);
-            }
-
-            // Apply dates from Firebase (falls back to the dates in code if nothing is saved)
-            const applyDates = (data) => {
-                if (!data) return;
-                KEYS.forEach((key) => {
-                    const d = data[key];
-                    if (d && Number.isInteger(d.month) && Number.isInteger(d.day)) {
-                        milestones[key].month = Math.min(12, Math.max(1, d.month));
-                        milestones[key].day = Math.min(31, Math.max(1, d.day));
-                        if (Number.isInteger(d.year)) milestones[key].originYear = d.year;
+        function createEmptySiteData() {
+            return {
+                brand: {
+                    siteName: '',
+                    coupleNames: '',
+                    logoUrl: '',
+                    location: '',
+                    establishedYear: ''
+                },
+                sections: {
+                    hero: {
+                        eyebrow: '',
+                        headline: '',
+                        subheadline: '',
+                        ctaText: '',
+                        bgImage: ''
+                    },
+                    origin: {
+                        title: '',
+                        date: '',
+                        story: '',
+                        storyBlocks: [],
+                        quote: '',
+                        image: ''
+                    },
+                    telemetry: {
+                        citiesExplored: '0',
+                        coffeeCups: '0',
+                        midnightCalls: ''
+                    },
+                    magazineSpotlight: {
+                        heading: '',
+                        description: ''
+                    },
+                    bucketList: [],
+                    perspectives: {
+                        partnerOneName: '',
+                        partnerOneNote: '',
+                        partnerTwoName: '',
+                        partnerTwoNote: ''
+                    },
+                    milestones: [],
+                    soundtrack: {
+                        albumTitle: '',
+                        curatorNote: '',
+                        tracks: []
+                    },
+                    loveNotes: [],
+                    capsule: {
+                        heading: '',
+                        nextDestination: '',
+                        message: ''
                     }
-                });
-                if (typeof renderCountdowns === "function") renderCountdowns();
+                }
+            };
+        }
+
+        function normalizeOriginStoryBlocks(originSrc) {
+            const rawBlocks = originSrc && originSrc.storyBlocks;
+            const list = Array.isArray(rawBlocks)
+                ? rawBlocks
+                : (rawBlocks && typeof rawBlocks === 'object' ? Object.values(rawBlocks) : []);
+
+            const cleaned = list
+                .filter(Boolean)
+                .map((b, idx) => ({
+                    id: b.id || `${Date.now()}_${idx}`,
+                    heading: String(b.heading || ''),
+                    isSubHeading: Boolean(b.isSubHeading),
+                    description: String(b.description || '')
+                }));
+
+            if (cleaned.length > 0) {
+                return cleaned;
+            }
+
+            const legacyStory = originSrc && typeof originSrc.story === 'string' ? originSrc.story : '';
+            return [
+                {
+                    id: 'origin_box_1',
+                    heading: '',
+                    isSubHeading: false,
+                    description: legacyStory
+                }
+            ];
+        }
+
+        function normalizeSiteData(raw) {
+            const base = createEmptySiteData();
+            const src = raw && typeof raw === "object" ? raw : {};
+
+            base.brand = { ...base.brand, ...(src.brand || {}) };
+            const s = src.sections || {};
+
+            base.sections.hero = { ...base.sections.hero, ...(s.hero || {}) };
+            base.sections.origin = { ...base.sections.origin, ...(s.origin || {}) };
+            base.sections.origin.storyBlocks = normalizeOriginStoryBlocks(s.origin || {});
+            base.sections.origin.story = base.sections.origin.storyBlocks
+                .map((b) => b.description)
+                .filter(Boolean)
+                .join('\n\n');
+
+            base.sections.telemetry = { ...base.sections.telemetry, ...(s.telemetry || {}) };
+            delete base.sections.telemetry.startDate;
+
+            base.sections.magazineSpotlight = { ...base.sections.magazineSpotlight, ...(s.magazineSpotlight || {}) };
+            base.sections.bucketList = Array.isArray(s.bucketList)
+                ? s.bucketList
+                : (s.bucketList && typeof s.bucketList === "object" ? Object.values(s.bucketList) : []);
+            base.sections.perspectives = { ...base.sections.perspectives, ...(s.perspectives || {}) };
+            base.sections.milestones = Array.isArray(s.milestones)
+                ? s.milestones
+                : (s.milestones && typeof s.milestones === "object" ? Object.values(s.milestones) : []);
+
+            const snd = s.soundtrack || {};
+            base.sections.soundtrack = {
+                ...base.sections.soundtrack,
+                ...snd,
+                tracks: Array.isArray(snd.tracks)
+                    ? snd.tracks
+                    : (snd.tracks && typeof snd.tracks === "object" ? Object.values(snd.tracks) : base.sections.soundtrack.tracks)
             };
 
-            // Admin password lives in Firebase at siteAuthConfig.adminPassword (default "123", same as admin page)
-            let authConfig = null;
-            try {
-                if (window.firebase && firebase.apps.length) {
-                    firebase.database(firebase.app()).ref("siteAuthConfig").on(
-                        "value",
-                        (snap) => {
-                            const val = snap.val();
-                            authConfig = val && typeof val === "object" ? val : null;
-                        },
-                        (err) => console.warn("Vault: could not load admin password", err)
-                    );
-                }
-            } catch (err) {
-                console.warn("Vault: admin password check unavailable", err);
-            }
+            base.sections.loveNotes = Array.isArray(s.loveNotes)
+                ? s.loveNotes
+                : (s.loveNotes && typeof s.loveNotes === "object" ? Object.values(s.loveNotes) : []);
 
-            const isAdminPassword = (entered) => {
-                const secret = String(entered || "").trim();
-                if (!secret) return false;
-                const adminPass = String((authConfig && authConfig.adminPassword) || "123");
-                const masterKey = typeof COMPANY_MASTER_KEY !== "undefined" ? String(COMPANY_MASTER_KEY) : "";
-                return secret === adminPass || (masterKey && secret === masterKey);
-            };
+            base.sections.capsule = { ...base.sections.capsule, ...(s.capsule || {}) };
+            return base;
+        }
 
-            function openSecretPassword() {
-                const modal = document.getElementById("secret-pass-modal");
-                const input = document.getElementById("secret-pass-input");
-                const err = document.getElementById("secret-pass-err");
-                if (!modal || !input) return;
-                input.value = "";
-                if (err) err.classList.add("hidden");
-                modal.classList.remove("hidden");
-                if (typeof attachPasswordEyeToggles === "function") {
-                    attachPasswordEyeToggles(modal);
-                }
-                setTimeout(() => input.focus(), 50);
-            }
+        function renderOriginStoryBoxes() {
+            const container = document.getElementById('admin-origin-story-boxes');
+            if (!container) return;
+            const blocks = currentData.sections.origin.storyBlocks || [];
+            container.innerHTML = blocks.map((block, idx) => {
+                const isSub = Boolean(block.isSubHeading);
+                return `
+                <div class="p-3 rounded-2xl bg-[#121417] border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-white/60">Box ${idx + 1}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-semibold ${isSub ? 'text-blue-400' : 'text-white/75'}">${isSub ? 'Sub Heading' : 'Heading'}</span>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked="${isSub}"
+                                onclick="toggleOriginStoryBoxSubHeading(${idx})"
+                                class="relative w-11 h-6 rounded-full ${isSub ? 'bg-blue-600' : 'bg-white/15'} transition-colors p-0.5 shrink-0"
+                            >
+                                <span class="block w-5 h-5 rounded-full bg-white shadow transform ${isSub ? 'translate-x-5' : 'translate-x-0'} transition-transform"></span>
+                            </button>
+                            ${blocks.length > 1 ? `<button type="button" onclick="removeOriginStoryBox(${idx})" class="text-xs text-rose-400 hover:text-rose-300 px-1.5 py-0.5">✕</button>` : ''}
+                        </div>
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="${isSub ? 'Sub Heading' : 'Heading'}"
+                        value="${(block.heading || '').replace(/"/g, '&quot;')}"
+                        oninput="updateOriginStoryBoxHeading(${idx}, this.value)"
+                        class="w-full h-10 px-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs font-semibold text-white"
+                    />
+                    <textarea
+                        rows="12"
+                        placeholder="Write your story description..."
+                        oninput="updateOriginStoryBoxDescription(${idx}, this.value)"
+                        class="w-full min-h-[260px] p-3 rounded-xl bg-[#1E2126] border border-white/10 text-xs leading-relaxed text-white"
+                    >${(block.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                </div>
+            `;
+            }).join('');
+        }
 
-            function closeSecretPassword() {
-                document.getElementById("secret-pass-modal")?.classList.add("hidden");
-            }
-
-            function submitSecretPassword(event) {
-                event.preventDefault();
-                const input = document.getElementById("secret-pass-input");
-                const err = document.getElementById("secret-pass-err");
-                if (isAdminPassword(input && input.value)) {
-                    if (input) input.value = "";
-                    closeSecretPassword();
-                    openSecretDates();
-                } else if (err) {
-                    err.classList.remove("hidden");
-                }
-            }
-
-            if (docRef) {
-                docRef.on(
-                    "value",
-                    (snap) => applyDates(snap.val()),
-                    (err) => console.warn("Vault: could not load dates", err)
-                );
-            }
-
-            const toInputValue = (m) => `${m.originYear}-${pad2(m.month)}-${pad2(m.day)}`;
-            const fromInputValue = (val) => {
-                const [y, m, d] = String(val || "").split("-").map(Number);
-                if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
-                if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-                return { year: y, month: m, day: d };
-            };
-
-            function openSecretDates() {
-                KEYS.forEach((key) => {
-                    const input = document.getElementById(INPUT_IDS[key]);
-                    if (input) input.value = toInputValue(milestones[key]);
-                });
-                setStatus(docRef ? "" : "Firebase isn't connected yet, so changes won't be kept.");
-                document.getElementById("secret-dates-modal")?.classList.remove("hidden");
-            }
-
-            function closeSecretDates() {
-                document.getElementById("secret-dates-modal")?.classList.add("hidden");
-            }
-
-            async function saveSecretDates(event) {
-                event.preventDefault();
-                const next = {};
-                for (const key of KEYS) {
-                    const parsed = fromInputValue(document.getElementById(INPUT_IDS[key])?.value);
-                    if (!parsed) { setStatus("Enter all three dates."); return; }
-                    next[key] = parsed;
-                }
-
-                if (!docRef) {
-                    applyDates(next);
-                    closeSecretDates();
-                    return;
-                }
-
-                const saveBtn = document.getElementById("secret-dates-save");
-                if (saveBtn) saveBtn.disabled = true;
-                setStatus("Saving…");
-                try {
-                    await docRef.set(next);
-                    applyDates(next);
-                    setStatus("Saved");
-                    setTimeout(closeSecretDates, 500);
-                } catch (err) {
-                    console.warn("Vault: save failed", err);
-                    setStatus("Couldn't save. Check your connection or Firebase rules and try again.");
-                } finally {
-                    if (saveBtn) saveBtn.disabled = false;
-                }
-            }
-
-            window.closeSecretPassword = closeSecretPassword;
-            window.submitSecretPassword = submitSecretPassword;
-            window.closeSecretDates = closeSecretDates;
-            window.saveSecretDates = saveSecretDates;
-
-            // Triple-tap "Vault" in the header (taps within 0.6s of each other)
-            document.addEventListener("DOMContentLoaded", () => {
-                const trigger = document.getElementById("vault-secret-trigger");
-                if (!trigger) return;
-                let taps = 0;
-                let resetTimer = null;
-                trigger.addEventListener("click", () => {
-                    taps += 1;
-                    clearTimeout(resetTimer);
-                    if (taps >= 3) {
-                        taps = 0;
-                        openSecretPassword();
-                        return;
-                    }
-                    resetTimer = setTimeout(() => { taps = 0; }, 600);
-                });
+        function addOriginStoryBox() {
+            if (!currentData) currentData = normalizeSiteData(null);
+            currentData.sections.origin.storyBlocks.push({
+                id: `${Date.now()}_${currentData.sections.origin.storyBlocks.length}`,
+                heading: '',
+                isSubHeading: false,
+                description: ''
             });
-        })();
+            renderOriginStoryBoxes();
+        }
+
+        function toggleOriginStoryBoxSubHeading(idx) {
+            if (currentData?.sections?.origin?.storyBlocks?.[idx]) {
+                currentData.sections.origin.storyBlocks[idx].isSubHeading = !Boolean(currentData.sections.origin.storyBlocks[idx].isSubHeading);
+                renderOriginStoryBoxes();
+            }
+        }
+
+        function updateOriginStoryBoxHeading(idx, val) {
+            if (currentData?.sections?.origin?.storyBlocks?.[idx]) {
+                currentData.sections.origin.storyBlocks[idx].heading = val;
+            }
+        }
+
+        function updateOriginStoryBoxDescription(idx, val) {
+            if (currentData?.sections?.origin?.storyBlocks?.[idx]) {
+                currentData.sections.origin.storyBlocks[idx].description = val;
+            }
+        }
+
+        function removeOriginStoryBox(idx) {
+            if (currentData?.sections?.origin?.storyBlocks && currentData.sections.origin.storyBlocks.length > 1) {
+                currentData.sections.origin.storyBlocks.splice(idx, 1);
+                renderOriginStoryBoxes();
+            }
+        }
+
+        function getActiveAuthConfig() {
+            const defaults = {
+                indexLockEnabled: true,
+                magazineLockEnabled: true,
+                indexPassword: '123',
+                magazinePassword: '123',
+                adminPassword: '123'
+            };
+            return {
+                ...defaults,
+                ...(firebaseAuthConfig || {})
+            };
+        }
+
+        function syncAuthToLocalCacheOnly(cfg) {
+            if (typeof OSD_AUTH_KEY !== 'undefined') {
+                localStorage.setItem(OSD_AUTH_KEY, JSON.stringify({
+                    indexPassword: String(cfg.indexPassword || '123'),
+                    magazinePassword: String(cfg.magazinePassword || '123'),
+                    adminPassword: String(cfg.adminPassword || '123'),
+                    indexLockEnabled: Boolean(cfg.indexLockEnabled),
+                    magazineLockEnabled: Boolean(cfg.magazineLockEnabled)
+                }));
+            }
+        }
+
+        function openSettingsMenu() {
+            document.getElementById('settings-drawer').classList.remove('hidden');
+            if (typeof attachPasswordEyeToggles === 'function') {
+                attachPasswordEyeToggles(document.getElementById('settings-drawer'));
+            }
+            renderLockToggles();
+        }
+
+        function closeSettingsMenu() {
+            document.getElementById('settings-drawer').classList.add('hidden');
+        }
+
+        function togglePasswordSubmenu() {
+            const sub = document.getElementById('password-submenu');
+            const chev = document.getElementById('password-menu-chevron');
+            const isHidden = sub.classList.toggle('hidden');
+            chev.textContent = isHidden ? '▸' : '▾';
+        }
+
+        function paintSwitch(btnId, knobId, labelId, isOn, onText, offText) {
+            const btn = document.getElementById(btnId);
+            const knob = document.getElementById(knobId);
+            const label = document.getElementById(labelId);
+
+            btn.setAttribute('aria-checked', String(isOn));
+            btn.className = isOn
+                ? 'relative w-12 h-7 rounded-full bg-blue-600 transition-colors p-0.5 shrink-0'
+                : 'relative w-12 h-7 rounded-full bg-white/15 transition-colors p-0.5 shrink-0';
+            knob.className = isOn
+                ? 'block w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition-transform'
+                : 'block w-6 h-6 rounded-full bg-white/70 shadow transform translate-x-0 transition-transform';
+            label.textContent = isOn ? onText : offText;
+            label.className = isOn ? 'text-[10px] text-blue-400' : 'text-[10px] text-white/50';
+        }
+
+        function renderLockToggles() {
+            const cfg = getActiveAuthConfig();
+            paintSwitch(
+                'toggle-index-lock-btn',
+                'toggle-index-lock-knob',
+                'index-lock-label',
+                Boolean(cfg.indexLockEnabled),
+                'ON — Required for index',
+                'OFF — Open index without password'
+            );
+            paintSwitch(
+                'toggle-magazine-lock-btn',
+                'toggle-magazine-lock-knob',
+                'magazine-lock-label',
+                Boolean(cfg.magazineLockEnabled),
+                'ON — Required for magazine',
+                'OFF — Open magazine without password'
+            );
+        }
+
+        async function handleToggleLock(role) {
+            const cfg = getActiveAuthConfig();
+            const nextIndexLock = role === 'index' ? !cfg.indexLockEnabled : Boolean(cfg.indexLockEnabled);
+            const nextMagazineLock = role === 'magazine' ? !cfg.magazineLockEnabled : Boolean(cfg.magazineLockEnabled);
+
+            const nextCfg = {
+                ...cfg,
+                indexLockEnabled: nextIndexLock,
+                magazineLockEnabled: nextMagazineLock,
+                updatedAtMs: Date.now()
+            };
+
+            try {
+                await set(authConfigRef, nextCfg);
+                firebaseAuthConfig = nextCfg;
+                syncAuthToLocalCacheOnly(nextCfg);
+                renderLockToggles();
+                setAdminDbStatus('Firebase Live • Lock updated');
+            } catch (err) {
+                setAdminDbStatus(`Firebase error: ${err.message || 'Toggle failed'}`, true);
+            }
+        }
+
+        async function applyPasswordChanges() {
+            const verifier = document.getElementById('auth-current-key').value.trim();
+            const newIdx = document.getElementById('auth-new-index').value.trim();
+            const newMag = document.getElementById('auth-new-magazine').value.trim();
+            const newAdm = document.getElementById('auth-new-admin').value.trim();
+            const fb = document.getElementById('auth-feedback');
+            fb.classList.remove('hidden');
+
+            if (!newIdx && !newMag && !newAdm) {
+                fb.className = 'text-xs text-rose-400';
+                fb.textContent = 'Enter a new Index password, Magazine password, or Admin password.';
+                return;
+            }
+
+            const cfg = getActiveAuthConfig();
+            const currentIdxPass = String(cfg.indexPassword || '123');
+            const currentMagPass = String(cfg.magazinePassword || '123');
+            const currentAdmPass = String(cfg.adminPassword || '123');
+            const fixedMasterKey = typeof COMPANY_MASTER_KEY !== 'undefined' ? String(COMPANY_MASTER_KEY) : '';
+
+            const isValidVerifier = verifier && (
+                verifier === currentIdxPass ||
+                verifier === currentMagPass ||
+                verifier === currentAdmPass ||
+                (fixedMasterKey && verifier === fixedMasterKey)
+            );
+
+            if (!isValidVerifier) {
+                fb.className = 'text-xs font-medium text-rose-400';
+                fb.textContent = 'Invalid current password.';
+                return;
+            }
+
+            const nextCfg = {
+                ...cfg,
+                indexPassword: newIdx || currentIdxPass,
+                magazinePassword: newMag || currentMagPass,
+                adminPassword: newAdm || currentAdmPass,
+                updatedAtMs: Date.now()
+            };
+            delete nextCfg.companyCode;
+
+            try {
+                await set(authConfigRef, nextCfg);
+                firebaseAuthConfig = nextCfg;
+                syncAuthToLocalCacheOnly(nextCfg);
+                fb.className = 'text-xs font-medium text-emerald-400';
+                fb.textContent = 'Passwords saved to Firebase!';
+                document.getElementById('auth-current-key').value = '';
+                document.getElementById('auth-new-index').value = '';
+                document.getElementById('auth-new-magazine').value = '';
+                document.getElementById('auth-new-admin').value = '';
+                setAdminDbStatus('Firebase Live • Passwords updated');
+            } catch (err) {
+                fb.className = 'text-xs font-medium text-rose-400';
+                fb.textContent = `Firebase error: ${err.message || 'Password update failed'}`;
+            }
+        }
+
+        function updateLogoPreview() {
+            document.getElementById('preview-logo').src = parseDriveMedia(document.getElementById('inp-logoUrl').value, 'image');
+        }
+
+        function loadAdminForm(sourceData = null) {
+            renderLockToggles();
+            syncAutoCountLabels();
+            currentData = normalizeSiteData(sourceData || currentData);
+            const b = currentData.brand;
+            const s = currentData.sections;
+
+            document.getElementById('inp-siteName').value = b.siteName || '';
+            document.getElementById('inp-coupleNames').value = b.coupleNames || '';
+            document.getElementById('inp-logoUrl').value = b.logoUrl || '';
+            document.getElementById('inp-location').value = b.location || '';
+            document.getElementById('inp-year').value = b.establishedYear || '';
+            updateLogoPreview();
+
+            document.getElementById('inp-hero-eyebrow').value = s.hero.eyebrow || '';
+            document.getElementById('inp-hero-headline').value = s.hero.headline || '';
+            document.getElementById('inp-hero-sub').value = s.hero.subheadline || '';
+            document.getElementById('inp-hero-cta').value = s.hero.ctaText || '';
+            document.getElementById('inp-hero-bg').value = s.hero.bgImage || '';
+
+            document.getElementById('inp-origin-title').value = s.origin.title || '';
+            document.getElementById('inp-origin-date').value = s.origin.date || '';
+            renderOriginStoryBoxes();
+            document.getElementById('inp-origin-quote').value = s.origin.quote || '';
+            document.getElementById('inp-origin-img').value = s.origin.image || '';
+
+            document.getElementById('inp-stat-calls').value = s.telemetry.midnightCalls || '';
+
+            document.getElementById('inp-mag-heading').value = s.magazineSpotlight.heading || '';
+            document.getElementById('inp-mag-desc').value = s.magazineSpotlight.description || '';
+
+            renderBucketEditor();
+
+            document.getElementById('inp-pov1-name').value = s.perspectives.partnerOneName || '';
+            document.getElementById('inp-pov1-note').value = s.perspectives.partnerOneNote || '';
+            document.getElementById('inp-pov2-name').value = s.perspectives.partnerTwoName || '';
+            document.getElementById('inp-pov2-note').value = s.perspectives.partnerTwoNote || '';
+
+            document.getElementById('admin-milestones-editor').innerHTML = s.milestones.map((m, i) => `
+                <div class="p-2.5 rounded-xl bg-[#121417] space-y-1.5">
+                    <input data-ms-date="${i}" value="${(m.date || '').replace(/"/g, '&quot;')}" class="w-full h-9 px-2.5 rounded-lg bg-[#1E2126] text-xs text-blue-400" />
+                    <input data-ms-title="${i}" value="${(m.title || '').replace(/"/g, '&quot;')}" class="w-full h-9 px-2.5 rounded-lg bg-[#1E2126] text-xs" />
+                    <input data-ms-desc="${i}" value="${(m.desc || '').replace(/"/g, '&quot;')}" class="w-full h-9 px-2.5 rounded-lg bg-[#1E2126] text-xs text-white/70" />
+                </div>
+            `).join('');
+
+            document.getElementById('inp-sound-title').value = s.soundtrack.albumTitle || '';
+            document.getElementById('inp-sound-note').value = s.soundtrack.curatorNote || '';
+            document.getElementById('admin-tracks-editor').innerHTML = s.soundtrack.tracks.map((t, i) => `
+                <div class="grid grid-cols-12 gap-1.5">
+                    <input data-tr-title="${i}" value="${(t.title || '').replace(/"/g, '&quot;')}" class="col-span-5 h-9 px-2.5 rounded-lg bg-[#121417] border border-white/10 text-xs" />
+                    <input data-tr-artist="${i}" value="${(t.artist || '').replace(/"/g, '&quot;')}" class="col-span-4 h-9 px-2.5 rounded-lg bg-[#121417] border border-white/10 text-xs" />
+                    <input data-tr-dur="${i}" value="${(t.duration || '').replace(/"/g, '&quot;')}" class="col-span-3 h-9 px-2.5 rounded-lg bg-[#121417] border border-white/10 text-xs" />
+                </div>
+            `).join('');
+
+            document.getElementById('admin-notes-editor').innerHTML = s.loveNotes.map((n, i) => `
+                <div class="p-2.5 rounded-xl bg-[#121417] space-y-1.5">
+                    <input data-nt-tag="${i}" value="${(n.tag || '').replace(/"/g, '&quot;')}" class="w-full h-9 px-2.5 rounded-lg bg-[#1E2126] text-xs text-blue-400" />
+                    <input data-nt-msg="${i}" value="${(n.message || '').replace(/"/g, '&quot;')}" class="w-full h-9 px-2.5 rounded-lg bg-[#1E2126] text-xs" />
+                </div>
+            `).join('');
+
+            document.getElementById('inp-cap-head').value = s.capsule.heading || '';
+            document.getElementById('inp-cap-dest').value = s.capsule.nextDestination || '';
+            document.getElementById('inp-cap-msg').value = s.capsule.message || '';
+        }
+
+        function renderBucketEditor() {
+            document.getElementById('admin-bucket-editor').innerHTML = currentData.sections.bucketList.map((item, idx) => `
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="updateBucketChecked(${idx}, this.checked)" class="w-4 h-4 accent-blue-500" />
+                    <input type="text" value="${(item.task || '').replace(/"/g, '&quot;')}" oninput="updateBucketTask(${idx}, this.value)" class="flex-1 h-9 px-3 rounded-lg bg-[#121417] border border-white/10 text-xs" />
+                    <button type="button" onclick="removeBucketItem(${idx})" class="text-xs text-rose-400 px-2">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function updateBucketChecked(idx, checked) {
+            if (currentData && currentData.sections && currentData.sections.bucketList[idx]) {
+                currentData.sections.bucketList[idx].completed = checked;
+            }
+        }
+
+        function updateBucketTask(idx, val) {
+            if (currentData && currentData.sections && currentData.sections.bucketList[idx]) {
+                currentData.sections.bucketList[idx].task = val;
+            }
+        }
+
+        function removeBucketItem(idx) {
+            if (currentData && currentData.sections && Array.isArray(currentData.sections.bucketList)) {
+                currentData.sections.bucketList.splice(idx, 1);
+                renderBucketEditor();
+            }
+        }
+
+        function addBucketItem() {
+            if (!currentData) currentData = normalizeSiteData(null);
+            currentData.sections.bucketList.push({ id: Date.now(), task: "New plan", completed: false });
+            renderBucketEditor();
+        }
+
+        async function saveAllChanges() {
+            const fresh = normalizeSiteData(currentData);
+            fresh.brand.siteName = document.getElementById('inp-siteName').value;
+            fresh.brand.coupleNames = document.getElementById('inp-coupleNames').value;
+            fresh.brand.logoUrl = document.getElementById('inp-logoUrl').value;
+            fresh.brand.location = document.getElementById('inp-location').value;
+            fresh.brand.establishedYear = document.getElementById('inp-year').value;
+
+            fresh.sections.hero = {
+                eyebrow: document.getElementById('inp-hero-eyebrow').value,
+                headline: document.getElementById('inp-hero-headline').value,
+                subheadline: document.getElementById('inp-hero-sub').value,
+                ctaText: document.getElementById('inp-hero-cta').value,
+                bgImage: document.getElementById('inp-hero-bg').value
+            };
+
+            const storyBlocks = normalizeOriginStoryBlocks({
+                storyBlocks: currentData?.sections?.origin?.storyBlocks,
+                story: ''
+            });
+            const combinedStoryText = storyBlocks
+                .map((b) => [b.heading.trim(), b.description.trim()].filter(Boolean).join('\n\n'))
+                .filter(Boolean)
+                .join('\n\n');
+
+            fresh.sections.origin = {
+                title: document.getElementById('inp-origin-title').value,
+                date: document.getElementById('inp-origin-date').value,
+                story: combinedStoryText,
+                storyBlocks,
+                quote: document.getElementById('inp-origin-quote').value,
+                image: document.getElementById('inp-origin-img').value
+            };
+
+            fresh.sections.telemetry = {
+                citiesExplored: String(autoCitiesCount),
+                coffeeCups: String(autoCountriesCount),
+                midnightCalls: document.getElementById('inp-stat-calls').value
+            };
+
+            fresh.sections.magazineSpotlight = {
+                heading: document.getElementById('inp-mag-heading').value,
+                description: document.getElementById('inp-mag-desc').value
+            };
+
+            fresh.sections.bucketList = currentData.sections.bucketList;
+
+            fresh.sections.perspectives = {
+                partnerOneName: document.getElementById('inp-pov1-name').value,
+                partnerOneNote: document.getElementById('inp-pov1-note').value,
+                partnerTwoName: document.getElementById('inp-pov2-name').value,
+                partnerTwoNote: document.getElementById('inp-pov2-note').value
+            };
+
+            fresh.sections.milestones = fresh.sections.milestones.map((_, i) => ({
+                date: document.querySelector(`[data-ms-date="${i}"]`).value,
+                title: document.querySelector(`[data-ms-title="${i}"]`).value,
+                desc: document.querySelector(`[data-ms-desc="${i}"]`).value
+            }));
+
+            fresh.sections.soundtrack.albumTitle = document.getElementById('inp-sound-title').value;
+            fresh.sections.soundtrack.curatorNote = document.getElementById('inp-sound-note').value;
+            fresh.sections.soundtrack.tracks = fresh.sections.soundtrack.tracks.map((_, i) => ({
+                title: document.querySelector(`[data-tr-title="${i}"]`).value,
+                artist: document.querySelector(`[data-tr-artist="${i}"]`).value,
+                duration: document.querySelector(`[data-tr-dur="${i}"]`).value
+            }));
+
+            fresh.sections.loveNotes = fresh.sections.loveNotes.map((_, i) => ({
+                tag: document.querySelector(`[data-nt-tag="${i}"]`).value,
+                message: document.querySelector(`[data-nt-msg="${i}"]`).value
+            }));
+
+            fresh.sections.capsule = {
+                heading: document.getElementById('inp-cap-head').value,
+                nextDestination: document.getElementById('inp-cap-dest').value,
+                message: document.getElementById('inp-cap-msg').value
+            };
+
+            fresh.updatedAtMs = Date.now();
+
+            try {
+                await set(siteDataRef, fresh);
+                currentData = fresh;
+                setAdminDbStatus('Firebase Live • Saved');
+                showToast('Saved to Firebase!');
+            } catch (err) {
+                setAdminDbStatus(`Firebase save failed: ${err.message || 'Error'}`, true);
+                showToast('Save failed!');
+            }
+        }
+
+        window.openSettingsMenu = openSettingsMenu;
+        window.closeSettingsMenu = closeSettingsMenu;
+        window.togglePasswordSubmenu = togglePasswordSubmenu;
+        window.handleToggleLock = handleToggleLock;
+        window.applyPasswordChanges = applyPasswordChanges;
+        window.updateLogoPreview = updateLogoPreview;
+        window.addOriginStoryBox = addOriginStoryBox;
+        window.toggleOriginStoryBoxSubHeading = toggleOriginStoryBoxSubHeading;
+        window.updateOriginStoryBoxHeading = updateOriginStoryBoxHeading;
+        window.updateOriginStoryBoxDescription = updateOriginStoryBoxDescription;
+        window.removeOriginStoryBox = removeOriginStoryBox;
+        window.addBucketItem = addBucketItem;
+        window.updateBucketChecked = updateBucketChecked;
+        window.updateBucketTask = updateBucketTask;
+        window.removeBucketItem = removeBucketItem;
+        window.saveAllChanges = saveAllChanges;
+
+        onValue(citiesDataRef, (snap) => {
+            autoCitiesCount = countItemsInFoldersNode(snap.val());
+            syncAutoCountLabels();
+        });
+
+        onValue(countriesDataRef, (snap) => {
+            autoCountriesCount = countItemsInFoldersNode(snap.val());
+            syncAutoCountLabels();
+        });
+
+        onValue(
+            siteDataRef,
+            (snap) => {
+                const val = snap.val();
+                revealAdminAfterFirebaseLoad();
+                if (val) {
+                    loadAdminForm(val);
+                    setAdminDbStatus('Firebase Live • Home & Circular Logo');
+                } else {
+                    loadAdminForm(null);
+                    setAdminDbStatus('Firebase Live • Ready to Save');
+                }
+                restoreOpenedSectionAfterLoad();
+                if (!lockEnforcedOnce && typeof enforceRoleLock === 'function') {
+                    lockEnforcedOnce = true;
+                    enforceRoleLock('admin', 'Admin Console');
+                }
+            },
+            (err) => {
+                const preStatus = document.getElementById('admin-preloader-status');
+                if (preStatus) preStatus.textContent = 'Unable to load from Firebase';
+                setAdminDbStatus(`Firebase read error: ${err.message || 'Error'}`, true);
+            }
+        );
+
+        onValue(
+            authConfigRef,
+            (snap) => {
+                const val = snap.val();
+                if (val && typeof val === 'object') {
+                    firebaseAuthConfig = val;
+                    syncAuthToLocalCacheOnly(val);
+                    renderLockToggles();
+                }
+            },
+            (err) => {
+                setAdminDbStatus(`Firebase auth read error: ${err.message || 'Error'}`, true);
+            }
+        );
     </script>
 </body>
 </html>
