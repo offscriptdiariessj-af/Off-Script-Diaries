@@ -205,7 +205,7 @@
                     <a href="index.html#home" aria-label="Back to Home" class="osd-nav-item w-9 h-9 rounded-2xl bg-[#1E2126] border border-white/10 hover:border-blue-400/40 flex items-center justify-center text-white/80 hover:text-white shrink-0">
                         ←
                     </a>
-                    <span class="text-sm md:text-base font-bold tracking-tight text-white truncate">Vault</span>
+                    <span id="vault-secret-trigger" style="touch-action: manipulation;" class="text-sm md:text-base font-bold tracking-tight text-white truncate">Vault</span>
                 </div>
 
                 <!-- DESKTOP NAV -->
@@ -311,6 +311,42 @@
         </nav>
 
     </div>
+
+    <!-- HIDDEN DATE SETTINGS (tap "Vault" in the header 3 times) -->
+    <div id="secret-dates-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Dates</h2>
+                <button type="button" onclick="closeSecretDates()" aria-label="Close" class="w-7 h-7 rounded-xl bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">✕</button>
+            </div>
+
+            <form onsubmit="saveSecretDates(event)" class="space-y-3 text-xs">
+                <div class="space-y-1">
+                    <label for="secret-his-date" class="block text-white/65 text-[11px]">His Birthday</label>
+                    <input id="secret-his-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+                </div>
+                <div class="space-y-1">
+                    <label for="secret-her-date" class="block text-white/65 text-[11px]">Her Birthday</label>
+                    <input id="secret-her-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+                </div>
+                <div class="space-y-1">
+                    <label for="secret-anniv-date" class="block text-white/65 text-[11px]">Our Anniversary</label>
+                    <input id="secret-anniv-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
+                </div>
+
+                <p id="secret-dates-status" class="min-h-[1rem] text-[11px] text-white/55"></p>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeSecretDates()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">Cancel</button>
+                    <button id="secret-dates-save" type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FIREBASE (compat SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script src="js/store.js"></script>
     <script>
@@ -996,6 +1032,130 @@
             });
 
             document.addEventListener("DOMContentLoaded", () => scanForShine(document.body));
+        })();
+    </script>
+    <!-- HIDDEN DATE SETTINGS + FIREBASE SYNC -->
+    <script>
+        (() => {
+            // Paste your Firebase web config here (Firebase console → Project settings → Your apps)
+            const FIREBASE_CONFIG = {
+                apiKey: "PASTE_API_KEY",
+                authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+                projectId: "PASTE_PROJECT_ID",
+                appId: "PASTE_APP_ID"
+            };
+
+            const KEYS = ["sharan", "her", "anniversary"];
+            const INPUT_IDS = { sharan: "secret-his-date", her: "secret-her-date", anniversary: "secret-anniv-date" };
+            const pad2 = (n) => String(n).padStart(2, "0");
+            const statusEl = () => document.getElementById("secret-dates-status");
+            const setStatus = (text) => { const el = statusEl(); if (el) el.textContent = text; };
+
+            let docRef = null;
+            try {
+                const configured = FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.projectId.startsWith("PASTE");
+                if (window.firebase && configured) {
+                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+                    docRef = firebase.firestore(app).collection("vault").doc("milestones");
+                }
+            } catch (err) {
+                console.warn("Vault: Firebase not available", err);
+            }
+
+            // Apply dates from Firebase (falls back to the dates in code if nothing is saved)
+            const applyDates = (data) => {
+                if (!data) return;
+                KEYS.forEach((key) => {
+                    const d = data[key];
+                    if (d && Number.isInteger(d.month) && Number.isInteger(d.day)) {
+                        milestones[key].month = Math.min(12, Math.max(1, d.month));
+                        milestones[key].day = Math.min(31, Math.max(1, d.day));
+                        if (Number.isInteger(d.year)) milestones[key].originYear = d.year;
+                    }
+                });
+                if (typeof renderCountdowns === "function") renderCountdowns();
+            };
+
+            if (docRef) {
+                docRef.onSnapshot(
+                    (snap) => applyDates(snap.exists ? snap.data() : null),
+                    (err) => console.warn("Vault: could not load dates", err)
+                );
+            }
+
+            const toInputValue = (m) => `${m.originYear}-${pad2(m.month)}-${pad2(m.day)}`;
+            const fromInputValue = (val) => {
+                const [y, m, d] = String(val || "").split("-").map(Number);
+                if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+                if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+                return { year: y, month: m, day: d };
+            };
+
+            function openSecretDates() {
+                KEYS.forEach((key) => {
+                    const input = document.getElementById(INPUT_IDS[key]);
+                    if (input) input.value = toInputValue(milestones[key]);
+                });
+                setStatus(docRef ? "" : "Firebase isn't connected yet, so changes won't be kept.");
+                document.getElementById("secret-dates-modal")?.classList.remove("hidden");
+            }
+
+            function closeSecretDates() {
+                document.getElementById("secret-dates-modal")?.classList.add("hidden");
+            }
+
+            async function saveSecretDates(event) {
+                event.preventDefault();
+                const next = {};
+                for (const key of KEYS) {
+                    const parsed = fromInputValue(document.getElementById(INPUT_IDS[key])?.value);
+                    if (!parsed) { setStatus("Enter all three dates."); return; }
+                    next[key] = parsed;
+                }
+
+                if (!docRef) {
+                    applyDates(next);
+                    closeSecretDates();
+                    return;
+                }
+
+                const saveBtn = document.getElementById("secret-dates-save");
+                if (saveBtn) saveBtn.disabled = true;
+                setStatus("Saving…");
+                try {
+                    await docRef.set(next);
+                    applyDates(next);
+                    setStatus("Saved");
+                    setTimeout(closeSecretDates, 500);
+                } catch (err) {
+                    console.warn("Vault: save failed", err);
+                    setStatus("Couldn't save. Check your connection or Firebase rules and try again.");
+                } finally {
+                    if (saveBtn) saveBtn.disabled = false;
+                }
+            }
+
+            window.openSecretDates = openSecretDates;
+            window.closeSecretDates = closeSecretDates;
+            window.saveSecretDates = saveSecretDates;
+
+            // Triple-tap "Vault" in the header (taps within 0.6s of each other)
+            document.addEventListener("DOMContentLoaded", () => {
+                const trigger = document.getElementById("vault-secret-trigger");
+                if (!trigger) return;
+                let taps = 0;
+                let resetTimer = null;
+                trigger.addEventListener("click", () => {
+                    taps += 1;
+                    clearTimeout(resetTimer);
+                    if (taps >= 3) {
+                        taps = 0;
+                        openSecretDates();
+                        return;
+                    }
+                    resetTimer = setTimeout(() => { taps = 0; }, 600);
+                });
+            });
         })();
     </script>
 </body>
