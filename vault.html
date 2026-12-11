@@ -774,13 +774,15 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-3 space-y-1 min-w-0">
-                        <div class="flex items-center justify-between gap-1 text-[10px] text-white/55">
-                            <span class="truncate font-semibold text-white">${m.title}</span>
-                            <span class="font-mono shrink-0">${formatShortDate(target)}</span>
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
+                        <div class="relative h-12 w-full bg-[#121417]">
+                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-55" onerror="this.parentElement.style.display='none'" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
+                            <span class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75">${formatShortDate(target)}</span>
                         </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">
-                            ${shortClock}
+                        <div class="p-3 space-y-1">
+                            <div class="text-xs font-bold text-white truncate">${m.title}</div>
+                            <div class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${shortClock}</div>
                         </div>
                     </div>
                 `;
@@ -791,20 +793,35 @@
             const aPre = computePrecisionBreakdown(now, aTarget);
             const aShortClock = aToday
                 ? "Today is the day"
-                : formatCompactPrecision(aPre.days, aPre.hours, aPre.minutes, aPre.seconds);
+                : `${aPre.days} ${pluralize(aPre.days, "day", "days")}`;
 
             const mAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-3 mt-3">
-                    <div class="space-y-0.5 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-sm font-bold text-white truncate">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
+                <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
+                    <div class="relative h-24 w-full bg-[#121417]">
+                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-65" onerror="this.parentElement.style.display='none'" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] via-[#15181D]/30 to-transparent"></div>
+                        <div class="absolute inset-x-4 bottom-2 flex items-baseline justify-between gap-2">
+                            <h2 class="text-sm font-bold text-white">${anniv.title}</h2>
+                            <span class="text-xs font-mono text-white/75">${formatShortDate(aTarget)}</span>
                         </div>
-                        <p class="font-mono text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-[11px] text-white/75 tabular-nums shrink-0">
-                        ${aPre.days} ${pluralize(aPre.days, "day", "days")}
-                    </span>
+                    <div class="p-4 flex items-center justify-between gap-3">
+                        <span class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</span>
+                        <div class="flex items-center gap-1.5 text-center">
+                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-xs font-bold text-white tabular-nums">${aPre.hours}</div>
+                                <div class="text-[9px] text-white/50">hrs</div>
+                            </div>
+                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-xs font-bold text-white tabular-nums">${aPre.minutes}</div>
+                                <div class="text-[9px] text-white/50">min</div>
+                            </div>
+                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-xs font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
+                                <div class="text-[9px] text-white/50">sec</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
 
@@ -821,30 +838,49 @@
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
-                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} p-4 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(target)}</span>
+                    <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
+                        <div class="relative h-16 w-full bg-[#121417]">
+                            <img src="${m.cover}" alt="${m.title}" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none'" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
+                            <span class="absolute top-2 right-3 text-xs font-mono text-white/75">${formatShortDate(target)}</span>
                         </div>
-                        <div class="font-mono text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">
-                            ${shortClock}
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
+                            <span class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">${shortClock}</span>
                         </div>
                     </div>
                 `;
             }).join("");
 
             const dAnniv = `
-                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} p-5 flex items-center justify-between gap-4">
-                    <div class="space-y-0.5 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                        </div>
-                        <p class="font-mono text-base font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
+                <div class="${todayCardSurfaceClass(aToday)} md:col-span-2 rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden grid sm:grid-cols-12">
+                    <div class="relative h-28 sm:h-auto sm:col-span-4 bg-[#121417]">
+                        <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
                     </div>
-                    <span class="px-3 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-xs text-white/75 tabular-nums shrink-0">
-                        ${aPre.days} ${pluralize(aPre.days, "day", "days")}
-                    </span>
+                    <div class="sm:col-span-8 p-5 flex items-center justify-between gap-4">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
+                                <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
+                            </div>
+                            <p class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 text-center">
+                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-base font-bold text-white tabular-nums">${aPre.hours}</div>
+                                <div class="text-[9px] text-white/50">hrs</div>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-base font-bold text-white tabular-nums">${aPre.minutes}</div>
+                                <div class="text-[9px] text-white/50">min</div>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
+                                <div class="text-base font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
+                                <div class="text-[9px] text-white/50">sec</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
 
