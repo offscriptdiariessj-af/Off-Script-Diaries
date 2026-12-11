@@ -10,9 +10,8 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* Passing Streamer Outline Controls */
-            --streamer-pass-duration: 3.2s;
-            --streamer-pass-ease: cubic-bezier(0.37, 0, 0.63, 1);
+            /* Infinite Reverse Streamer Outline Controls */
+            --streamer-orbit-duration: 3.2s;
         }
 
         body {
@@ -61,19 +60,13 @@
             }
         }
 
-        /* Passes the glow line smoothly around the card border */
-        @keyframes osdStreamerPassWave {
+        /* Continuous, constant-intensity reverse orbit around the card edge */
+        @keyframes osdStreamerReverseOrbit {
             0% {
-                --osd-pass-angle: 0deg;
-                opacity: 0.75;
-            }
-            50% {
-                --osd-pass-angle: 180deg;
-                opacity: 1;
+                --osd-pass-angle: 360deg;
             }
             100% {
-                --osd-pass-angle: 360deg;
-                opacity: 0.75;
+                --osd-pass-angle: 0deg;
             }
         }
 
@@ -97,7 +90,7 @@
             border-color: rgba(125, 211, 252, 0.35) !important;
         }
 
-        /* Border-only passing glow line using standard literal angle stops */
+        /* Border-only infinite reverse glow line */
         .osd-today-shine::before {
             content: "";
             position: absolute;
@@ -106,12 +99,12 @@
             padding: 2px;
             background: conic-gradient(
                 from var(--osd-pass-angle),
-                rgba(56, 189, 248, 0.12) 0deg,
-                rgba(125, 211, 252, 0.65) 22deg,
-                rgba(224, 242, 254, 1) 36deg,
-                rgba(167, 139, 250, 0.85) 50deg,
-                rgba(56, 189, 248, 0.12) 76deg,
-                rgba(56, 189, 248, 0.12) 360deg
+                rgba(56, 189, 248, 0.14) 0deg,
+                rgba(125, 211, 252, 0.72) 24deg,
+                rgba(224, 242, 254, 1) 40deg,
+                rgba(167, 139, 250, 0.88) 56deg,
+                rgba(56, 189, 248, 0.14) 84deg,
+                rgba(56, 189, 248, 0.14) 360deg
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -123,8 +116,8 @@
             mask-composite: exclude;
             pointer-events: none;
             z-index: 5;
-            will-change: opacity;
-            animation: osdStreamerPassWave var(--streamer-pass-duration) var(--streamer-pass-ease) infinite;
+            opacity: 1;
+            animation: osdStreamerReverseOrbit var(--streamer-orbit-duration) linear infinite;
         }
 
         .osd-today-shine > * {
@@ -138,9 +131,6 @@
             .osd-champagne-piece,
             .osd-horn-paper {
                 animation: none !important;
-            }
-            .osd-today-shine::before {
-                opacity: 0.6;
             }
         }
 
@@ -402,14 +392,9 @@
             }
         };
 
-        function configurePassingOutline({
-            passSec = 3.2,
-            ease = "cubic-bezier(0.37, 0, 0.63, 1)"
-        } = {}) {
-            const safeSec = Math.max(0.2, Number(passSec) || 3.2);
-            const root = document.documentElement.style;
-            root.setProperty("--streamer-pass-duration", `${safeSec}s`);
-            root.setProperty("--streamer-pass-ease", ease);
+        function configureReverseOrbit({ orbitSec = 3.2 } = {}) {
+            const safeSec = Math.max(0.2, Number(orbitSec) || 3.2);
+            document.documentElement.style.setProperty("--streamer-orbit-duration", `${safeSec}s`);
         }
 
         function hasCameFromIndex() {
@@ -1059,14 +1044,11 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.configurePassingOutline = configurePassingOutline;
+        window.configureReverseOrbit = configureReverseOrbit;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                configurePassingOutline({
-                    passSec: 3.2,
-                    ease: "cubic-bezier(0.37, 0, 0.63, 1)"
-                });
+                configureReverseOrbit({ orbitSec: 3.2 });
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
