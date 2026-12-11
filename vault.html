@@ -10,17 +10,12 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* 2027 Streamer Sheen Timing Controls (in seconds) */
-            --sheen-in: 0.95s;
-            --sheen-hold: 0.45s;
-            --sheen-out: 1.55s;
-            --sheen-cycle: 2.95s;
-            --sheen-in-pos: 32.2%;
-            --sheen-hold-pos: 47.46%;
-            --sheen-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --sheen-out-ease: cubic-bezier(0.32, 0, 0.24, 1);
-            --sheen-peak-opacity: 0.92;
-            --sheen-rest-opacity: 0.16;
+            /* Passing Streamer Outline Controls */
+            --streamer-pass-duration: 3.4s;
+            --streamer-pass-ease: cubic-bezier(0.37, 0, 0.63, 1);
+            --streamer-trail-size: 38deg;
+            --streamer-base-alpha: 0.14;
+            --streamer-peak-alpha: 0.98;
         }
 
         body {
@@ -35,7 +30,7 @@
             user-select: text;
         }
 
-        @property --osd-shine-angle {
+        @property --osd-pass-angle {
             syntax: "<angle>";
             initial-value: 0deg;
             inherits: false;
@@ -68,31 +63,20 @@
                 opacity: 0;
             }
         }
-        @keyframes osdTodayBeamOrbit {
-            0% { --osd-shine-angle: 0deg; }
-            100% { --osd-shine-angle: 360deg; }
-        }
 
-        /* Compositor-safe glow envelope: opacity & transform only (no animating box-shadow or filter) */
-        @keyframes osdStreamerGlowEnvelope {
+        /* Smoothly passes the glow wave around the perimeter with symmetrical rise & tail-off */
+        @keyframes osdStreamerPassWave {
             0% {
-                opacity: var(--sheen-rest-opacity);
-                transform: translate3d(-6%, 0, 0) scale(0.992);
-                animation-timing-function: var(--sheen-in-ease);
+                --osd-pass-angle: 0deg;
+                opacity: 0.55;
             }
-            var(--sheen-in-pos, 32.2%) {
-                opacity: var(--sheen-peak-opacity);
-                transform: translate3d(0, 0, 0) scale(1);
-                animation-timing-function: linear;
-            }
-            var(--sheen-hold-pos, 47.46%) {
-                opacity: var(--sheen-peak-opacity);
-                transform: translate3d(0, 0, 0) scale(1);
-                animation-timing-function: var(--sheen-out-ease);
+            50% {
+                --osd-pass-angle: 180deg;
+                opacity: 1;
             }
             100% {
-                opacity: var(--sheen-rest-opacity);
-                transform: translate3d(4%, 0, 0) scale(1.004);
+                --osd-pass-angle: 360deg;
+                opacity: 0.55;
             }
         }
 
@@ -108,33 +92,30 @@
             border-color: rgba(96, 165, 250, 0.35);
         }
 
-        /* 2027 Streamer Glow Card:
-           - ::before runs the angled prismatic rim beam
-           - ::after runs the smooth GPU-composited streamer aura & directional sweep (in -> hold -> controlled out) */
+        /* Passing Streamer Outline:
+           - ::before renders the passing glow wave along the card border mask
+           - ::after provides a subtle, static ambient surface tint (no full-card pulsing or box-shadow repaints) */
         .osd-today-shine {
             position: relative;
             isolation: isolate;
             overflow: hidden;
             background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
-            border-color: rgba(125, 211, 252, 0.58) !important;
-            box-shadow:
-                0 0 24px rgba(56, 189, 248, 0.22),
-                inset 0 1px 0 0 rgba(224, 242, 254, 0.3);
+            border-color: rgba(125, 211, 252, 0.28) !important;
         }
         .osd-today-shine::before {
             content: "";
             position: absolute;
-            inset: -1.5px;
+            inset: -2px;
             border-radius: inherit;
-            padding: 1.5px;
+            padding: 2px;
             background: conic-gradient(
-                from var(--osd-shine-angle),
-                rgba(56, 189, 248, 0.16),
-                rgba(125, 211, 252, 0.95) 14%,
-                rgba(224, 242, 254, 1) 20%,
-                rgba(167, 139, 250, 0.88) 32%,
-                rgba(56, 189, 248, 0.16) 48%,
-                rgba(56, 189, 248, 0.16) 100%
+                from calc(var(--osd-pass-angle) - var(--streamer-trail-size)),
+                rgba(56, 189, 248, var(--streamer-base-alpha)) 0deg,
+                rgba(125, 211, 252, 0.55) calc(var(--streamer-trail-size) * 0.45),
+                rgba(224, 242, 254, var(--streamer-peak-alpha)) calc(var(--streamer-trail-size) * 0.72),
+                rgba(167, 139, 250, 0.65) calc(var(--streamer-trail-size) * 0.9),
+                rgba(56, 189, 248, var(--streamer-base-alpha)) calc(var(--streamer-trail-size) * 1.25),
+                rgba(56, 189, 248, var(--streamer-base-alpha)) 360deg
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -146,25 +127,17 @@
             mask-composite: exclude;
             pointer-events: none;
             z-index: 2;
-            animation: osdTodayBeamOrbit 5.5s linear infinite;
+            will-change: opacity;
+            animation: osdStreamerPassWave var(--streamer-pass-duration) var(--streamer-pass-ease) infinite;
         }
         .osd-today-shine::after {
             content: "";
             position: absolute;
-            inset: -8%;
+            inset: 0;
             border-radius: inherit;
-            background:
-                radial-gradient(ellipse 75% 65% at 50% 35%, rgba(224, 242, 254, 0.34) 0%, rgba(56, 189, 248, 0.16) 52%, rgba(167, 139, 250, 0.08) 100%),
-                linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.22) 48%, rgba(125, 211, 252, 0.14) 55%, transparent 78%);
-            box-shadow:
-                inset 0 0 28px rgba(186, 230, 253, 0.22),
-                0 0 28px rgba(125, 211, 252, 0.25);
+            background: radial-gradient(ellipse 80% 60% at 50% 25%, rgba(125, 211, 252, 0.08) 0%, transparent 72%);
             pointer-events: none;
-            z-index: 3;
-            backface-visibility: hidden;
-            transform: translateZ(0);
-            will-change: transform, opacity;
-            animation: osdStreamerGlowEnvelope var(--sheen-cycle) linear infinite;
+            z-index: 1;
         }
         .osd-today-shine > * {
             position: relative;
@@ -173,15 +146,13 @@
 
         @media (prefers-reduced-motion: reduce) {
             .osd-today-shine::before,
-            .osd-today-shine::after,
             .osd-loader-ring,
             .osd-champagne-piece,
             .osd-horn-paper {
                 animation: none !important;
             }
-            .osd-today-shine::after {
-                opacity: 0.45;
-                transform: none;
+            .osd-today-shine::before {
+                opacity: 0.5;
             }
         }
 
@@ -443,34 +414,25 @@
             }
         };
 
-        // Configures exact sheen-in, hold, and fade-out durations in seconds without layout thrashing
-        function configureStreamerGlow({
-            inSec = 0.95,
-            holdSec = 0.45,
-            outSec = 1.55,
-            inEase = "cubic-bezier(0.22, 1, 0.36, 1)",
-            outEase = "cubic-bezier(0.32, 0, 0.24, 1)",
-            peakOpacity = 0.92,
-            restOpacity = 0.16
+        // Configures how fast the glow wave passes around the outline and how wide its trail is
+        function configurePassingOutline({
+            passSec = 3.4,
+            trailDeg = 38,
+            baseAlpha = 0.14,
+            peakAlpha = 0.98,
+            ease = "cubic-bezier(0.37, 0, 0.63, 1)"
         } = {}) {
-            const safeIn = Math.max(0.08, Number(inSec) || 0.08);
-            const safeHold = Math.max(0, Number(holdSec) || 0);
-            const safeOut = Math.max(0.08, Number(outSec) || 0.08);
-            const total = safeIn + safeHold + safeOut;
-            const inPct = ((safeIn / total) * 100).toFixed(4) + "%";
-            const holdPct = (((safeIn + safeHold) / total) * 100).toFixed(4) + "%";
+            const safeSec = Math.max(0.2, Number(passSec) || 3.4);
+            const safeTrail = Math.min(180, Math.max(8, Number(trailDeg) || 38));
+            const safeBase = Math.min(0.6, Math.max(0, Number(baseAlpha) || 0.14));
+            const safePeak = Math.min(1, Math.max(0.2, Number(peakAlpha) || 0.98));
 
             const root = document.documentElement.style;
-            root.setProperty("--sheen-in", `${safeIn}s`);
-            root.setProperty("--sheen-hold", `${safeHold}s`);
-            root.setProperty("--sheen-out", `${safeOut}s`);
-            root.setProperty("--sheen-cycle", `${total}s`);
-            root.setProperty("--sheen-in-pos", inPct);
-            root.setProperty("--sheen-hold-pos", holdPct);
-            root.setProperty("--sheen-in-ease", inEase);
-            root.setProperty("--sheen-out-ease", outEase);
-            root.setProperty("--sheen-peak-opacity", String(Math.min(1, Math.max(0.1, Number(peakOpacity) || 0.92))));
-            root.setProperty("--sheen-rest-opacity", String(Math.min(0.8, Math.max(0, Number(restOpacity) || 0.16))));
+            root.setProperty("--streamer-pass-duration", `${safeSec}s`);
+            root.setProperty("--streamer-trail-size", `${safeTrail}deg`);
+            root.setProperty("--streamer-base-alpha", String(safeBase));
+            root.setProperty("--streamer-peak-alpha", String(safePeak));
+            root.setProperty("--streamer-pass-ease", ease);
         }
 
         function hasCameFromIndex() {
@@ -1120,18 +1082,16 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.configureStreamerGlow = configureStreamerGlow;
+        window.configurePassingOutline = configurePassingOutline;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                configureStreamerGlow({
-                    inSec: 0.95,
-                    holdSec: 0.45,
-                    outSec: 1.55,
-                    inEase: "cubic-bezier(0.22, 1, 0.36, 1)",
-                    outEase: "cubic-bezier(0.32, 0, 0.24, 1)",
-                    peakOpacity: 0.92,
-                    restOpacity: 0.16
+                configurePassingOutline({
+                    passSec: 3.4,
+                    trailDeg: 38,
+                    baseAlpha: 0.14,
+                    peakAlpha: 0.98,
+                    ease: "cubic-bezier(0.37, 0, 0.63, 1)"
                 });
                 applyTabVisuals();
                 renderCountdowns();
