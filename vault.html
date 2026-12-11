@@ -11,11 +11,8 @@
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
             /* Passing Streamer Outline Controls */
-            --streamer-pass-duration: 3.4s;
+            --streamer-pass-duration: 3.2s;
             --streamer-pass-ease: cubic-bezier(0.37, 0, 0.63, 1);
-            --streamer-trail-size: 38deg;
-            --streamer-base-alpha: 0.14;
-            --streamer-peak-alpha: 0.98;
         }
 
         body {
@@ -64,11 +61,11 @@
             }
         }
 
-        /* Smoothly passes the glow wave around the perimeter with symmetrical rise & tail-off */
+        /* Passes the glow line smoothly around the card border */
         @keyframes osdStreamerPassWave {
             0% {
                 --osd-pass-angle: 0deg;
-                opacity: 0.55;
+                opacity: 0.75;
             }
             50% {
                 --osd-pass-angle: 180deg;
@@ -76,7 +73,7 @@
             }
             100% {
                 --osd-pass-angle: 360deg;
-                opacity: 0.55;
+                opacity: 0.75;
             }
         }
 
@@ -92,30 +89,29 @@
             border-color: rgba(96, 165, 250, 0.35);
         }
 
-        /* Passing Streamer Outline:
-           - ::before renders the passing glow wave along the card border mask
-           - ::after provides a subtle, static ambient surface tint (no full-card pulsing or box-shadow repaints) */
         .osd-today-shine {
             position: relative;
             isolation: isolate;
             overflow: hidden;
             background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
-            border-color: rgba(125, 211, 252, 0.28) !important;
+            border-color: rgba(125, 211, 252, 0.35) !important;
         }
+
+        /* Border-only passing glow line using standard literal angle stops */
         .osd-today-shine::before {
             content: "";
             position: absolute;
-            inset: -2px;
+            inset: 0;
             border-radius: inherit;
             padding: 2px;
             background: conic-gradient(
-                from calc(var(--osd-pass-angle) - var(--streamer-trail-size)),
-                rgba(56, 189, 248, var(--streamer-base-alpha)) 0deg,
-                rgba(125, 211, 252, 0.55) calc(var(--streamer-trail-size) * 0.45),
-                rgba(224, 242, 254, var(--streamer-peak-alpha)) calc(var(--streamer-trail-size) * 0.72),
-                rgba(167, 139, 250, 0.65) calc(var(--streamer-trail-size) * 0.9),
-                rgba(56, 189, 248, var(--streamer-base-alpha)) calc(var(--streamer-trail-size) * 1.25),
-                rgba(56, 189, 248, var(--streamer-base-alpha)) 360deg
+                from var(--osd-pass-angle),
+                rgba(56, 189, 248, 0.12) 0deg,
+                rgba(125, 211, 252, 0.65) 22deg,
+                rgba(224, 242, 254, 1) 36deg,
+                rgba(167, 139, 250, 0.85) 50deg,
+                rgba(56, 189, 248, 0.12) 76deg,
+                rgba(56, 189, 248, 0.12) 360deg
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -126,22 +122,14 @@
                 linear-gradient(#000 0 0);
             mask-composite: exclude;
             pointer-events: none;
-            z-index: 2;
+            z-index: 5;
             will-change: opacity;
             animation: osdStreamerPassWave var(--streamer-pass-duration) var(--streamer-pass-ease) infinite;
         }
-        .osd-today-shine::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: radial-gradient(ellipse 80% 60% at 50% 25%, rgba(125, 211, 252, 0.08) 0%, transparent 72%);
-            pointer-events: none;
-            z-index: 1;
-        }
+
         .osd-today-shine > * {
             position: relative;
-            z-index: 4;
+            z-index: 2;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -152,7 +140,7 @@
                 animation: none !important;
             }
             .osd-today-shine::before {
-                opacity: 0.5;
+                opacity: 0.6;
             }
         }
 
@@ -414,24 +402,13 @@
             }
         };
 
-        // Configures how fast the glow wave passes around the outline and how wide its trail is
         function configurePassingOutline({
-            passSec = 3.4,
-            trailDeg = 38,
-            baseAlpha = 0.14,
-            peakAlpha = 0.98,
+            passSec = 3.2,
             ease = "cubic-bezier(0.37, 0, 0.63, 1)"
         } = {}) {
-            const safeSec = Math.max(0.2, Number(passSec) || 3.4);
-            const safeTrail = Math.min(180, Math.max(8, Number(trailDeg) || 38));
-            const safeBase = Math.min(0.6, Math.max(0, Number(baseAlpha) || 0.14));
-            const safePeak = Math.min(1, Math.max(0.2, Number(peakAlpha) || 0.98));
-
+            const safeSec = Math.max(0.2, Number(passSec) || 3.2);
             const root = document.documentElement.style;
             root.setProperty("--streamer-pass-duration", `${safeSec}s`);
-            root.setProperty("--streamer-trail-size", `${safeTrail}deg`);
-            root.setProperty("--streamer-base-alpha", String(safeBase));
-            root.setProperty("--streamer-peak-alpha", String(safePeak));
             root.setProperty("--streamer-pass-ease", ease);
         }
 
@@ -1087,10 +1064,7 @@
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
                 configurePassingOutline({
-                    passSec: 3.4,
-                    trailDeg: 38,
-                    baseAlpha: 0.14,
-                    peakAlpha: 0.98,
+                    passSec: 3.2,
                     ease: "cubic-bezier(0.37, 0, 0.63, 1)"
                 });
                 applyTabVisuals();
