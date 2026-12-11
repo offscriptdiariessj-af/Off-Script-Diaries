@@ -341,32 +341,6 @@
                 </section>
             </div>
 
-            <!-- VIEW MODE 3: DEDICATED VAULT (NOTES, POV & SOUNDTRACK) -->
-            <div id="view-vault" class="hidden space-y-5">
-                <div class="p-5 rounded-3xl bg-gradient-to-r from-indigo-600/20 to-[#1E2126] border border-indigo-400/30">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-blue-400">Private Keepsakes</span>
-                    <h2 class="text-xl font-extrabold text-white mt-1">Notes, POV & Soundtrack</h2>
-                </div>
-
-                <div id="deck-notes-stack" class="space-y-3"></div>
-
-                <div class="space-y-2.5">
-                    <div class="p-4 rounded-2xl bg-[#1E2126] border-l-4 border-l-blue-500 border border-white/10">
-                        <span id="deck-pov1-name" class="text-[11px] font-bold uppercase text-blue-400"></span>
-                        <p id="deck-pov1-note" class="text-sm text-white/90 mt-1"></p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#1E2126] border-l-4 border-l-emerald-500 border border-white/10">
-                        <span id="deck-pov2-name" class="text-[11px] font-bold uppercase text-emerald-400"></span>
-                        <p id="deck-pov2-note" class="text-sm text-white/90 mt-1"></p>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-[#1E2126] border border-white/10">
-                    <h3 id="deck-sound-title" class="text-sm font-bold text-white mb-2"></h3>
-                    <div id="deck-sound-list" class="divide-y divide-white/10"></div>
-                </div>
-            </div>
-
         </main>
 
         <!-- DISTINCT 4-TAB VIEWER BOTTOM BAR -->
@@ -381,9 +355,9 @@
                 <button id="tab-stats" type="button" onclick="handleNavTab('stats')" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
                     <span>◈</span><span>Stats</span>
                 </button>
-                <button id="tab-vault" type="button" onclick="handleNavTab('vault')" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
-                    <span>✦</span><span>Vault</span>
-                </button>
+                <a id="tab-vault" href="vault.html" data-osd-vault-link class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                    <span>🔐</span><span>Vault</span>
+                </a>
             </div>
         </nav>
 
@@ -504,7 +478,7 @@
             }, { capture: true });
         })();
 
-        const VALID_MODES = ['home', 'stats', 'vault'];
+        const VALID_MODES = ['home', 'stats'];
         const TOGETHER_START_MS = new Date(2025, 5, 18, 0, 0, 0, 0).getTime();
         const OSD_STORY_PERSIST_KEY = 'osd_story_reader_open';
         const OSD_FROM_INDEX_KEY = 'osd_came_from_index';
@@ -529,7 +503,7 @@
         }
 
         function bindMagazineAccessLinks() {
-            document.querySelectorAll('a[href="emagazine.html"], [data-osd-magazine-link]').forEach(el => {
+            document.querySelectorAll('a[href="emagazine.html"], [data-osd-magazine-link], a[href="vault.html"], [data-osd-vault-link]').forEach(el => {
                 if (el.dataset.osdMagGateBound) return;
                 el.dataset.osdMagGateBound = '1';
                 el.addEventListener('click', () => {
@@ -970,8 +944,7 @@
 
             const views = {
                 home: document.getElementById('view-home'),
-                stats: document.getElementById('view-stats'),
-                vault: document.getElementById('view-vault')
+                stats: document.getElementById('view-stats')
             };
             Object.entries(views).forEach(([k, el]) => {
                 el.classList.toggle('hidden', k !== targetMode);
@@ -1282,10 +1255,6 @@
             document.getElementById('home-pov1-note').textContent = data.sections.perspectives.partnerOneNote || '';
             document.getElementById('home-pov2-name').textContent = data.sections.perspectives.partnerTwoName || '';
             document.getElementById('home-pov2-note').textContent = data.sections.perspectives.partnerTwoNote || '';
-            document.getElementById('deck-pov1-name').textContent = data.sections.perspectives.partnerOneName || '';
-            document.getElementById('deck-pov1-note').textContent = data.sections.perspectives.partnerOneNote || '';
-            document.getElementById('deck-pov2-name').textContent = data.sections.perspectives.partnerTwoName || '';
-            document.getElementById('deck-pov2-note').textContent = data.sections.perspectives.partnerTwoNote || '';
 
             document.getElementById('home-timeline-container').innerHTML = (data.sections.milestones || []).map(m => `
                 <div>
@@ -1305,7 +1274,6 @@
 
             document.getElementById('home-soundtrack-title').textContent = data.sections.soundtrack.albumTitle || '';
             document.getElementById('home-soundtrack-note').textContent = data.sections.soundtrack.curatorNote || '';
-            document.getElementById('deck-sound-title').textContent = data.sections.soundtrack.albumTitle || '';
             const trackHtml = (data.sections.soundtrack.tracks || []).map((t, i) => `
                 <div class="py-2.5 flex items-center justify-between text-xs">
                     <div class="truncate pr-2">
@@ -1317,19 +1285,11 @@
                 </div>
             `).join('');
             document.getElementById('home-soundtrack-list').innerHTML = trackHtml;
-            document.getElementById('deck-sound-list').innerHTML = trackHtml;
 
             document.getElementById('home-notes-container').innerHTML = (data.sections.loveNotes || []).map(n => `
                 <div class="snap-start shrink-0 w-60 p-4 rounded-2xl bg-[#1E2126] border border-white/10">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">${n.tag || ''}</span>
                     <p class="text-xs text-white/90 mt-2 leading-relaxed">"${n.message || ''}"</p>
-                </div>
-            `).join('');
-
-            document.getElementById('deck-notes-stack').innerHTML = (data.sections.loveNotes || []).map(n => `
-                <div class="p-4 rounded-2xl bg-[#1E2126] border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">${n.tag || ''}</span>
-                    <p class="text-sm text-white/90 mt-1.5 leading-relaxed">"${n.message || ''}"</p>
                 </div>
             `).join('');
 
