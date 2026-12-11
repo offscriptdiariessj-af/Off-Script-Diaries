@@ -10,9 +10,8 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* Infinite Circular Reverse Streamer Outline Controls */
-            --streamer-orbit-duration: 3.2s;
-            --streamer-border-width: 2px;
+            /* Counter-Clockwise Perimeter Runner Controls */
+            --runner-loop-duration: 3.4s;
         }
 
         body {
@@ -55,13 +54,13 @@
             }
         }
 
-        /* Non-stop circular reverse rotation (360deg -> 0deg) all around the card */
-        @keyframes osdStreamerCircularReverse {
+        /* Non-stop loop along the card perimeter in counter-clockwise direction */
+        @keyframes osdPerimeterLoopReverse {
             0% {
-                transform: translate(-50%, -50%) rotate(360deg);
+                offset-distance: 100%;
             }
             100% {
-                transform: translate(-50%, -50%) rotate(0deg);
+                offset-distance: 0%;
             }
         }
 
@@ -82,49 +81,33 @@
             isolation: isolate;
             overflow: hidden;
             background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
-            border-color: rgba(125, 211, 252, 0.25) !important;
+            border-color: rgba(125, 211, 252, 0.35) !important;
         }
 
-        /* Rotating circular streamer disc behind the inner card mask */
+        /* Glowing tracer pill following the exact rounded rectangle path of the card */
         .osd-today-shine::before {
             content: "";
             position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 320px;
-            height: 320px;
-            min-width: 260%;
-            min-height: 260%;
-            aspect-ratio: 1 / 1;
-            background: conic-gradient(
-                from 0deg,
-                rgba(56, 189, 248, 0.12) 0deg,
-                rgba(125, 211, 252, 0.8) 26deg,
-                rgba(224, 242, 254, 1) 42deg,
-                rgba(167, 139, 250, 0.92) 58deg,
-                rgba(56, 189, 248, 0.12) 90deg,
-                rgba(56, 189, 248, 0.12) 360deg
-            );
+            top: 0;
+            left: 0;
+            width: 28px;
+            height: 4px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, rgba(167, 139, 250, 0.25), #7DD3FC 45%, #FFFFFF 80%, #38BDF8 100%);
+            box-shadow:
+                0 0 10px 2px rgba(125, 211, 252, 0.85),
+                0 0 18px 4px rgba(56, 189, 248, 0.45);
+            offset-path: inset(1px round 16px);
+            offset-rotate: auto;
+            offset-distance: 100%;
             pointer-events: none;
-            z-index: 1;
-            will-change: transform;
-            animation: osdStreamerCircularReverse var(--streamer-orbit-duration) linear infinite;
-        }
-
-        /* Inner card mask leaving only the 2px looping border outline exposed */
-        .osd-today-shine::after {
-            content: "";
-            position: absolute;
-            inset: var(--streamer-border-width);
-            border-radius: inherit;
-            background: linear-gradient(160deg, rgba(32, 36, 44, 0.97) 0%, rgba(20, 24, 31, 0.99) 100%);
-            pointer-events: none;
-            z-index: 2;
+            z-index: 6;
+            animation: osdPerimeterLoopReverse var(--runner-loop-duration) linear infinite;
         }
 
         .osd-today-shine > * {
             position: relative;
-            z-index: 3;
+            z-index: 2;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -373,7 +356,7 @@
                 title: "Sharan's Birthday",
                 originYear: 2003,
                 month: 12,
-                day: 10,
+                day: 11,
                 cover: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=75"
             },
             her: {
@@ -394,9 +377,9 @@
             }
         };
 
-        function configureCircularReverse({ orbitSec = 3.2 } = {}) {
-            const safeSec = Math.max(0.2, Number(orbitSec) || 3.2);
-            document.documentElement.style.setProperty("--streamer-orbit-duration", `${safeSec}s`);
+        function configurePerimeterLoop({ loopSec = 3.4 } = {}) {
+            const safeSec = Math.max(0.2, Number(loopSec) || 3.4);
+            document.documentElement.style.setProperty("--runner-loop-duration", `${safeSec}s`);
         }
 
         function hasCameFromIndex() {
@@ -1046,11 +1029,11 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.configureCircularReverse = configureCircularReverse;
+        window.configurePerimeterLoop = configurePerimeterLoop;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                configureCircularReverse({ orbitSec: 3.2 });
+                configurePerimeterLoop({ loopSec: 3.4 });
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
