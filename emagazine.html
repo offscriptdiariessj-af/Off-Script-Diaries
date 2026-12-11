@@ -297,7 +297,7 @@
                 <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span>⌂</span><span>Home</span></a>
                 <button id="nav-mag-refresh" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold"><span>📖</span><span>Magazine</span></button>
                 <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span>◈</span><span>Stats</span></a>
-                <a id="mag-vault-link" href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                <a id="mag-vault-link" href="vault.html" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
                     <span class="relative inline-flex items-center justify-center">
                         <span id="mag-vault-icon">🔐</span>
                         <span id="mag-vault-popper-fx" class="osd-vault-popper-fx hidden" aria-hidden="true">
@@ -1088,6 +1088,14 @@
             renderMagazine(searchInput.value);
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
+
+        if (magVaultLink) {
+            magVaultLink.addEventListener("click", () => {
+                try {
+                    sessionStorage.setItem(OSD_FROM_INDEX_KEY, "1");
+                } catch {}
+            });
+        }
 
         onValue(vaultMilestonesRef, (snap) => {
             const val = snap.val();
