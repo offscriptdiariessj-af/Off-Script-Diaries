@@ -222,7 +222,7 @@
                 <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-400 border-r-blue-500/40 osd-ring-outer"></div>
                 <div class="absolute inset-2.5 rounded-full border border-dashed border-sky-300/35 osd-ring-inner"></div>
                 <div class="w-16 h-16 rounded-full bg-[#1E2126] border border-blue-400/40 shadow-2xl shadow-blue-950/60 overflow-hidden flex items-center justify-center">
-                    <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" />
+                    <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" onerror="this.src='osd.jpg'" />
                 </div>
             </div>
 
@@ -255,9 +255,9 @@
         <header class="sticky top-0 z-40 bg-[#121417]/90 backdrop-blur-md border-b border-white/10">
             <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
                 <div class="flex items-center gap-3 min-w-0">
-                    <a href="index.html#home" aria-label="Back to Home" class="osd-nav-item w-10 h-10 rounded-full bg-[#1E2126] border border-blue-400/50 flex items-center justify-center text-white/85 hover:text-white shrink-0">
-                        ←
-                    </a>
+                    <div class="w-10 h-10 rounded-full bg-[#1E2126] border border-blue-400/50 overflow-hidden flex items-center justify-center shrink-0">
+                        <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" onerror="this.src='osd.jpg'" />
+                    </div>
                     <div class="truncate">
                         <h1 id="vault-secret-trigger" style="touch-action: manipulation;" class="text-base font-bold text-white truncate leading-tight">Vault</h1>
                         <p class="text-[11px] text-blue-400 truncate">Off Script Diaries</p>
@@ -272,7 +272,7 @@
             <!-- HEADER + SEGMENTED MODE CONTROL -->
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <h1 class="text-lg md:text-2xl font-bold tracking-tight text-white truncate">Milestones</h1>
+                    <h1 class="text-lg md:text-2xl font-bold tracking-tight text-white truncate">Moments to Celebrate</h1>
                 </div>
 
                 <div role="tablist" aria-label="Countdown mode" class="inline-grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#1E2126] border border-white/10 shrink-0">
@@ -475,6 +475,18 @@
             return Math.abs(Number(count)) === 1 ? singular : plural;
         }
 
+        function formatOrdinal(n) {
+            const num = Math.max(1, Math.floor(Number(n) || 1));
+            const mod100 = num % 100;
+            if (mod100 >= 11 && mod100 <= 13) return `${num}th`;
+            switch (num % 10) {
+                case 1: return `${num}st`;
+                case 2: return `${num}nd`;
+                case 3: return `${num}rd`;
+                default: return `${num}th`;
+            }
+        }
+
         function formatCompactCalendar(months, weeks, days) {
             const parts = [];
             if (months > 0) parts.push(`${months} ${pluralize(months, "month", "months")}`);
@@ -493,9 +505,15 @@
         }
 
         function todayMessage(milestone) {
-            if (milestone.id === "sharan") return "Many more happy returns of the day Sharan";
-            if (milestone.id === "her") return "Many more happy returns of the day Jemi";
-            return "Happy anniversary";
+            if (milestone.id === "sharan" || milestone.id === "her") return "Cheers, It's Your Day, My Love!";
+            return "Let's Celebrate Another Year Together.";
+        }
+
+        function bottomBannerMessage(milestone, now) {
+            const count = Math.max(0, now.getFullYear() - Number(milestone.originYear || now.getFullYear()));
+            if (milestone.id === "sharan") return `His ${count}th birthday • Turning ${count}`;
+            if (milestone.id === "her") return `Her ${count}th birthday • Turning ${count}`;
+            return `${formatOrdinal(count)} Anniversary`;
         }
 
         let milestones = loadMilestones();
@@ -675,7 +693,7 @@
             if (key === lastAnnouncedSpecialKey) return;
             lastAnnouncedSpecialKey = key;
 
-            const names = activeMilestones.map((m) => todayMessage(m)).join(" & ");
+            const names = activeMilestones.map((m) => bottomBannerMessage(m, now)).join(" & ");
             if ("Notification" in window && Notification.permission === "granted") {
                 try {
                     new Notification(names, { icon: "OSD.jpg" });
@@ -704,7 +722,7 @@
             if (domRefs.todayBanner) {
                 domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
                 if (isCelebrating && domRefs.todayBannerText) {
-                    domRefs.todayBannerText.textContent = activeMilestones.map((m) => todayMessage(m)).join(" & ");
+                    domRefs.todayBannerText.textContent = activeMilestones.map((m) => bottomBannerMessage(m, now)).join(" & ");
                 }
             }
             if (domRefs.desktopDot) {
