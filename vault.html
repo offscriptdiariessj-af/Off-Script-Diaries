@@ -9,6 +9,14 @@
         :root {
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Explicit Sheen Timing Config (edit these directly to tune speed & fade) */
+            --sheen-total-duration: 5.2s;   /* Full cycle length */
+            --sheen-in-duration: 1.6s;      /* How long the sheen takes to fade/rise in */
+            --sheen-hold-duration: 1.2s;    /* How long it stays at full sheen */
+            --sheen-out-duration: 2.4s;     /* Exact fade-out / settle time */
+            --sheen-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --sheen-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         body {
@@ -72,30 +80,30 @@
             0% { --osd-shine-angle: 0deg; }
             100% { --osd-shine-angle: 360deg; }
         }
-        /* Two symmetric half-cycles (0% -> 50% rise, 50% -> 100% fall) so the out-ease matches the in-ease */
-        @keyframes osdCardWholeShine {
+
+        /* Explicit staged sheen:
+           1. --sheen-in-stop: sheen rises to peak
+           2. --sheen-hold-stop: brief hold at peak
+           3. 100%: long, controlled fade-out (--sheen-out-duration) */
+        @keyframes osdCardSheenStaged {
             0% {
-                opacity: 0.24;
-                box-shadow:
-                    0 0 0 1px rgba(186, 230, 253, 0.22),
-                    0 0 14px rgba(56, 189, 248, 0.14),
-                    inset 0 0 12px rgba(255, 255, 255, 0.05);
-                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+                opacity: 0;
+                transform: scale(0.99);
+                animation-timing-function: var(--sheen-in-ease);
             }
-            50% {
-                opacity: 0.85;
-                box-shadow:
-                    0 0 0 1px rgba(224, 242, 254, 0.55),
-                    0 0 24px rgba(125, 211, 252, 0.34),
-                    inset 0 0 22px rgba(255, 255, 255, 0.16);
-                animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0);
+            var(--sheen-in-stop, 30.77%) {
+                opacity: 0.88;
+                transform: scale(1);
+                animation-timing-function: linear;
+            }
+            var(--sheen-hold-stop, 53.85%) {
+                opacity: 0.88;
+                transform: scale(1);
+                animation-timing-function: var(--sheen-out-ease);
             }
             100% {
-                opacity: 0.24;
-                box-shadow:
-                    0 0 0 1px rgba(186, 230, 253, 0.22),
-                    0 0 14px rgba(56, 189, 248, 0.14),
-                    inset 0 0 12px rgba(255, 255, 255, 0.05);
+                opacity: 0;
+                transform: scale(1.01);
             }
         }
 
@@ -155,13 +163,17 @@
             background: radial-gradient(
                 ellipse at 50% 35%,
                 rgba(255, 255, 255, 0.24) 0%,
-                rgba(186, 230, 253, 0.14) 48%,
-                rgba(56, 189, 248, 0.06) 100%
+                rgba(186, 230, 253, 0.14) 50%,
+                rgba(56, 189, 248, 0.05) 100%
             );
+            box-shadow:
+                0 0 0 1px rgba(224, 242, 254, 0.48),
+                0 0 22px rgba(125, 211, 252, 0.28),
+                inset 0 0 20px rgba(255, 255, 255, 0.14);
             pointer-events: none;
             z-index: 3;
-            will-change: transform, opacity, box-shadow;
-            animation: osdCardWholeShine 3.6s linear infinite;
+            will-change: transform, opacity;
+            animation: osdCardSheenStaged var(--sheen-total-duration) linear infinite;
         }
         .osd-today-shine > * {
             position: relative;
@@ -424,6 +436,26 @@
                 cover: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80"
             }
         };
+
+        // Helper to set exact sheen-in, hold, and fade-out speeds in seconds
+        function setCardSheenTiming({ inSec = 1.6, holdSec = 1.2, outSec = 2.4, inEase, outEase } = {}) {
+            const safeIn = Math.max(0.05, Number(inSec) || 0.05);
+            const safeHold = Math.max(0, Number(holdSec) || 0);
+            const safeOut = Math.max(0.05, Number(outSec) || 0.05);
+            const total = safeIn + safeHold + safeOut;
+            const inPct = ((safeIn / total) * 100).toFixed(2) + "%";
+            const holdPct = (((safeIn + safeHold) / total) * 100).toFixed(2) + "%";
+
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty("--sheen-total-duration", `${total.toFixed(2)}s`);
+            rootStyle.setProperty("--sheen-in-duration", `${safeIn.toFixed(2)}s`);
+            rootStyle.setProperty("--sheen-hold-duration", `${safeHold.toFixed(2)}s`);
+            rootStyle.setProperty("--sheen-out-duration", `${safeOut.toFixed(2)}s`);
+            rootStyle.setProperty("--sheen-in-stop", inPct);
+            rootStyle.setProperty("--sheen-hold-stop", holdPct);
+            if (inEase) rootStyle.setProperty("--sheen-in-ease", inEase);
+            if (outEase) rootStyle.setProperty("--sheen-out-ease", outEase);
+        }
 
         function hasCameFromIndex() {
             if (sessionStorage.getItem(OSD_FROM_INDEX_KEY) === "1") {
@@ -1077,9 +1109,17 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
+        window.setCardSheenTiming = setCardSheenTiming;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
+                setCardSheenTiming({
+                    inSec: 1.6,
+                    holdSec: 1.2,
+                    outSec: 2.4,
+                    inEase: "cubic-bezier(0.16, 1, 0.3, 1)",
+                    outEase: "cubic-bezier(0.22, 1, 0.36, 1)"
+                });
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
