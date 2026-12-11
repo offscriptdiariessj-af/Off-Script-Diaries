@@ -226,13 +226,6 @@
                     </span>
                 </nav>
 
-                <button
-                    type="button"
-                    onclick="openDateModal()"
-                    class="osd-nav-item h-8 md:h-9 px-3.5 rounded-2xl bg-[#1E2126] hover:bg-blue-500/15 border border-white/10 hover:border-blue-400/35 text-xs font-medium text-white/85 hover:text-blue-200 shrink-0"
-                >
-                    Dates
-                </button>
             </div>
         </header>
 
@@ -319,49 +312,6 @@
 
     </div>
 
-    <!-- DATE CONFIGURATION MODAL -->
-    <div id="date-config-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">Dates</h2>
-                <button type="button" onclick="closeDateModal()" aria-label="Close" class="w-7 h-7 rounded-xl bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">
-                    ✕
-                </button>
-            </div>
-
-            <form id="date-config-form" onsubmit="saveMilestoneConfig(event)" class="space-y-3 text-xs">
-                <div class="space-y-1">
-                    <label class="block text-white/65 text-[11px]">Sharan's Birthday</label>
-                    <input id="cfg-sharan-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-
-                <div class="space-y-1">
-                    <label class="block text-white/65 text-[11px]">Her Birthday</label>
-                    <input id="cfg-her-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-
-                <div class="space-y-1">
-                    <label class="block text-white/65 text-[11px]">Our Anniversary</label>
-                    <input id="cfg-anniv-date" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#121417] border border-white/10 text-white focus:outline-none focus:border-blue-500" />
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-2">
-                    <button type="button" onclick="resetMilestoneDefaults()" class="h-9 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/65 text-xs font-medium transition">
-                        Reset
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeDateModal()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">
-                            Cancel
-                        </button>
-                        <button type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script src="js/store.js"></script>
     <script>
         const OSD_FROM_INDEX_KEY = "osd_came_from_index";
@@ -373,8 +323,8 @@
                 id: "sharan",
                 title: "Sharan's Birthday",
                 originYear: 2003,
-                month: 12,
-                day: 10,
+                month: 6,
+                day: 19,
                 cover: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=75"
             },
             her: {
@@ -480,23 +430,9 @@
 
         function loadMilestones() {
             try {
-                const raw = localStorage.getItem(VAULT_DATES_KEY);
-                if (!raw) return structuredClone(DEFAULT_MILESTONES);
-                const parsed = JSON.parse(raw);
-                const merged = structuredClone(DEFAULT_MILESTONES);
-                ["sharan", "her", "anniversary"].forEach((key) => {
-                    if (parsed[key] && Number.isInteger(parsed[key].month) && Number.isInteger(parsed[key].day)) {
-                        merged[key].month = Math.min(12, Math.max(1, parsed[key].month));
-                        merged[key].day = Math.min(31, Math.max(1, parsed[key].day));
-                        if (Number.isInteger(parsed[key].originYear)) {
-                            merged[key].originYear = parsed[key].originYear;
-                        }
-                    }
-                });
-                return merged;
-            } catch {
-                return structuredClone(DEFAULT_MILESTONES);
-            }
+                localStorage.removeItem(VAULT_DATES_KEY);
+            } catch {}
+            return structuredClone(DEFAULT_MILESTONES);
         }
 
         function loadActiveTab() {
@@ -963,69 +899,6 @@
             renderCountdowns();
         }
 
-        function toDateInputValue(month, day) {
-            const yr = new Date().getFullYear();
-            const clamped = clampDayToMonth(yr, month, day);
-            return `${yr}-${String(month).padStart(2, "0")}-${String(clamped).padStart(2, "0")}`;
-        }
-
-        function openDateModal() {
-            const modal = document.getElementById("date-config-modal");
-            document.getElementById("cfg-sharan-date").value = toDateInputValue(milestones.sharan.month, milestones.sharan.day);
-            document.getElementById("cfg-her-date").value = toDateInputValue(milestones.her.month, milestones.her.day);
-            document.getElementById("cfg-anniv-date").value = toDateInputValue(milestones.anniversary.month, milestones.anniversary.day);
-            if (modal) modal.classList.remove("hidden");
-        }
-
-        function closeDateModal() {
-            const modal = document.getElementById("date-config-modal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        function parseMonthDayFromInput(val) {
-            const parts = String(val || "").split("-");
-            if (parts.length !== 3) return null;
-            const m = Number(parts[1]);
-            const d = Number(parts[2]);
-            if (!Number.isInteger(m) || !Number.isInteger(d) || m < 1 || m > 12 || d < 1 || d > 31) return null;
-            return { month: m, day: d };
-        }
-
-        function saveMilestoneConfig(event) {
-            event.preventDefault();
-            const s = parseMonthDayFromInput(document.getElementById("cfg-sharan-date").value);
-            const h = parseMonthDayFromInput(document.getElementById("cfg-her-date").value);
-            const a = parseMonthDayFromInput(document.getElementById("cfg-anniv-date").value);
-            if (!s || !h || !a) return;
-
-            milestones.sharan.month = s.month;
-            milestones.sharan.day = s.day;
-            milestones.her.month = h.month;
-            milestones.her.day = h.day;
-            milestones.anniversary.month = a.month;
-            milestones.anniversary.day = a.day;
-
-            try {
-                localStorage.setItem(VAULT_DATES_KEY, JSON.stringify({
-                    sharan: { originYear: milestones.sharan.originYear, month: s.month, day: s.day },
-                    her: { originYear: milestones.her.originYear, month: h.month, day: h.day },
-                    anniversary: { originYear: milestones.anniversary.originYear, month: a.month, day: a.day }
-                }));
-            } catch {}
-
-            closeDateModal();
-            renderCountdowns();
-        }
-
-        function resetMilestoneDefaults() {
-            milestones = structuredClone(DEFAULT_MILESTONES);
-            try {
-                localStorage.removeItem(VAULT_DATES_KEY);
-            } catch {}
-            openDateModal();
-            renderCountdowns();
-        }
-
         function revealVaultShell() {
             if (vaultRevealed) return;
             vaultRevealed = true;
@@ -1043,10 +916,6 @@
         }
 
         window.switchVaultTab = switchVaultTab;
-        window.openDateModal = openDateModal;
-        window.closeDateModal = closeDateModal;
-        window.saveMilestoneConfig = saveMilestoneConfig;
-        window.resetMilestoneDefaults = resetMilestoneDefaults;
         window.configureReverseOrbit = configureReverseOrbit;
 
         if (isAllowedFromIndex) {
