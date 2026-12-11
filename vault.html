@@ -10,8 +10,9 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* Infinite Reverse Streamer Outline Controls */
+            /* Infinite Circular Reverse Streamer Outline Controls */
             --streamer-orbit-duration: 3.2s;
+            --streamer-border-width: 2px;
         }
 
         body {
@@ -54,8 +55,8 @@
             }
         }
 
-        /* GPU-composited full 360-degree circular spin in reverse (360deg -> 0deg) */
-        @keyframes osdStreamerReverseOrbit {
+        /* Non-stop circular reverse rotation (360deg -> 0deg) all around the card */
+        @keyframes osdStreamerCircularReverse {
             0% {
                 transform: translate(-50%, -50%) rotate(360deg);
             }
@@ -76,44 +77,46 @@
             border-color: rgba(96, 165, 250, 0.35);
         }
 
-        /* Card frame: clips rotating disc to card bounds & isolates stacking layers */
         .osd-today-shine {
             position: relative;
             isolation: isolate;
             overflow: hidden;
             background: linear-gradient(160deg, rgba(32, 36, 44, 0.95) 0%, rgba(20, 24, 31, 0.98) 100%);
-            border-color: rgba(125, 211, 252, 0.28) !important;
+            border-color: rgba(125, 211, 252, 0.25) !important;
         }
 
-        /* Oversized square conic disc rotating circularly around all 4 sides of the card */
+        /* Rotating circular streamer disc behind the inner card mask */
         .osd-today-shine::before {
             content: "";
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 260%;
+            width: 320px;
+            height: 320px;
+            min-width: 260%;
+            min-height: 260%;
             aspect-ratio: 1 / 1;
             background: conic-gradient(
                 from 0deg,
-                rgba(56, 189, 248, 0.14) 0deg,
-                rgba(125, 211, 252, 0.78) 26deg,
+                rgba(56, 189, 248, 0.12) 0deg,
+                rgba(125, 211, 252, 0.8) 26deg,
                 rgba(224, 242, 254, 1) 42deg,
-                rgba(167, 139, 250, 0.9) 58deg,
-                rgba(56, 189, 248, 0.14) 88deg,
-                rgba(56, 189, 248, 0.14) 360deg
+                rgba(167, 139, 250, 0.92) 58deg,
+                rgba(56, 189, 248, 0.12) 90deg,
+                rgba(56, 189, 248, 0.12) 360deg
             );
             pointer-events: none;
             z-index: 1;
             will-change: transform;
-            animation: osdStreamerReverseOrbit var(--streamer-orbit-duration) linear infinite;
+            animation: osdStreamerCircularReverse var(--streamer-orbit-duration) linear infinite;
         }
 
-        /* Inner surface inset by 2px so only a crisp 2px looping border outline remains visible */
+        /* Inner card mask leaving only the 2px looping border outline exposed */
         .osd-today-shine::after {
             content: "";
             position: absolute;
-            inset: 2px;
-            border-radius: calc(inherit - 2px);
+            inset: var(--streamer-border-width);
+            border-radius: inherit;
             background: linear-gradient(160deg, rgba(32, 36, 44, 0.97) 0%, rgba(20, 24, 31, 0.99) 100%);
             pointer-events: none;
             z-index: 2;
@@ -391,7 +394,7 @@
             }
         };
 
-        function configureReverseOrbit({ orbitSec = 3.2 } = {}) {
+        function configureCircularReverse({ orbitSec = 3.2 } = {}) {
             const safeSec = Math.max(0.2, Number(orbitSec) || 3.2);
             document.documentElement.style.setProperty("--streamer-orbit-duration", `${safeSec}s`);
         }
@@ -1043,11 +1046,11 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.configureReverseOrbit = configureReverseOrbit;
+        window.configureCircularReverse = configureCircularReverse;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                configureReverseOrbit({ orbitSec: 3.2 });
+                configureCircularReverse({ orbitSec: 3.2 });
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
