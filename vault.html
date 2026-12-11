@@ -167,20 +167,73 @@
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
+
+        /* Preloader animations (same as index) */
+        @keyframes osdOrbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes osdOrbitReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes osdCorePulse {
+            0%, 100% { transform: scale(0.94); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        @keyframes osdShimmerSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(260%); }
+        }
+        @keyframes osdFloatUp {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .osd-ring-outer {
+            animation: osdOrbitSpin 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .osd-ring-inner {
+            animation: osdOrbitReverse 1.9s linear infinite;
+        }
+        .osd-core-glow {
+            animation: osdCorePulse 2.2s ease-in-out infinite;
+        }
+        .osd-shimmer-bar {
+            animation: osdShimmerSlide 1.55s ease-in-out infinite;
+        }
+        .osd-float {
+            animation: osdFloatUp 3s ease-in-out infinite;
+        }
     </style>
 </head>
-<body class="font-sans antialiased pb-24 md:pb-12 overflow-hidden">
+<body class="font-sans antialiased pb-24 overflow-hidden">
 
     <!-- SUBTLE CELEBRATION OVERLAY (ACTIVE ONLY ON MATCHING MILESTONE DATES) -->
     <div id="osd-celebration-layer" class="hidden pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true"></div>
 
-    <!-- PRELOADER -->
-    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-300">
-        <div class="relative w-16 h-16 flex items-center justify-center mb-3">
-            <div class="absolute inset-0 rounded-full border border-white/10 border-t-blue-400 osd-loader-ring"></div>
-            <img src="OSD.jpg" alt="Off Script Diaries" class="w-11 h-11 rounded-full object-cover aspect-square" onerror="this.style.display='none'" />
+    <!-- PRELOADER (same as index) -->
+    <div id="osd-preloader" class="fixed inset-0 z-50 bg-[#121417] flex flex-col items-center justify-center px-6 transition-opacity duration-500">
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl osd-core-glow"></div>
         </div>
-        <span class="text-xs font-medium text-white/60">Vault</span>
+
+        <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full osd-float">
+            <div class="relative w-24 h-24 flex items-center justify-center mb-6">
+                <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-400 border-r-blue-500/40 osd-ring-outer"></div>
+                <div class="absolute inset-2.5 rounded-full border border-dashed border-sky-300/35 osd-ring-inner"></div>
+                <div class="w-16 h-16 rounded-full bg-[#1E2126] border border-blue-400/40 shadow-2xl shadow-blue-950/60 overflow-hidden flex items-center justify-center">
+                    <img src="OSD.jpg" alt="Off Script Diaries Logo" class="w-full h-full object-cover aspect-square" />
+                </div>
+            </div>
+
+            <p class="text-[11px] font-bold uppercase tracking-[0.26em] text-blue-400">Off Script Diaries</p>
+            <h2 id="preloader-status" class="text-base font-bold text-white mt-1.5">Preparing our little world...</h2>
+            <p class="text-xs text-white/50 mt-1">Our story is loading</p>
+
+            <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-6 relative">
+                <div class="w-20 h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-300 to-blue-500 osd-shimmer-bar"></div>
+            </div>
+        </div>
     </div>
 
     <!-- DIRECT-LINK ACCESS GUARD -->
@@ -198,34 +251,18 @@
     <!-- APP SHELL -->
     <div id="app-shell" class="opacity-0 pointer-events-none transition-opacity duration-300">
 
-        <!-- TOP BAR + DESKTOP NAV STATES -->
-        <header class="sticky top-0 z-40 bg-[#121417]/85 backdrop-blur-xl border-b border-white/[0.08]">
-            <div class="max-w-md md:max-w-4xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <a href="index.html#home" aria-label="Back to Home" class="osd-nav-item w-9 h-9 rounded-2xl bg-[#1E2126] border border-white/10 hover:border-blue-400/40 flex items-center justify-center text-white/80 hover:text-white shrink-0">
+        <!-- TOP HEADER (same size as index) -->
+        <header class="sticky top-0 z-40 bg-[#121417]/90 backdrop-blur-md border-b border-white/10">
+            <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    <a href="index.html#home" aria-label="Back to Home" class="osd-nav-item w-10 h-10 rounded-full bg-[#1E2126] border border-blue-400/50 flex items-center justify-center text-white/85 hover:text-white shrink-0">
                         ←
                     </a>
-                    <span id="vault-secret-trigger" style="touch-action: manipulation;" class="text-sm md:text-base font-bold tracking-tight text-white truncate">Vault</span>
+                    <div class="truncate">
+                        <h1 id="vault-secret-trigger" style="touch-action: manipulation;" class="text-base font-bold text-white truncate leading-tight">Vault</h1>
+                        <p class="text-[11px] text-blue-400 truncate">Off Script Diaries</p>
+                    </div>
                 </div>
-
-                <!-- DESKTOP NAV -->
-                <nav id="desktop-nav" aria-label="Desktop Navigation" class="hidden md:flex items-center gap-1 bg-[#1E2126]/90 p-1 rounded-2xl border border-white/10">
-                    <a href="index.html#home" data-nav="home" class="osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/55 hover:text-white hover:bg-white/[0.05]">
-                        Home
-                    </a>
-                    <a href="emagazine.html" data-nav="magazine" class="osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/55 hover:text-white hover:bg-white/[0.05]">
-                        Magazine
-                    </a>
-                    <a href="index.html#stats" data-nav="stats" class="osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/55 hover:text-white hover:bg-white/[0.05]">
-                        Stats
-                    </a>
-                    <span id="desktop-vault-tab" data-nav="vault" aria-current="page" class="osd-nav-item px-3.5 py-1.5 rounded-xl text-xs font-semibold text-blue-400 bg-blue-500/15 border border-blue-400/30 inline-flex items-center gap-1.5">
-                        <span id="desktop-vault-icon">🔐</span>
-                        <span>Vault</span>
-                        <span id="desktop-today-dot" class="hidden w-1.5 h-1.5 rounded-full bg-sky-300"></span>
-                    </span>
-                </nav>
-
             </div>
         </header>
 
@@ -282,37 +319,53 @@
 
         </main>
 
-        <!-- MOBILE BOTTOM NAVIGATION -->
-        <nav id="mobile-nav" aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/90 backdrop-blur-xl border-t border-white/10">
-            <div class="max-w-md mx-auto h-16 grid grid-cols-4 items-center text-center text-[11px]">
-                <a href="index.html#home" data-nav="home" class="osd-nav-item text-white/55 hover:text-white flex flex-col items-center justify-center gap-0.5 py-1 font-medium">
-                    <span class="text-sm leading-none">⌂</span>
-                    <span>Home</span>
-                    <span class="w-4 h-0.5 rounded-full bg-transparent mt-0.5"></span>
+        <!-- BOTTOM NAVIGATION (same as index) -->
+        <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#1E2126]/95 backdrop-blur-md border-t border-white/10">
+            <div class="max-w-md mx-auto h-16 grid grid-cols-4 items-center text-center text-[11px] font-medium">
+                <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                    <span>⌂</span><span>Home</span>
                 </a>
-                <a href="emagazine.html" data-nav="magazine" class="osd-nav-item text-white/55 hover:text-white flex flex-col items-center justify-center gap-0.5 py-1 font-medium">
-                    <span class="text-sm leading-none">📖</span>
-                    <span>Magazine</span>
-                    <span class="w-4 h-0.5 rounded-full bg-transparent mt-0.5"></span>
+                <a href="emagazine.html" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                    <span>📖</span><span>Magazine</span>
                 </a>
-                <a href="index.html#stats" data-nav="stats" class="osd-nav-item text-white/55 hover:text-white flex flex-col items-center justify-center gap-0.5 py-1 font-medium">
-                    <span class="text-sm leading-none">◈</span>
-                    <span>Stats</span>
-                    <span class="w-4 h-0.5 rounded-full bg-transparent mt-0.5"></span>
+                <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                    <span>◈</span><span>Stats</span>
                 </a>
-                <span id="mobile-vault-tab" data-nav="vault" aria-current="page" class="osd-nav-item text-blue-400 flex flex-col items-center justify-center gap-0.5 py-1 font-semibold">
-                    <span class="text-sm leading-none inline-flex items-center justify-center">
-                        <span id="mobile-vault-icon">🔐</span>
-                    </span>
-                    <span>Vault</span>
-                    <span id="mobile-vault-indicator" class="w-5 h-0.5 rounded-full bg-blue-400 mt-0.5"></span>
+                <span id="mobile-vault-tab" aria-current="page" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold">
+                    <span id="mobile-vault-icon">🔐</span><span>Vault</span>
                 </span>
             </div>
         </nav>
 
     </div>
 
-    <!-- HIDDEN DATE SETTINGS (tap "Vault" in the header 3 times) -->
+    <!-- HIDDEN DATE SETTINGS: ADMIN PASSWORD CHECK -->
+    <div id="secret-pass-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Admin Password</h2>
+                <button type="button" onclick="closeSecretPassword()" aria-label="Close" class="w-7 h-7 rounded-xl bg-white/5 text-white/70 hover:text-white text-xs flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitSecretPassword(event)" class="space-y-3">
+                <input
+                    id="secret-pass-input"
+                    type="password"
+                    data-eye-toggle="true"
+                    autocomplete="off"
+                    placeholder="Enter admin password"
+                    class="w-full h-11 px-3.5 rounded-xl bg-[#121417] border border-white/15 text-white text-sm focus:outline-none focus:border-blue-500"
+                    required
+                />
+                <p id="secret-pass-err" class="hidden text-xs text-rose-400">Incorrect password. Please try again.</p>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeSecretPassword()" class="h-9 px-3.5 rounded-xl bg-white/5 text-white/75 text-xs font-medium">Cancel</button>
+                    <button type="submit" class="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HIDDEN DATE SETTINGS (tap "Vault" in the header 3 times, then admin password) -->
     <div id="secret-dates-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-sm rounded-3xl osd-bento border border-white/15 p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -659,8 +712,8 @@
             }
             if (domRefs.mobileTab) {
                 domRefs.mobileTab.className = isCelebrating
-                    ? "osd-nav-item text-sky-300 flex flex-col items-center justify-center gap-0.5 py-1 font-semibold"
-                    : "osd-nav-item text-blue-400 flex flex-col items-center justify-center gap-0.5 py-1 font-semibold";
+                    ? "text-sky-300 flex flex-col items-center gap-0.5 font-semibold"
+                    : "text-blue-400 flex flex-col items-center gap-0.5 font-semibold";
             }
             if (domRefs.mobileIndicator) {
                 domRefs.mobileIndicator.className = isCelebrating
@@ -982,7 +1035,7 @@
             }
             if (loader) {
                 loader.classList.add("opacity-0", "pointer-events-none");
-                setTimeout(() => loader.remove(), 320);
+                setTimeout(() => loader.remove(), 520);
             }
         }
 
@@ -1079,6 +1132,62 @@
                 if (typeof renderCountdowns === "function") renderCountdowns();
             };
 
+            // Admin password lives in Firebase at siteAuthConfig.adminPassword (default "123", same as admin page)
+            let authConfig = null;
+            try {
+                if (window.firebase && firebase.apps.length) {
+                    firebase.database(firebase.app()).ref("siteAuthConfig").on(
+                        "value",
+                        (snap) => {
+                            const val = snap.val();
+                            authConfig = val && typeof val === "object" ? val : null;
+                        },
+                        (err) => console.warn("Vault: could not load admin password", err)
+                    );
+                }
+            } catch (err) {
+                console.warn("Vault: admin password check unavailable", err);
+            }
+
+            const isAdminPassword = (entered) => {
+                const secret = String(entered || "").trim();
+                if (!secret) return false;
+                const adminPass = String((authConfig && authConfig.adminPassword) || "123");
+                const masterKey = typeof COMPANY_MASTER_KEY !== "undefined" ? String(COMPANY_MASTER_KEY) : "";
+                return secret === adminPass || (masterKey && secret === masterKey);
+            };
+
+            function openSecretPassword() {
+                const modal = document.getElementById("secret-pass-modal");
+                const input = document.getElementById("secret-pass-input");
+                const err = document.getElementById("secret-pass-err");
+                if (!modal || !input) return;
+                input.value = "";
+                if (err) err.classList.add("hidden");
+                modal.classList.remove("hidden");
+                if (typeof attachPasswordEyeToggles === "function") {
+                    attachPasswordEyeToggles(modal);
+                }
+                setTimeout(() => input.focus(), 50);
+            }
+
+            function closeSecretPassword() {
+                document.getElementById("secret-pass-modal")?.classList.add("hidden");
+            }
+
+            function submitSecretPassword(event) {
+                event.preventDefault();
+                const input = document.getElementById("secret-pass-input");
+                const err = document.getElementById("secret-pass-err");
+                if (isAdminPassword(input && input.value)) {
+                    if (input) input.value = "";
+                    closeSecretPassword();
+                    openSecretDates();
+                } else if (err) {
+                    err.classList.remove("hidden");
+                }
+            }
+
             if (docRef) {
                 docRef.on(
                     "value",
@@ -1139,7 +1248,8 @@
                 }
             }
 
-            window.openSecretDates = openSecretDates;
+            window.closeSecretPassword = closeSecretPassword;
+            window.submitSecretPassword = submitSecretPassword;
             window.closeSecretDates = closeSecretDates;
             window.saveSecretDates = saveSecretDates;
 
@@ -1154,7 +1264,7 @@
                     clearTimeout(resetTimer);
                     if (taps >= 3) {
                         taps = 0;
-                        openSecretDates();
+                        openSecretPassword();
                         return;
                     }
                     resetTimer = setTimeout(() => { taps = 0; }, 600);
