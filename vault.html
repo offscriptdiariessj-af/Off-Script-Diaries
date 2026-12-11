@@ -276,7 +276,7 @@
 
             <!-- UNOBTRUSIVE CELEBRATION NOTICE (SHOWN ONLY ON MATCHING MILESTONE DATES) -->
             <div id="today-celebration-banner" class="hidden rounded-2xl bg-[#1E2126]/80 border border-sky-300/25 px-3.5 py-2 text-xs text-sky-200/90 flex items-center justify-between gap-2">
-                <span id="today-celebration-text" class="truncate">Today is the day</span>
+                <span id="today-celebration-text" class="min-w-0"></span>
                 <span class="text-[10px] font-mono text-sky-300/75 shrink-0">Celebration</span>
             </div>
 
@@ -321,7 +321,7 @@
         const DEFAULT_MILESTONES = {
             sharan: {
                 id: "sharan",
-                title: "Sharan's Birthday",
+                title: "His Birthday",
                 originYear: 2003,
                 month: 6,
                 day: 19,
@@ -401,6 +401,12 @@
 
         function todayCardSurfaceClass(isToday) {
             return isToday ? "osd-today-shine" : "osd-bento";
+        }
+
+        function todayMessage(milestone) {
+            if (milestone.id === "sharan") return "Many more happy returns of the day Sharan";
+            if (milestone.id === "her") return "Many more happy returns of the day Jemi";
+            return "Happy anniversary";
         }
 
         let milestones = loadMilestones();
@@ -580,16 +586,16 @@
             if (key === lastAnnouncedSpecialKey) return;
             lastAnnouncedSpecialKey = key;
 
-            const names = activeMilestones.map((m) => m.title).join(" & ");
+            const names = activeMilestones.map((m) => todayMessage(m)).join(" & ");
             if ("Notification" in window && Notification.permission === "granted") {
                 try {
-                    new Notification("Today is the day", { body: names, icon: "OSD.jpg" });
+                    new Notification(names, { icon: "OSD.jpg" });
                 } catch {}
             } else if ("Notification" in window && Notification.permission === "default") {
                 Notification.requestPermission().then((p) => {
                     if (p === "granted") {
                         try {
-                            new Notification("Today is the day", { body: names, icon: "OSD.jpg" });
+                            new Notification(names, { icon: "OSD.jpg" });
                         } catch {}
                     }
                 }).catch(() => {});
@@ -609,8 +615,7 @@
             if (domRefs.todayBanner) {
                 domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
                 if (isCelebrating && domRefs.todayBannerText) {
-                    const labels = activeMilestones.map((m) => m.title).join(" & ");
-                    domRefs.todayBannerText.textContent = `Today is the day — ${labels}`;
+                    domRefs.todayBannerText.textContent = activeMilestones.map((m) => todayMessage(m)).join(" & ");
                 }
             }
             if (domRefs.desktopDot) {
@@ -642,7 +647,7 @@
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
                 const shortText = isToday
-                    ? "Today is the day"
+                    ? todayMessage(m)
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
@@ -664,7 +669,7 @@
             const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
             const aCal = computeCalendarBreakdown(now, aTarget);
             const aShort = aToday
-                ? "Today is the day"
+                ? todayMessage(anniv)
                 : formatCompactCalendar(aCal.months, aCal.weeks, aCal.days);
 
             const mAnniv = `
@@ -706,7 +711,7 @@
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { months, weeks, days } = computeCalendarBreakdown(now, target);
                 const shortText = isToday
-                    ? "Today is the day"
+                    ? todayMessage(m)
                     : formatCompactCalendar(months, weeks, days);
 
                 return `
@@ -770,7 +775,7 @@
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
                 const shortClock = isToday
-                    ? "Today is the day"
+                    ? todayMessage(m)
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
@@ -792,7 +797,7 @@
             const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
             const aPre = computePrecisionBreakdown(now, aTarget);
             const aShortClock = aToday
-                ? "Today is the day"
+                ? todayMessage(anniv)
                 : `${aPre.days} ${pluralize(aPre.days, "day", "days")}`;
 
             const mAnniv = `
@@ -834,7 +839,7 @@
                 const target = getNextOccurrence(m.month, m.day, now);
                 const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
                 const shortClock = isToday
-                    ? "Today is the day"
+                    ? todayMessage(m)
                     : formatCompactPrecision(days, hours, minutes, seconds);
 
                 return `
