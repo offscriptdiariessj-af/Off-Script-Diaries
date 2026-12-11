@@ -512,7 +512,7 @@
         function bottomBannerMessage(milestone) {
             if (milestone.id === "sharan") return "Many more happy returns of the day sharan.";
             if (milestone.id === "her") return "Many more happy returns of the day Jemi.";
-            return "Happy Anniversary.";
+            return "Cheers to us.";
         }
 
         function bottomBannerMilestoneNumber(milestone, now) {
@@ -804,6 +804,7 @@
                     </div>
                     <div class="p-4 flex items-center justify-between gap-3">
                         <span class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</span>
+                        ${aToday ? "" : `
                         <div class="flex items-center gap-1.5 text-center">
                             <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-xs font-bold text-white tabular-nums">${aCal.months}</div>
@@ -818,6 +819,7 @@
                                 <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
                             </div>
                         </div>
+                        `}
                     </div>
                 </div>
             `;
@@ -863,6 +865,7 @@
                             </div>
                             <p class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShort}</p>
                         </div>
+                        ${aToday ? "" : `
                         <div class="flex items-center gap-2 shrink-0 text-center">
                             <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-base font-bold text-white tabular-nums">${aCal.months}</div>
@@ -877,6 +880,7 @@
                                 <div class="text-[9px] text-white/50">${pluralize(aCal.days, "day", "days")}</div>
                             </div>
                         </div>
+                        `}
                     </div>
                 </div>
             `;
