@@ -10,7 +10,7 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --silk: cubic-bezier(0.4, 0, 0.2, 1);
 
-            /* Infinite Circular Reverse Streamer Outline Controls */
+            /* Infinite Reverse Streamer Outline Controls */
             --streamer-orbit-duration: 3.2s;
         }
 
@@ -54,8 +54,8 @@
             }
         }
 
-        /* GPU-composited full 360-degree circular spin in reverse (counter-clockwise) */
-        @keyframes osdStreamerCircularReverse {
+        /* GPU-composited full 360-degree circular spin in reverse (360deg -> 0deg) */
+        @keyframes osdStreamerReverseOrbit {
             0% {
                 transform: translate(-50%, -50%) rotate(360deg);
             }
@@ -76,7 +76,7 @@
             border-color: rgba(96, 165, 250, 0.35);
         }
 
-        /* Card frame with masked 2px border ring */
+        /* Card frame: clips rotating disc to card bounds & isolates stacking layers */
         .osd-today-shine {
             position: relative;
             isolation: isolate;
@@ -85,64 +85,47 @@
             border-color: rgba(125, 211, 252, 0.28) !important;
         }
 
-        /* Border-only mask around the card perimeter */
+        /* Oversized square conic disc rotating circularly around all 4 sides of the card */
         .osd-today-shine::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 2px;
-            background: transparent;
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        /* Oversized square conic disc rotated circularly around the center of the card */
-        .osd-today-shine::after {
             content: "";
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 240%;
+            width: 260%;
             aspect-ratio: 1 / 1;
             background: conic-gradient(
                 from 0deg,
                 rgba(56, 189, 248, 0.14) 0deg,
-                rgba(125, 211, 252, 0.75) 28deg,
-                rgba(224, 242, 254, 1) 44deg,
-                rgba(167, 139, 250, 0.9) 62deg,
-                rgba(56, 189, 248, 0.14) 92deg,
+                rgba(125, 211, 252, 0.78) 26deg,
+                rgba(224, 242, 254, 1) 42deg,
+                rgba(167, 139, 250, 0.9) 58deg,
+                rgba(56, 189, 248, 0.14) 88deg,
                 rgba(56, 189, 248, 0.14) 360deg
             );
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
             pointer-events: none;
-            z-index: 4;
+            z-index: 1;
             will-change: transform;
-            animation: osdStreamerCircularReverse var(--streamer-orbit-duration) linear infinite;
+            animation: osdStreamerReverseOrbit var(--streamer-orbit-duration) linear infinite;
         }
 
-        /* Clip the rotating disc strictly to the 2px border ring via a clipped wrapper technique */
-        .osd-today-shine {
-            -webkit-mask-image: -webkit-radial-gradient(white, black);
+        /* Inner surface inset by 2px so only a crisp 2px looping border outline remains visible */
+        .osd-today-shine::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: calc(inherit - 2px);
+            background: linear-gradient(160deg, rgba(32, 36, 44, 0.97) 0%, rgba(20, 24, 31, 0.99) 100%);
+            pointer-events: none;
+            z-index: 2;
         }
 
         .osd-today-shine > * {
             position: relative;
-            z-index: 2;
+            z-index: 3;
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .osd-today-shine::after,
+            .osd-today-shine::before,
             .osd-loader-ring,
             .osd-champagne-piece,
             .osd-horn-paper {
@@ -408,7 +391,7 @@
             }
         };
 
-        function configureCircularReverse({ orbitSec = 3.2 } = {}) {
+        function configureReverseOrbit({ orbitSec = 3.2 } = {}) {
             const safeSec = Math.max(0.2, Number(orbitSec) || 3.2);
             document.documentElement.style.setProperty("--streamer-orbit-duration", `${safeSec}s`);
         }
@@ -1060,11 +1043,11 @@
         window.closeDateModal = closeDateModal;
         window.saveMilestoneConfig = saveMilestoneConfig;
         window.resetMilestoneDefaults = resetMilestoneDefaults;
-        window.configureCircularReverse = configureCircularReverse;
+        window.configureReverseOrbit = configureReverseOrbit;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
-                configureCircularReverse({ orbitSec: 3.2 });
+                configureReverseOrbit({ orbitSec: 3.2 });
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
