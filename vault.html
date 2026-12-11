@@ -71,6 +71,70 @@
             }
         }
 
+        /* Subtle, industry-standard celebratory motion on the Vault nav icon */
+        @keyframes osdVaultIconCelebrate {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+            16% {
+                transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.06);
+            }
+            34% {
+                transform: translate3d(0, -1px, 0) rotate(6deg) scale(1.05);
+            }
+            52% {
+                transform: translate3d(0, -1.5px, 0) rotate(-3deg) scale(1.03);
+            }
+            70% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+        }
+
+        @keyframes osdVaultPopperBurst {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-12deg) scale(0.65);
+                opacity: 0;
+            }
+            18% {
+                transform: translate3d(calc(var(--pop-x, 6px) * 0.45), calc(var(--pop-y, -10px) * 0.45), 0) rotate(6deg) scale(1);
+                opacity: 0.95;
+            }
+            78% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(var(--pop-x, 12px), var(--pop-y, -18px), 0) rotate(var(--pop-rot, 130deg)) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        .osd-vault-icon-celebrating {
+            display: inline-block;
+            transform-origin: 50% 80%;
+            will-change: transform;
+            animation: osdVaultIconCelebrate 2.8s var(--spring) infinite;
+        }
+
+        .osd-vault-popper-fx {
+            position: absolute;
+            inset: -8px -14px;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .osd-vault-popper-bit {
+            position: absolute;
+            left: var(--bit-left, 50%);
+            top: var(--bit-top, 35%);
+            width: var(--bit-w, 5px);
+            height: var(--bit-h, 2.5px);
+            border-radius: 9999px;
+            background-color: var(--bit-color, #38BDF8);
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: osdVaultPopperBurst 2.8s var(--silk) var(--bit-delay, 0s) infinite;
+        }
+
         .osd-loader-ring {
             animation: osdRingSpin 1.4s linear infinite;
         }
@@ -132,7 +196,9 @@
             .osd-today-shine::before,
             .osd-loader-ring,
             .osd-champagne-piece,
-            .osd-horn-paper {
+            .osd-horn-paper,
+            .osd-vault-icon-celebrating,
+            .osd-vault-popper-bit {
                 animation: none !important;
             }
         }
@@ -332,7 +398,18 @@
                     <span>◈</span><span>Stats</span>
                 </a>
                 <span id="mobile-vault-tab" aria-current="page" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold">
-                    <span id="mobile-vault-icon">🔐</span><span>Vault</span>
+                    <span class="relative inline-flex items-center justify-center">
+                        <span id="mobile-vault-icon">🔐</span>
+                        <span id="mobile-vault-popper-fx" class="osd-vault-popper-fx hidden" aria-hidden="true">
+                            <span class="osd-vault-popper-bit" style="--bit-left:52%;--bit-top:34%;--bit-w:5px;--bit-h:2.5px;--bit-color:#38BDF8;--pop-x:11px;--pop-y:-14px;--pop-rot:145deg;--bit-delay:0.06s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:56%;--bit-top:28%;--bit-w:4.5px;--bit-h:2.5px;--bit-color:#F472B6;--pop-x:14px;--pop-y:-19px;--pop-rot:190deg;--bit-delay:0.14s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:60%;--bit-top:36%;--bit-w:5px;--bit-h:2.5px;--bit-color:#FBBF24;--pop-x:16px;--pop-y:-10px;--pop-rot:120deg;--bit-delay:0.22s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:48%;--bit-top:24%;--bit-w:4px;--bit-h:2.5px;--bit-color:#A78BFA;--pop-x:6px;--pop-y:-21px;--pop-rot:220deg;--bit-delay:0.1s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:54%;--bit-top:22%;--bit-w:4.5px;--bit-h:2.5px;--bit-color:#34D399;--pop-x:10px;--pop-y:-22px;--pop-rot:165deg;--bit-delay:0.18s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:62%;--bit-top:30%;--bit-w:4px;--bit-h:2.5px;--bit-color:#7DD3FC;--pop-x:17px;--pop-y:-15px;--pop-rot:150deg;--bit-delay:0.26s;"></span>
+                        </span>
+                    </span>
+                    <span>Vault</span>
                 </span>
             </div>
         </nav>
@@ -533,6 +610,7 @@
         const domRefs = {
             celebrationLayer: document.getElementById("osd-celebration-layer"),
             mobileIcon: document.getElementById("mobile-vault-icon"),
+            mobilePopperFx: document.getElementById("mobile-vault-popper-fx"),
             mobileTab: document.getElementById("mobile-vault-tab"),
             mobileIndicator: document.getElementById("mobile-vault-indicator"),
             desktopIcon: document.getElementById("desktop-vault-icon"),
@@ -717,12 +795,28 @@
             }
         }
 
+        function syncVaultNavIcon(isCelebrating) {
+            if (domRefs.mobileIcon) {
+                domRefs.mobileIcon.textContent = isCelebrating ? "🥳" : "🔐";
+                domRefs.mobileIcon.classList.toggle("osd-vault-icon-celebrating", isCelebrating);
+            }
+            if (domRefs.mobilePopperFx) {
+                domRefs.mobilePopperFx.classList.toggle("hidden", !isCelebrating);
+            }
+            if (domRefs.desktopIcon) {
+                domRefs.desktopIcon.textContent = isCelebrating ? "🥳" : "🔐";
+                domRefs.desktopIcon.classList.toggle("osd-vault-icon-celebrating", isCelebrating);
+            }
+        }
+
         function syncNavAndCelebration(activeMilestones, now) {
             const isCelebrating = activeMilestones.length > 0;
             if (isCelebrating) {
                 ensureCelebrationParticles();
                 announceSpecialDay(activeMilestones, now);
             }
+
+            syncVaultNavIcon(isCelebrating);
 
             if (domRefs.celebrationLayer) {
                 domRefs.celebrationLayer.classList.toggle("hidden", !isCelebrating);
