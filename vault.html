@@ -770,13 +770,35 @@
             const twins = [milestones.sharan, milestones.her];
             const anniv = milestones.anniversary;
 
+            // One box per unit: days / hrs / min / sec (seconds highlighted)
+            const clockBoxes = (pre, size) => {
+                const units = [
+                    { value: pre.days, label: pluralize(pre.days, "day", "days") },
+                    { value: pre.hours, label: "hrs" },
+                    { value: pre.minutes, label: "min" },
+                    { value: pre.seconds, label: "sec", accent: true }
+                ];
+                const box = {
+                    sm: { wrap: "grid grid-cols-4 gap-1 w-full", cell: "py-1 rounded-lg", num: "text-[11px]" },
+                    md: { wrap: "grid grid-cols-4 gap-1.5 w-full", cell: "py-1.5 rounded-xl", num: "text-sm" },
+                    lg: { wrap: "grid grid-cols-4 gap-2 w-full sm:w-auto", cell: "px-3 py-2 rounded-xl", num: "text-base" }
+                }[size];
+                return `
+                    <div class="${box.wrap} text-center">
+                        ${units.map((u) => `
+                            <div class="${box.cell} bg-[#121417]/90 border border-white/[0.06] min-w-0">
+                                <div class="${box.num} font-bold ${u.accent ? "text-blue-400" : "text-white"} tabular-nums">${u.value}</div>
+                                <div class="text-[9px] text-white/50">${u.label}</div>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+            };
+
             const mTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const shortClock = isToday
-                    ? todayMessage(m)
-                    : formatCompactPrecision(days, hours, minutes, seconds);
+                const pre = computePrecisionBreakdown(now, target);
 
                 return `
                     <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden min-w-0">
@@ -785,9 +807,11 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
                             <span class="absolute top-1.5 right-2 text-[10px] font-mono text-white/75">${formatShortDate(target)}</span>
                         </div>
-                        <div class="p-3 space-y-1">
+                        <div class="p-3 space-y-2">
                             <div class="text-xs font-bold text-white truncate">${m.title}</div>
-                            <div class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums">${shortClock}</div>
+                            ${isToday
+                                ? `<div class="text-xs font-semibold text-sky-200">${todayMessage(m)}</div>`
+                                : clockBoxes(pre, "sm")}
                         </div>
                     </div>
                 `;
@@ -796,9 +820,6 @@
             const aToday = isMilestoneToday(anniv, now);
             const aTarget = getNextOccurrence(anniv.month, anniv.day, now);
             const aPre = computePrecisionBreakdown(now, aTarget);
-            const aShortClock = aToday
-                ? todayMessage(anniv)
-                : `${aPre.days} ${pluralize(aPre.days, "day", "days")}`;
 
             const mAnniv = `
                 <div class="${todayCardSurfaceClass(aToday)} w-full rounded-3xl border ${aToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden mt-3">
@@ -810,22 +831,10 @@
                             <span class="text-xs font-mono text-white/75">${formatShortDate(aTarget)}</span>
                         </div>
                     </div>
-                    <div class="p-4 flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</span>
-                        <div class="flex items-center gap-1.5 text-center">
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aPre.hours}</div>
-                                <div class="text-[9px] text-white/50">hrs</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-white tabular-nums">${aPre.minutes}</div>
-                                <div class="text-[9px] text-white/50">min</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-xs font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
-                                <div class="text-[9px] text-white/50">sec</div>
-                            </div>
-                        </div>
+                    <div class="p-4">
+                        ${aToday
+                            ? `<span class="text-sm font-semibold text-sky-200">${todayMessage(anniv)}</span>`
+                            : clockBoxes(aPre, "md")}
                     </div>
                 </div>
             `;
@@ -837,10 +846,7 @@
             const dTwins = twins.map((m) => {
                 const isToday = isMilestoneToday(m, now);
                 const target = getNextOccurrence(m.month, m.day, now);
-                const { days, hours, minutes, seconds } = computePrecisionBreakdown(now, target);
-                const shortClock = isToday
-                    ? todayMessage(m)
-                    : formatCompactPrecision(days, hours, minutes, seconds);
+                const pre = computePrecisionBreakdown(now, target);
 
                 return `
                     <div class="${todayCardSurfaceClass(isToday)} rounded-2xl border ${isToday ? "border-sky-300/50" : "border-white/10"} overflow-hidden">
@@ -849,9 +855,11 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-[#15181D] to-transparent"></div>
                             <span class="absolute top-2 right-3 text-xs font-mono text-white/75">${formatShortDate(target)}</span>
                         </div>
-                        <div class="p-4 flex items-center justify-between gap-2">
+                        <div class="p-4 space-y-3">
                             <h2 class="text-sm font-bold text-white truncate">${m.title}</h2>
-                            <span class="text-xs font-semibold ${isToday ? "text-sky-200" : "text-blue-300"} tabular-nums shrink-0">${shortClock}</span>
+                            ${isToday
+                                ? `<div class="text-sm font-semibold text-sky-200">${todayMessage(m)}</div>`
+                                : clockBoxes(pre, "md")}
                         </div>
                     </div>
                 `;
@@ -863,28 +871,14 @@
                         <img src="${anniv.cover}" alt="${anniv.title}" class="w-full h-full object-cover opacity-75" onerror="this.parentElement.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#15181D]/85 hidden sm:block"></div>
                     </div>
-                    <div class="sm:col-span-8 p-5 flex items-center justify-between gap-4">
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
-                                <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
-                            </div>
-                            <p class="text-sm font-semibold ${aToday ? "text-sky-200" : "text-blue-400"} tabular-nums">${aShortClock}</p>
+                    <div class="sm:col-span-8 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <h2 class="text-base font-bold text-white truncate">${anniv.title}</h2>
+                            <span class="text-xs font-mono text-white/55">${formatShortDate(aTarget)}</span>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0 text-center">
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aPre.hours}</div>
-                                <div class="text-[9px] text-white/50">hrs</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-white tabular-nums">${aPre.minutes}</div>
-                                <div class="text-[9px] text-white/50">min</div>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
-                                <div class="text-base font-bold text-blue-400 tabular-nums">${aPre.seconds}</div>
-                                <div class="text-[9px] text-white/50">sec</div>
-                            </div>
-                        </div>
+                        ${aToday
+                            ? `<p class="text-sm font-semibold text-sky-200">${todayMessage(anniv)}</p>`
+                            : clockBoxes(aPre, "lg")}
                     </div>
                 </div>
             `;
