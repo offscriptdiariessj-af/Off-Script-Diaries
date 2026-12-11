@@ -346,7 +346,7 @@
 
     <!-- FIREBASE (compat SDK) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <script src="js/store.js"></script>
     <script>
@@ -1037,12 +1037,16 @@
     <!-- HIDDEN DATE SETTINGS + FIREBASE SYNC -->
     <script>
         (() => {
-            // Paste your Firebase web config here (Firebase console → Project settings → Your apps)
+            // Same Firebase project as index.html (Realtime Database)
             const FIREBASE_CONFIG = {
-                apiKey: "PASTE_API_KEY",
-                authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-                projectId: "PASTE_PROJECT_ID",
-                appId: "PASTE_APP_ID"
+                apiKey: "AIzaSyCnZZ98QZ_Spf-cxUuEjEi0NN1rRpbtOUk",
+                authDomain: "offscript-3cf92.firebaseapp.com",
+                databaseURL: "https://offscript-3cf92-default-rtdb.firebaseio.com",
+                projectId: "offscript-3cf92",
+                storageBucket: "offscript-3cf92.firebasestorage.app",
+                messagingSenderId: "887672343934",
+                appId: "1:887672343934:web:c457cea9a21b696b60f72f",
+                measurementId: "G-ZDWB2367X1"
             };
 
             const KEYS = ["sharan", "her", "anniversary"];
@@ -1053,10 +1057,9 @@
 
             let docRef = null;
             try {
-                const configured = FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.projectId.startsWith("PASTE");
-                if (window.firebase && configured) {
+                if (window.firebase) {
                     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-                    docRef = firebase.firestore(app).collection("vault").doc("milestones");
+                    docRef = firebase.database(app).ref("vaultMilestones");
                 }
             } catch (err) {
                 console.warn("Vault: Firebase not available", err);
@@ -1077,8 +1080,9 @@
             };
 
             if (docRef) {
-                docRef.onSnapshot(
-                    (snap) => applyDates(snap.exists ? snap.data() : null),
+                docRef.on(
+                    "value",
+                    (snap) => applyDates(snap.val()),
                     (err) => console.warn("Vault: could not load dates", err)
                 );
             }
