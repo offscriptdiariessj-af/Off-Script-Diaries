@@ -54,6 +54,76 @@
             50% { transform: translateY(-4px); }
         }
 
+        @keyframes osdVaultIconCelebrate {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+            16% {
+                transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.06);
+            }
+            34% {
+                transform: translate3d(0, -1px, 0) rotate(6deg) scale(1.05);
+            }
+            52% {
+                transform: translate3d(0, -1.5px, 0) rotate(-3deg) scale(1.03);
+            }
+            70% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+        }
+
+        @keyframes osdVaultPopperBurst {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-12deg) scale(0.65);
+                opacity: 0;
+            }
+            18% {
+                transform: translate3d(calc(var(--pop-x, 6px) * 0.45), calc(var(--pop-y, -10px) * 0.45), 0) rotate(6deg) scale(1);
+                opacity: 0.95;
+            }
+            78% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(var(--pop-x, 12px), var(--pop-y, -18px), 0) rotate(var(--pop-rot, 130deg)) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        .osd-vault-icon-celebrating {
+            display: inline-block;
+            transform-origin: 50% 80%;
+            will-change: transform;
+            animation: osdVaultIconCelebrate 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        .osd-vault-popper-fx {
+            position: absolute;
+            inset: -8px -14px;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .osd-vault-popper-bit {
+            position: absolute;
+            left: var(--bit-left, 50%);
+            top: var(--bit-top, 35%);
+            width: var(--bit-w, 5px);
+            height: var(--bit-h, 2.5px);
+            border-radius: 9999px;
+            background-color: var(--bit-color, #38BDF8);
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: osdVaultPopperBurst 2.8s cubic-bezier(0.4, 0, 0.2, 1) var(--bit-delay, 0s) infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .osd-vault-icon-celebrating,
+            .osd-vault-popper-bit {
+                animation: none !important;
+            }
+        }
+
         .osd-ring-outer {
             animation: osdOrbitSpin 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
@@ -227,7 +297,20 @@
                 <a href="index.html#home" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span>⌂</span><span>Home</span></a>
                 <button id="nav-mag-refresh" type="button" class="text-blue-400 flex flex-col items-center gap-0.5 font-semibold"><span>📖</span><span>Magazine</span></button>
                 <a href="index.html#stats" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span>◈</span><span>Stats</span></a>
-                <a href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5"><span>✦</span><span>Vault</span></a>
+                <a id="mag-vault-link" href="index.html#vault" class="text-white/65 hover:text-white flex flex-col items-center gap-0.5">
+                    <span class="relative inline-flex items-center justify-center">
+                        <span id="mag-vault-icon">🔐</span>
+                        <span id="mag-vault-popper-fx" class="osd-vault-popper-fx hidden" aria-hidden="true">
+                            <span class="osd-vault-popper-bit" style="--bit-left:52%;--bit-top:34%;--bit-w:5px;--bit-h:2.5px;--bit-color:#38BDF8;--pop-x:11px;--pop-y:-14px;--pop-rot:145deg;--bit-delay:0.06s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:56%;--bit-top:28%;--bit-w:4.5px;--bit-h:2.5px;--bit-color:#F472B6;--pop-x:14px;--pop-y:-19px;--pop-rot:190deg;--bit-delay:0.14s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:60%;--bit-top:36%;--bit-w:5px;--bit-h:2.5px;--bit-color:#FBBF24;--pop-x:16px;--pop-y:-10px;--pop-rot:120deg;--bit-delay:0.22s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:48%;--bit-top:24%;--bit-w:4px;--bit-h:2.5px;--bit-color:#A78BFA;--pop-x:6px;--pop-y:-21px;--pop-rot:220deg;--bit-delay:0.1s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:54%;--bit-top:22%;--bit-w:4.5px;--bit-h:2.5px;--bit-color:#34D399;--pop-x:10px;--pop-y:-22px;--pop-rot:165deg;--bit-delay:0.18s;"></span>
+                            <span class="osd-vault-popper-bit" style="--bit-left:62%;--bit-top:30%;--bit-w:4px;--bit-h:2.5px;--bit-color:#7DD3FC;--pop-x:17px;--pop-y:-15px;--pop-rot:150deg;--bit-delay:0.26s;"></span>
+                        </span>
+                    </span>
+                    <span>Vault</span>
+                </a>
             </div>
         </nav>
 
@@ -334,15 +417,31 @@
         const foldersRef = ref(rtdb, "magazineFolders");
         const itemsRef = ref(rtdb, "magazineItems");
         const authConfigRef = ref(rtdb, "siteAuthConfig");
+        const vaultMilestonesRef = ref(rtdb, "vaultMilestones");
 
         const MAG_ACTIVE_FOLDER_KEY = "osd_mag_active_folder_v1";
         const MAG_SCROLL_KEY = "osd_mag_scroll_v1";
+
+        const DEFAULT_VAULT_DATES = {
+            sharan: { month: 12, day: 12 },
+            her: { month: 8, day: 6 },
+            anniversary: { month: 6, day: 18 }
+        };
+
+        let vaultDates = {
+            sharan: { ...DEFAULT_VAULT_DATES.sharan },
+            her: { ...DEFAULT_VAULT_DATES.her },
+            anniversary: { ...DEFAULT_VAULT_DATES.anniversary }
+        };
 
         const searchInput = document.getElementById("search-posts");
         const feedEl = document.getElementById("magazine-feed");
         const logoEl = document.getElementById("mag-logo");
         const brandEl = document.getElementById("mag-brand");
         const magazineCountEl = document.getElementById("magazine-folder-count");
+        const magVaultLink = document.getElementById("mag-vault-link");
+        const magVaultIcon = document.getElementById("mag-vault-icon");
+        const magVaultPopperFx = document.getElementById("mag-vault-popper-fx");
 
         const fsViewer = document.getElementById("fullscreen-viewer");
         const fsStage = document.getElementById("fullscreen-stage");
@@ -369,6 +468,38 @@
         let pageRevealed = false;
 
         sessionStorage.removeItem(MAG_ACTIVE_FOLDER_KEY);
+
+        function clampDayToMonth(year, month, day) {
+            const daysInMonth = new Date(year, month, 0).getDate();
+            return Math.min(day, daysInMonth);
+        }
+
+        function isCelebrationToday(now = new Date()) {
+            const year = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            const currentDate = now.getDate();
+            return Object.values(vaultDates).some((m) => {
+                if (!m || !Number.isInteger(m.month) || !Number.isInteger(m.day)) return false;
+                const clampedDay = clampDayToMonth(year, m.month, m.day);
+                return currentMonth === m.month && currentDate === clampedDay;
+            });
+        }
+
+        function syncMagazineVaultNav() {
+            const celebrating = isCelebrationToday(new Date());
+            if (magVaultIcon) {
+                magVaultIcon.textContent = celebrating ? "🥳" : "🔐";
+                magVaultIcon.classList.toggle("osd-vault-icon-celebrating", celebrating);
+            }
+            if (magVaultPopperFx) {
+                magVaultPopperFx.classList.toggle("hidden", !celebrating);
+            }
+            if (magVaultLink) {
+                magVaultLink.className = celebrating
+                    ? "text-sky-300 hover:text-sky-200 flex flex-col items-center gap-0.5 font-semibold"
+                    : "text-white/65 hover:text-white flex flex-col items-center gap-0.5";
+            }
+        }
 
         function tryRevealMagazinePage() {
             if (pageRevealed || !foldersLoaded || !itemsLoaded) return;
@@ -958,6 +1089,22 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
+        onValue(vaultMilestonesRef, (snap) => {
+            const val = snap.val();
+            if (val && typeof val === "object") {
+                ["sharan", "her", "anniversary"].forEach((key) => {
+                    const d = val[key];
+                    if (d && Number.isInteger(d.month) && Number.isInteger(d.day)) {
+                        vaultDates[key] = {
+                            month: Math.min(12, Math.max(1, d.month)),
+                            day: Math.min(31, Math.max(1, d.day))
+                        };
+                    }
+                });
+            }
+            syncMagazineVaultNav();
+        });
+
         onValue(foldersRef, (snap) => {
             const raw = snap.val() || {};
             const nextFolders = {};
@@ -1029,6 +1176,8 @@
         });
 
         window.addEventListener("DOMContentLoaded", () => {
+            syncMagazineVaultNav();
+            setInterval(syncMagazineVaultNav, 1000);
             replaceViewState("root");
             renderMagazine();
             if (typeof enforceRoleLock === "function") {
