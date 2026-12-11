@@ -314,7 +314,7 @@
             <!-- UNOBTRUSIVE CELEBRATION NOTICE (SHOWN ONLY ON MATCHING MILESTONE DATES) -->
             <div id="today-celebration-banner" class="hidden rounded-2xl bg-[#1E2126]/80 border border-sky-300/25 px-3.5 py-2 text-xs text-sky-200/90 flex items-center justify-between gap-2">
                 <span id="today-celebration-text" class="min-w-0"></span>
-                <span class="text-[10px] font-mono text-sky-300/75 shrink-0">Celebration</span>
+                <span id="today-celebration-badge" class="text-[10px] font-mono text-sky-300/75 shrink-0"></span>
             </div>
 
         </main>
@@ -509,10 +509,17 @@
             return "Let's Celebrate Another Year Together.";
         }
 
-        function bottomBannerMessage(milestone, now) {
+        function bottomBannerMessage(milestone) {
+            if (milestone.id === "sharan") return "Many more happy returns of the day sharan.";
+            if (milestone.id === "her") return "Many more happy returns of the day Jemi.";
+            return "Happy Anniversary.";
+        }
+
+        function bottomBannerMilestoneNumber(milestone, now) {
             const count = Math.max(0, now.getFullYear() - Number(milestone.originYear || now.getFullYear()));
-            if (milestone.id === "sharan") return `His ${count}th birthday • Turning ${count}`;
-            if (milestone.id === "her") return `Her ${count}th birthday • Turning ${count}`;
+            if (milestone.id === "sharan" || milestone.id === "her") {
+                return `Age ${count}`;
+            }
             return `${formatOrdinal(count)} Anniversary`;
         }
 
@@ -533,6 +540,7 @@
             desktopDot: document.getElementById("desktop-today-dot"),
             todayBanner: document.getElementById("today-celebration-banner"),
             todayBannerText: document.getElementById("today-celebration-text"),
+            todayBannerBadge: document.getElementById("today-celebration-badge"),
             mCal: document.getElementById("mobile-panel-calendar"),
             mPre: document.getElementById("mobile-panel-precision"),
             dCal: document.getElementById("desktop-panel-calendar"),
@@ -693,7 +701,7 @@
             if (key === lastAnnouncedSpecialKey) return;
             lastAnnouncedSpecialKey = key;
 
-            const names = activeMilestones.map((m) => bottomBannerMessage(m, now)).join(" & ");
+            const names = activeMilestones.map((m) => `${bottomBannerMessage(m)} (${bottomBannerMilestoneNumber(m, now)})`).join(" & ");
             if ("Notification" in window && Notification.permission === "granted") {
                 try {
                     new Notification(names, { icon: "OSD.jpg" });
@@ -721,8 +729,13 @@
             }
             if (domRefs.todayBanner) {
                 domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
-                if (isCelebrating && domRefs.todayBannerText) {
-                    domRefs.todayBannerText.textContent = activeMilestones.map((m) => bottomBannerMessage(m, now)).join(" & ");
+                if (isCelebrating) {
+                    if (domRefs.todayBannerText) {
+                        domRefs.todayBannerText.textContent = activeMilestones.map((m) => bottomBannerMessage(m)).join(" & ");
+                    }
+                    if (domRefs.todayBannerBadge) {
+                        domRefs.todayBannerBadge.textContent = activeMilestones.map((m) => bottomBannerMilestoneNumber(m, now)).join(" • ");
+                    }
                 }
             }
             if (domRefs.desktopDot) {
@@ -1059,6 +1072,7 @@
 
         window.switchVaultTab = switchVaultTab;
         window.configureReverseOrbit = configureReverseOrbit;
+        window.revealVaultShell = revealVaultShell;
 
         if (isAllowedFromIndex) {
             window.addEventListener("DOMContentLoaded", () => {
@@ -1066,7 +1080,6 @@
                 applyTabVisuals();
                 renderCountdowns();
                 setInterval(renderCountdowns, 1000);
-                requestAnimationFrame(() => setTimeout(revealVaultShell, 180));
             });
         }
     </script>
@@ -1127,14 +1140,37 @@
             const setStatus = (text) => { const el = statusEl(); if (el) el.textContent = text; };
 
             let docRef = null;
+            let authRef = null;
+            let milestonesLoaded = false;
+            let authLoaded = false;
+            let initialReadyTriggered = false;
+
+            const tryFinishInitialLoad = () => {
+                if (initialReadyTriggered || !isAllowedFromIndex) return;
+                if (milestonesLoaded && authLoaded) {
+                    initialReadyTriggered = true;
+                    if (typeof renderCountdowns === "function") renderCountdowns();
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (typeof revealVaultShell === "function") revealVaultShell();
+                        });
+                    });
+                }
+            };
+
             try {
                 if (window.firebase) {
                     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-                    docRef = firebase.database(app).ref("vaultMilestones");
+                    const db = firebase.database(app);
+                    docRef = db.ref("vaultMilestones");
+                    authRef = db.ref("siteAuthConfig");
                 }
             } catch (err) {
                 console.warn("Vault: Firebase not available", err);
             }
+
+            if (!docRef) milestonesLoaded = true;
+            if (!authRef) authLoaded = true;
 
             // Apply dates from Firebase (falls back to the dates in code if nothing is saved)
             const applyDates = (data) => {
@@ -1152,19 +1188,26 @@
 
             // Admin password lives in Firebase at siteAuthConfig.adminPassword (default "123", same as admin page)
             let authConfig = null;
-            try {
-                if (window.firebase && firebase.apps.length) {
-                    firebase.database(firebase.app()).ref("siteAuthConfig").on(
+            if (authRef) {
+                try {
+                    authRef.on(
                         "value",
                         (snap) => {
                             const val = snap.val();
                             authConfig = val && typeof val === "object" ? val : null;
+                            authLoaded = true;
+                            tryFinishInitialLoad();
                         },
-                        (err) => console.warn("Vault: could not load admin password", err)
+                        (err) => {
+                            console.warn("Vault: could not load admin password", err);
+                            authLoaded = true;
+                            tryFinishInitialLoad();
+                        }
                     );
+                } catch (err) {
+                    console.warn("Vault: admin password check unavailable", err);
+                    authLoaded = true;
                 }
-            } catch (err) {
-                console.warn("Vault: admin password check unavailable", err);
             }
 
             const isAdminPassword = (entered) => {
@@ -1209,9 +1252,23 @@
             if (docRef) {
                 docRef.on(
                     "value",
-                    (snap) => applyDates(snap.val()),
-                    (err) => console.warn("Vault: could not load dates", err)
+                    (snap) => {
+                        applyDates(snap.val());
+                        milestonesLoaded = true;
+                        tryFinishInitialLoad();
+                    },
+                    (err) => {
+                        console.warn("Vault: could not load dates", err);
+                        milestonesLoaded = true;
+                        tryFinishInitialLoad();
+                    }
                 );
+            }
+
+            if (isAllowedFromIndex) {
+                window.addEventListener("DOMContentLoaded", () => {
+                    tryFinishInitialLoad();
+                });
             }
 
             const toInputValue = (m) => `${m.originYear}-${pad2(m.month)}-${pad2(m.day)}`;
