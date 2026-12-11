@@ -223,6 +223,12 @@
                 <div id="desktop-panel-precision" class="hidden grid md:grid-cols-2 gap-5"></div>
             </section>
 
+            <!-- UNOBTRUSIVE CELEBRATION NOTICE (SHOWN ONLY ON MATCHING MILESTONE DATES) -->
+            <div id="today-celebration-banner" class="hidden rounded-2xl bg-[#1E2126]/80 border border-sky-300/25 px-3.5 py-2 text-xs text-sky-200/90 flex items-center justify-between gap-2">
+                <span id="today-celebration-text" class="truncate">Today is the day</span>
+                <span class="text-[10px] font-mono text-sky-300/75 shrink-0">Celebration</span>
+            </div>
+
         </main>
 
         <!-- MOBILE BOTTOM NAVIGATION -->
@@ -367,7 +373,7 @@
             return Math.abs(Number(count)) === 1 ? singular : plural;
         }
 
-        // Compact short units with singular/plural awareness (e.g. "1mo", "2mo", "1w", "5w", "1d", "3d")
+        // Compact short units with singular/plural awareness (e.g. "1month", "2months", "1w", "5w", "1d", "3d")
         function shortUnit(count, shortSingular, shortPlural) {
             const n = Number(count) || 0;
             const unit = Math.abs(n) === 1 ? shortSingular : shortPlural;
@@ -376,7 +382,7 @@
 
         function formatCompactCalendar(months, weeks, days) {
             const parts = [];
-            if (months > 0) parts.push(shortUnit(months, "mo", "mo"));
+            if (months > 0) parts.push(`${months} ${pluralize(months, "month", "months")}`);
             if (weeks > 0) parts.push(shortUnit(weeks, "w", "w"));
             if (days > 0 || parts.length === 0) parts.push(shortUnit(days, "d", "d"));
             return parts.join(" ");
@@ -402,6 +408,8 @@
             desktopTab: document.getElementById("desktop-vault-tab"),
             desktopDot: document.getElementById("desktop-today-dot"),
             todayPill: document.getElementById("today-pill"),
+            todayBanner: document.getElementById("today-celebration-banner"),
+            todayBannerText: document.getElementById("today-celebration-text"),
             mCal: document.getElementById("mobile-panel-calendar"),
             mPre: document.getElementById("mobile-panel-precision"),
             dCal: document.getElementById("desktop-panel-calendar"),
@@ -607,6 +615,13 @@
             if (domRefs.todayPill) {
                 domRefs.todayPill.classList.toggle("hidden", !isCelebrating);
             }
+            if (domRefs.todayBanner) {
+                domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
+                if (isCelebrating && domRefs.todayBannerText) {
+                    const labels = activeMilestones.map((m) => m.title).join(" & ");
+                    domRefs.todayBannerText.textContent = `Today is the day — ${labels}`;
+                }
+            }
             if (domRefs.desktopDot) {
                 domRefs.desktopDot.classList.toggle("hidden", !isCelebrating);
             }
@@ -677,7 +692,7 @@
                         <div class="flex items-center gap-1.5 text-center">
                             <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-xs font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "mo", "mos")}</div>
+                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "month", "months")}</div>
                             </div>
                             <div class="px-2.5 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-xs font-bold text-white tabular-nums">${aCal.weeks}</div>
@@ -737,7 +752,7 @@
                         <div class="flex items-center gap-2 shrink-0 text-center">
                             <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-base font-bold text-white tabular-nums">${aCal.months}</div>
-                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "mo", "mos")}</div>
+                                <div class="text-[9px] text-white/50">${pluralize(aCal.months, "month", "months")}</div>
                             </div>
                             <div class="px-3 py-2 rounded-xl bg-[#121417]/90 border border-white/[0.06]">
                                 <div class="text-base font-bold text-white tabular-nums">${aCal.weeks}</div>
