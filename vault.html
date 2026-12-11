@@ -182,9 +182,6 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <h1 class="text-lg md:text-2xl font-bold tracking-tight text-white truncate">Milestones</h1>
-                    <span id="today-pill" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-sky-200 border border-sky-300/35 shrink-0">
-                        Today is the day
-                    </span>
                 </div>
 
                 <div role="tablist" aria-label="Countdown mode" class="inline-grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#1E2126] border border-white/10 shrink-0">
@@ -383,13 +380,13 @@
         function formatCompactCalendar(months, weeks, days) {
             const parts = [];
             if (months > 0) parts.push(`${months} ${pluralize(months, "month", "months")}`);
-            if (weeks > 0) parts.push(shortUnit(weeks, "w", "w"));
-            if (days > 0 || parts.length === 0) parts.push(shortUnit(days, "d", "d"));
+            if (weeks > 0) parts.push(`${weeks} ${pluralize(weeks, "wk", "wks")}`);
+            if (days > 0 || parts.length === 0) parts.push(`${days} ${pluralize(days, "day", "days")}`);
             return parts.join(" ");
         }
 
         function formatCompactPrecision(days, hours, minutes, seconds) {
-            const dPart = days > 0 ? `${shortUnit(days, "d", "d")} ` : "";
+            const dPart = days > 0 ? `${days} ${pluralize(days, "day", "days")} ` : "";
             return `${dPart}${hours}:${minutes}:${seconds}`;
         }
 
@@ -407,7 +404,6 @@
             desktopIcon: document.getElementById("desktop-vault-icon"),
             desktopTab: document.getElementById("desktop-vault-tab"),
             desktopDot: document.getElementById("desktop-today-dot"),
-            todayPill: document.getElementById("today-pill"),
             todayBanner: document.getElementById("today-celebration-banner"),
             todayBannerText: document.getElementById("today-celebration-text"),
             mCal: document.getElementById("mobile-panel-calendar"),
@@ -612,9 +608,6 @@
             if (domRefs.celebrationLayer) {
                 domRefs.celebrationLayer.classList.toggle("hidden", !isCelebrating);
             }
-            if (domRefs.todayPill) {
-                domRefs.todayPill.classList.toggle("hidden", !isCelebrating);
-            }
             if (domRefs.todayBanner) {
                 domRefs.todayBanner.classList.toggle("hidden", !isCelebrating);
                 if (isCelebrating && domRefs.todayBannerText) {
@@ -814,7 +807,7 @@
                         <p class="font-mono text-sm font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShortClock}</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-[11px] text-white/75 tabular-nums shrink-0">
-                        ${shortUnit(aPre.days, "d", "d")}
+                        ${aPre.days} ${pluralize(aPre.days, "day", "days")}
                     </span>
                 </div>
             `;
@@ -854,7 +847,7 @@
                         <p class="font-mono text-base font-semibold ${aToday ? "text-sky-300" : "text-blue-400"} tabular-nums">${aShortClock}</p>
                     </div>
                     <span class="px-3 py-1.5 rounded-xl bg-[#121417]/90 border border-white/[0.06] font-mono text-xs text-white/75 tabular-nums shrink-0">
-                        ${shortUnit(aPre.days, "day", "days")}
+                        ${aPre.days} ${pluralize(aPre.days, "day", "days")}
                     </span>
                 </div>
             `;
